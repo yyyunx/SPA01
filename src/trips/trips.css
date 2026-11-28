@@ -340,6 +340,18 @@
   border-bottom: 1px solid #dce8e4;
 }
 
+.trip-timezone-confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.5rem;
+  color: #165948;
+}
+
+.trip-timezone-confirm input {
+  accent-color: #086055;
+}
+
 .trip-views [aria-pressed='true'] {
   border-color: #116854;
   color: #075543;

@@ -6,6 +6,8 @@ import { accessPath } from '../account/account-routes'
 import { useSession } from '../account/auth-session'
 import { getFirebaseServices } from '../lib/firebase'
 import { getTripFirestore } from '../lib/firestore'
+import { ItineraryPanel } from '../scheduling/ItineraryPanel'
+import { useTripDays } from '../scheduling/use-trip-days'
 import { InvitePanel } from './InvitePanel'
 import { MemberPanel } from './MemberPanel'
 import { archiveTrip, changeMember, memberRoleName } from './member-store'
@@ -222,6 +224,7 @@ function TripContent({
   const db = getTripFirestore()
   const navigate = useNavigate()
   const [editing, setEditing] = useState<Trip | null>(null)
+  const schedule = useTripDays(db, trip.id, trip.timeZone)
   const [panel, setPanel] = useState<'invite' | 'members' | null>(null)
   const [confirm, setConfirm] = useState<'archive' | 'leave' | null>(null)
   const [busy, setBusy] = useState(false)
@@ -235,6 +238,7 @@ function TripContent({
   const draft = !archived && isOwner ? editing : null
   const dates = tripDates(trip.startDay, trip.endDay)
   const date = dates.find((item) => item.iso === selected) ?? dates[0]
+  const day = trip.startDay + dates.indexOf(date)
 
   useEffect(() => {
     document.getElementById('trip-title')?.focus()
@@ -450,6 +454,7 @@ function TripContent({
             uid={member.uid}
             canWrite={fresh && !archived && member.role !== 'viewer'}
             canMarkMustVisit={manage}
+            scheduledIds={schedule.scheduledIds}
           />
         </Suspense>
       ) : (
@@ -467,11 +472,15 @@ function TripContent({
               </button>
             ))}
           </div>
-          <div className="trip-empty trip-day">
-            <CalendarDays size={24} aria-hidden="true" />
-            <h2>{date.label}的行程</h2>
-            <p>這天還沒有行程項目。</p>
-          </div>
+          <ItineraryPanel
+            tripId={trip.id}
+            day={day}
+            dateLabel={date.label}
+            timeZone={trip.timeZone}
+            canEdit={!archived && member.role !== 'viewer'}
+            fresh={fresh}
+            workspace={schedule}
+          />
         </section>
       )}
     </>

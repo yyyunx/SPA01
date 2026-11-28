@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Save } from 'lucide-react'
 import { validateTripDraft } from './trip-calendar'
 import type { TripDraft, TripValues } from './trip-calendar'
-import { TripChangedError } from './trip-store'
+import { TripCalendarLockedError, TripChangedError } from './trip-store'
 
 export const emptyTripDraft: TripDraft = {
   name: '',
@@ -37,6 +37,8 @@ export function TripForm({
   const [needsReload, setNeedsReload] = useState(false)
   const [reloaded, setReloaded] = useState(false)
   const [invalid, setInvalid] = useState<keyof TripDraft | null>(null)
+  const [confirmedTimeZone, setConfirmedTimeZone] = useState('')
+  const needsTimeZoneConfirmation = Boolean(onReload) && draft.timeZone.trim() !== base.timeZone
   useEffect(() => {
     document.getElementById('trip-name')?.focus()
   }, [])
@@ -44,6 +46,7 @@ export function TripForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy || needsReload || !canSave) return
+    if (needsTimeZoneConfirmation && confirmedTimeZone !== draft.timeZone.trim()) return
     if (!navigator.onLine) {
       setError('目前離線，草稿已保留。請在恢復連線後重試。')
       return
@@ -64,7 +67,9 @@ export function TripForm({
     } catch (cause) {
       if (cause instanceof TripChangedError && onReload) setNeedsReload(true)
       setError(
-        cause instanceof TripChangedError ? cause.message : '旅程尚未儲存，請確認網路後重試。',
+        cause instanceof TripChangedError || cause instanceof TripCalendarLockedError
+          ? cause.message
+          : '旅程尚未儲存，請確認網路後重試。',
       )
     } finally {
       setBusy(false)
@@ -127,6 +132,18 @@ export function TripForm({
             {field('endDate', '結束日期', { type: 'date', required: true })}
           </div>
           {field('timeZone', '旅程時區', { required: true, list: 'trip-timezones' })}
+          {needsTimeZoneConfirmation && (
+            <label className="trip-timezone-confirm">
+              <input
+                type="checkbox"
+                checked={confirmedTimeZone === draft.timeZone.trim()}
+                onChange={(event) =>
+                  setConfirmedTimeZone(event.target.checked ? draft.timeZone.trim() : '')
+                }
+              />
+              確認變更時區並重新驗證已排行程
+            </label>
+          )}
           <datalist id="trip-timezones">
             <option value="Asia/Taipei" />
             <option value="Asia/Tokyo" />
@@ -174,7 +191,12 @@ export function TripForm({
           <button
             className="button button-primary"
             type="submit"
-            disabled={busy || needsReload || !canSave}
+            disabled={
+              busy ||
+              needsReload ||
+              !canSave ||
+              (needsTimeZoneConfirmation && confirmedTimeZone !== draft.timeZone.trim())
+            }
           >
             <Save size={17} aria-hidden="true" /> {busy ? '正在儲存…' : '儲存旅程'}
           </button>

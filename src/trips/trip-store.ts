@@ -14,6 +14,8 @@ import {
 } from 'firebase/firestore'
 import type { DocumentData, Firestore } from 'firebase/firestore'
 import { readMemberSummary } from '../account/profile-store'
+import { decodeSavedDay } from '../scheduling/day-store'
+import { itineraryFitsTimeZone } from '../scheduling/itinerary-timezone'
 import type { TripValues } from './trip-calendar'
 
 export interface Trip extends TripValues {
@@ -24,6 +26,7 @@ export interface Trip extends TripValues {
 }
 
 export class TripChangedError extends Error {}
+export class TripCalendarLockedError extends Error {}
 
 function parseTrip(id: string, data: DocumentData): Trip {
   const {
@@ -254,8 +257,41 @@ export async function updateTrip(db: Firestore, trip: Trip, value: TripValues) {
     }
 
     if (changedSettings(trip, value)) {
+      const affectedDays = Array.from(
+        { length: trip.endDay - trip.startDay + 1 },
+        (_, index) => trip.startDay + index,
+      ).filter(
+        (day) => value.timeZone !== trip.timeZone || day < value.startDay || day > value.endDay,
+      )
+      const plans = await Promise.all(
+        affectedDays.map((day) => transaction.get(doc(root, 'days', String(day)))),
+      )
+      const migrated = plans.flatMap((document) => {
+        if (!document.exists()) return []
+        const plan = decodeSavedDay(document.data(), document.id)
+        if (plan.day < value.startDay || plan.day > value.endDay) {
+          if (plan.draft.items.length > 0)
+            throw new TripCalendarLockedError(
+              '新日期會排除已有行程的日期。請先移動或清空受影響的行程。',
+            )
+          return []
+        }
+        if (!itineraryFitsTimeZone(plan.day, plan.draft, value.timeZone)) {
+          throw new TripCalendarLockedError(
+            '新時區的時間切換與已有行程衝突。請先調整受影響的活動時間。',
+          )
+        }
+        return [{ reference: document.ref, revision: plan.revision + 1 }]
+      })
       const currentRevision = (await transaction.get(revision)).data()?.revision
       if (!Number.isSafeInteger(currentRevision)) throw new Error('找不到有效的排程輸入版本。')
+      for (const plan of migrated) {
+        transaction.update(plan.reference, {
+          timeZone: value.timeZone,
+          revision: plan.revision,
+          updatedAt: serverTimestamp(),
+        })
+      }
       transaction.set(revision, {
         revision: currentRevision + 1,
         updatedAt: serverTimestamp(),

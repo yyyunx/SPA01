@@ -1,0 +1,186 @@
+.itinerary-sheet {
+  min-width: 0;
+  padding: 1rem 0 2rem;
+}
+.itinerary-heading,
+.itinerary-row-title,
+.itinerary-metrics,
+.itinerary-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.itinerary-heading {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.itinerary-heading h2 {
+  margin: 0.18rem 0 0;
+  font-size: clamp(1.55rem, 4vw, 2.3rem);
+}
+.itinerary-zone {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin: 0;
+  color: #426058;
+  font-size: 0.85rem;
+}
+.itinerary-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 1rem;
+}
+.itinerary-layout.itinerary-readonly {
+  display: block;
+}
+.itinerary-agenda {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.itinerary-editor {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.itinerary-controls,
+.itinerary-row,
+.itinerary-metrics {
+  border: 1px solid #dce8e4;
+  border-radius: 1rem;
+  background: #fff;
+  padding: 0.9rem 1rem;
+  min-width: 0;
+}
+.itinerary-controls {
+  display: grid;
+  gap: 0.75rem;
+}
+.itinerary-controls h3,
+.itinerary-row-title h3,
+.itinerary-row-main p {
+  margin: 0;
+}
+.itinerary-controls h3 {
+  font-size: 1.12rem;
+}
+.itinerary-add-place {
+  display: grid;
+  gap: 0.6rem;
+}
+.itinerary-add-place .button {
+  justify-self: start;
+}
+.itinerary-detail {
+  border-top: 1px solid #dce8e4;
+  padding-top: 0.7rem;
+}
+.itinerary-detail summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.itinerary-detail .form-field,
+.itinerary-detail .button,
+.itinerary-detail .trip-form-row {
+  margin-top: 0.6rem;
+}
+.itinerary-metrics {
+  background: #edf6f1;
+  color: #174e40;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.itinerary-metrics span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.itinerary-timeline,
+.itinerary-issues {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.itinerary-row {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 0.7rem;
+}
+.itinerary-row-time {
+  display: grid;
+  align-content: start;
+  line-height: 1.22;
+  color: #116450;
+  font-size: 1.06rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.itinerary-row-time span {
+  color: #486258;
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin-top: 0.28rem;
+}
+.itinerary-row-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.itinerary-row-main p {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  color: #486258;
+}
+.itinerary-row-title span {
+  background: #fdf1d8;
+  color: #854806;
+  font-size: 0.74rem;
+  border-radius: 999px;
+  padding: 0.18rem 0.55rem;
+}
+.itinerary-row-actions {
+  margin-top: 0.75rem;
+  align-items: flex-end;
+}
+.itinerary-row-actions .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 2.8rem;
+}
+.itinerary-issues .notice {
+  margin: 0;
+}
+.itinerary-end,
+.itinerary-draft-status {
+  margin: 0;
+  color: #425952;
+  font-size: 0.88rem;
+}
+.itinerary-edit-status {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+.itinerary-submit {
+  margin-top: 1rem;
+}
+
+@media (max-width: 48rem) {
+  .itinerary-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .itinerary-row {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+  }
+  .itinerary-row-actions {
+    align-items: stretch;
+  }
+}

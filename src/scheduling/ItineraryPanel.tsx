@@ -1,0 +1,380 @@
+import { ArrowDown, ArrowUp, CalendarDays, Clock3, MapPin, Route, Save } from 'lucide-react'
+import { useSyncExternalStore } from 'react'
+import { newDay } from './day-store'
+import { formatMinute, ItineraryEditor, parseMinute } from './ItineraryEditor'
+import { destinationId, evaluateDay, originId } from './manual-day'
+import type { DayDraft, DayItem, ScheduleIssueCode, TravelLeg } from './manual-day'
+import type { useTripDays } from './use-trip-days'
+import './itinerary.css'
+
+const issueText: Record<ScheduleIssueCode, string> = {
+  'invalid-day': '請設定有效的可用時間，結束須晚於開始。',
+  'invalid-item': '行程項目的名稱、時間或停留分鐘有誤。',
+  'invalid-override': '交通覆寫須為有效且不重複的有向路段。',
+  overlap: '時間重疊。',
+  'travel-short': '兩站之間的交通時間不足。',
+  'travel-missing': '缺少位置資料，請補上座標或手動覆寫交通分鐘。',
+  closed: '營業窗口無法容納這次停留，請核對營業時間。',
+  'hours-unknown': '營業時間待確認。',
+  'day-overflow': '超出當天可用時間。',
+}
+
+function listenConnection(listener: () => void) {
+  window.addEventListener('online', listener)
+  window.addEventListener('offline', listener)
+  return () => {
+    window.removeEventListener('online', listener)
+    window.removeEventListener('offline', listener)
+  }
+}
+
+const isOnline = () => navigator.onLine
+
+function legLabel(leg: TravelLeg) {
+  const distance = leg.meters === null ? '' : ` · 直線 ${(leg.meters / 1000).toFixed(1)} 公里`
+  if (leg.source === 'omitted') return '路段未納入'
+  if (leg.source === 'missing') return '交通資料待補'
+  return (leg.source === 'override' ? '手動交通' : '估算交通') + ` ${leg.minutes} 分鐘${distance}`
+}
+
+interface ItineraryPanelProps {
+  tripId: string
+  day: number
+  dateLabel: string
+  timeZone: string
+  canEdit: boolean
+  fresh: boolean
+  workspace: ReturnType<typeof useTripDays>
+}
+
+export function ItineraryPanel({
+  tripId,
+  day,
+  dateLabel,
+  timeZone,
+  canEdit,
+  fresh,
+  workspace,
+}: ItineraryPanelProps) {
+  const online = useSyncExternalStore(listenConnection, isOnline)
+  const invalid = workspace.invalidDays.has(day)
+  const active = canEdit && !invalid ? workspace.editors.get(day) : undefined
+  const stored = workspace.saved?.get(day)
+  const model = active?.draft ?? stored?.draft ?? newDay()
+  const evaluation = evaluateDay(model)
+  const rows = new Map(evaluation.rows.map((row) => [row.itemId, row]))
+  const stale = active && (active.stale || (stored?.revision ?? 0) !== active.baseRevision)
+  const busy = workspace.busyDay !== null
+  const editable = Boolean(active) && !busy
+  const names = new Map(model.items.map((item) => [item.id, item.name]))
+  const otherDays = [...(workspace.saved?.values() ?? [])].filter((record) => record.day !== day)
+  const scheduledElsewhere = new Set(
+    otherDays.flatMap((record) => record.draft.items.flatMap((item) => item.placeId ?? [])),
+  )
+  names.set(originId, model.origin?.name ?? '當日起點')
+  names.set(destinationId, model.destination?.name ?? '當日終點')
+
+  function change(draft: DayDraft) {
+    workspace.change(day, draft)
+  }
+
+  function updateItem(item: DayItem) {
+    change({
+      ...model,
+      items: model.items.map((current) => (current.id === item.id ? item : current)),
+    })
+  }
+
+  function removeItem(id: string) {
+    change({
+      ...model,
+      items: model.items.filter((item) => item.id !== id),
+      overrides: model.overrides.filter((leg) => leg.from !== id && leg.to !== id),
+    })
+  }
+
+  function reorder(index: number, offset: -1 | 1) {
+    const items = [...model.items]
+    const other = index + offset
+    if (other < 0 || other >= items.length || items[index].completed || items[other].completed)
+      return
+    const [moving] = items.splice(index, 1)
+    items.splice(other, 0, moving)
+    change({ ...model, items })
+  }
+
+  return (
+    <section className="itinerary-sheet" aria-labelledby="itinerary-day-heading">
+      <header className="itinerary-heading">
+        <div>
+          <p className="itinerary-zone">
+            <CalendarDays size={17} aria-hidden="true" /> {timeZone}
+          </p>
+          <h2 id="itinerary-day-heading">{dateLabel}的行程</h2>
+        </div>
+        {canEdit && !active && workspace.saved && !invalid && (
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={() => workspace.open(day)}
+          >
+            編輯當日行程
+          </button>
+        )}
+      </header>
+      {invalid && (
+        <p className="notice notice-error" role="alert">
+          這天的行程資料有誤，其他日期仍可查看。
+        </p>
+      )}
+      {workspace.failed ? (
+        <div className="notice notice-error">
+          <p role="alert">無法讀取共用行程。</p>
+          <button className="text-button" type="button" onClick={workspace.refresh}>
+            重新載入
+          </button>
+        </div>
+      ) : (
+        !workspace.saved && <p role="status">正在載入共用行程…</p>
+      )}
+      {workspace.justSaved === day && (
+        <p className="notice notice-success" role="status">
+          已儲存共用行程。
+        </p>
+      )}
+      {active && (
+        <div className="itinerary-edit-status">
+          <p role="status" className="itinerary-draft-status">
+            {!online || !fresh
+              ? '目前離線或尚未確認伺服器權限，草稿留在目前工作區。'
+              : '草稿尚未發布'}
+          </p>
+          {stale && (
+            <div className="notice notice-error">
+              <p role="alert">旅伴已更新這天的行程。載入已存版本後請核對保留的草稿修改。</p>
+              <button
+                className="button button-outlined"
+                type="button"
+                disabled={busy || !fresh}
+                onClick={() => workspace.open(day, true)}
+              >
+                載入已存行程
+              </button>
+            </div>
+          )}
+          {active.error && !stale && (
+            <p role="alert" className="notice notice-error">
+              {active.error}
+            </p>
+          )}
+          {active.conflicts.length > 0 && !stale && (
+            <div className="notice notice-error">
+              <p role="alert">
+                兩個工作階段都修改了 {active.conflicts.join('、')}。請核對下方草稿。
+              </p>
+              <div className="trip-actions">
+                <button
+                  className="button button-outlined"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => workspace.resolveConflicts(day)}
+                >
+                  確認保留草稿的修改
+                </button>
+                <button
+                  className="text-button"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => workspace.open(day)}
+                >
+                  改用已存版本
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      <div className={active ? 'itinerary-layout' : 'itinerary-layout itinerary-readonly'}>
+        {active && (
+          <ItineraryEditor
+            key={day}
+            tripId={tripId}
+            day={day}
+            draft={model}
+            locked={busy}
+            change={change}
+            scheduledElsewhere={scheduledElsewhere}
+          />
+        )}
+        <div className="itinerary-agenda">
+          {(active || stored) && (
+            <div className="itinerary-metrics">
+              <span>
+                <Clock3 size={16} aria-hidden="true" /> {formatMinute(model.start)}–
+                {formatMinute(model.end)}
+              </span>
+              <span>
+                <Route size={16} aria-hidden="true" /> 移動 {evaluation.totalTravel} 分鐘
+              </span>
+              <span>等待 {evaluation.totalWait} 分鐘</span>
+            </div>
+          )}
+          {evaluation.issues.length > 0 && (
+            <ul className="itinerary-issues" aria-label="檢查結果">
+              {evaluation.issues.map((issue, index) => (
+                <li
+                  className={issue.hard ? 'notice notice-error' : 'notice'}
+                  key={`${issue.code}:${issue.itemId}:${index}`}
+                >
+                  {issue.hard ? '衝突' : '提醒'} ·{' '}
+                  {issue.from && names.get(issue.from) ? names.get(issue.from) + ' → ' : ''}
+                  {issue.itemId && names.get(issue.itemId) ? names.get(issue.itemId) + ' · ' : ''}
+                  {issueText[issue.code]}
+                </li>
+              ))}
+            </ul>
+          )}
+          {model.items.length === 0 && workspace.saved && !invalid && (
+            <div className="trip-empty trip-day">
+              <MapPin size={24} aria-hidden="true" />
+              <p>這天還沒有行程項目。</p>
+            </div>
+          )}
+          {model.items.length > 0 && (
+            <ol className="itinerary-timeline" aria-label="當日時間軸">
+              {model.items.map((item, index) => {
+                const row = rows.get(item.id)
+                return (
+                  <li className="itinerary-row" key={item.id}>
+                    <div className="itinerary-row-time">
+                      {row ? formatMinute(row.starts) : '—'}
+                      <span>{row && formatMinute(row.ends)}</span>
+                    </div>
+                    <div className="itinerary-row-main">
+                      <div className="itinerary-row-title">
+                        <h3>{item.name}</h3>
+                        {item.kind === 'fixed' && <span>固定活動</span>}
+                      </div>
+                      {row && (
+                        <p>
+                          {legLabel(row.transit)}
+                          {row.waitMinutes ? ' · 等待 ' + row.waitMinutes + ' 分鐘' : ''}
+                        </p>
+                      )}
+                      {active && !item.completed && (
+                        <div className="itinerary-row-actions">
+                          <label className="form-field">
+                            {item.name}的開始時間
+                            <input
+                              type="time"
+                              value={
+                                item.start === null || !Number.isFinite(item.start)
+                                  ? ''
+                                  : formatMinute(item.start)
+                              }
+                              disabled={!editable}
+                              onChange={(event) =>
+                                updateItem({
+                                  ...item,
+                                  start:
+                                    event.target.value || item.kind === 'fixed'
+                                      ? parseMinute(event.target.value)
+                                      : null,
+                                })
+                              }
+                            />
+                          </label>
+                          <label className="form-field">
+                            {item.name}的停留分鐘
+                            <input
+                              type="number"
+                              min={1}
+                              max={1440}
+                              value={Number.isFinite(item.minutes) ? item.minutes : ''}
+                              disabled={!editable}
+                              onChange={(event) =>
+                                updateItem({ ...item, minutes: event.target.valueAsNumber })
+                              }
+                            />
+                          </label>
+                          <div className="trip-actions">
+                            <button
+                              className="text-button"
+                              type="button"
+                              aria-label={'上移' + item.name}
+                              disabled={
+                                !editable || index === 0 || model.items[index - 1]?.completed
+                              }
+                              onClick={() => reorder(index, -1)}
+                            >
+                              <ArrowUp size={16} aria-hidden="true" /> 上移
+                            </button>
+                            <button
+                              className="text-button"
+                              type="button"
+                              aria-label={'下移' + item.name}
+                              disabled={
+                                !editable ||
+                                index === model.items.length - 1 ||
+                                model.items[index + 1]?.completed
+                              }
+                              onClick={() => reorder(index, 1)}
+                            >
+                              <ArrowDown size={16} aria-hidden="true" /> 下移
+                            </button>
+                            <button
+                              className="text-button"
+                              type="button"
+                              disabled={!editable}
+                              onClick={() => removeItem(item.id)}
+                            >
+                              移除項目
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+          {model.destination && (
+            <p className="itinerary-end">
+              抵達 {model.destination.name} · {formatMinute(evaluation.finish)} ·{' '}
+              {legLabel(evaluation.finalLeg)}
+            </p>
+          )}
+        </div>
+      </div>
+      {active && (
+        <div className="trip-actions itinerary-submit">
+          <button
+            className="button button-primary"
+            type="button"
+            disabled={
+              !online ||
+              !fresh ||
+              busy ||
+              !evaluation.canSave ||
+              Boolean(stale) ||
+              active.conflicts.length > 0
+            }
+            onClick={() => void workspace.submit(day)}
+          >
+            <Save size={17} aria-hidden="true" />{' '}
+            {workspace.busyDay === day ? '正在儲存…' : '儲存共用行程'}
+          </button>
+          <button
+            className="button button-outlined"
+            type="button"
+            disabled={busy}
+            onClick={() => workspace.cancel(day)}
+          >
+            取消草稿
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}

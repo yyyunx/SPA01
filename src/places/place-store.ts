@@ -18,7 +18,7 @@ export interface Place extends PlaceValues {
   updatedAt: Timestamp
 }
 
-function decodePlace(id: string, raw: DocumentData): Place {
+export function decodePlace(id: string, raw: DocumentData): Place {
   const {
     name,
     category,
