@@ -1,0 +1,257 @@
+.trip-page {
+  padding-block: 38px 50px;
+}
+
+.trip-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.trip-heading h1,
+.trip-banner h1 {
+  font-size: clamp(32px, 5.5vw, 62px);
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1.17;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.trip-heading .button {
+  white-space: nowrap;
+}
+
+.trip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+
+.trip-card,
+.trip-banner,
+.trip-form-panel,
+.trip-empty {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.trip-card {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.trip-card:hover .trip-card-open {
+  text-decoration: underline;
+}
+
+.trip-card-content {
+  display: grid;
+  gap: 8px;
+  padding: 17px 18px 20px;
+}
+
+.trip-card-content h2,
+.trip-empty h2,
+.trip-form-panel h2 {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.trip-card p,
+.trip-location,
+.trip-card-open,
+.trip-return {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.trip-card p {
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.trip-card-open,
+.trip-return {
+  color: var(--teal-dark);
+  font-weight: 750;
+}
+
+.trip-return {
+  min-height: 44px;
+  width: fit-content;
+  margin-bottom: 13px;
+}
+
+.trip-cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 70% 20%, #a8c8aa 0%, #407c70 47%, #17443c 100%);
+  color: #fff;
+}
+
+.trip-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trip-banner {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 18px;
+  align-items: stretch;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.trip-banner .trip-cover {
+  height: 100%;
+  min-height: 190px;
+  aspect-ratio: auto;
+}
+
+.trip-banner-content,
+.trip-form-panel {
+  padding: clamp(19px, 4vw, 38px);
+}
+
+.trip-banner-content h1 {
+  margin: 10px 0;
+}
+
+.trip-banner-content p {
+  color: var(--muted);
+  margin: 9px 0 15px;
+}
+
+.trip-banner-content .trip-location {
+  color: var(--teal);
+  font-weight: 750;
+}
+
+.trip-zone {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 6px;
+  color: var(--teal-dark);
+  background: #e5eee7;
+}
+
+.trip-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.trip-date-buttons,
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.trip-date-buttons {
+  margin-bottom: 12px;
+}
+
+.trip-date-buttons .button[aria-pressed='true'] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: white;
+}
+
+.trip-empty {
+  padding: clamp(20px, 5vw, 48px);
+}
+
+.trip-empty > svg {
+  color: var(--teal);
+  margin-bottom: 10px;
+}
+
+.trip-empty p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.trip-form-panel {
+  max-width: 780px;
+}
+
+.trip-form-panel h2 {
+  margin-bottom: 18px;
+}
+
+.trip-form-fields,
+.trip-form-row {
+  display: grid;
+  gap: 15px;
+}
+
+.trip-form-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.trip-form-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.trip-form-fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 13px;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.trip-form-fields textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+@media (max-width: 680px) {
+  .trip-page {
+    padding-block: 21px 36px;
+  }
+
+  .trip-banner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .trip-banner .trip-cover {
+    min-height: 112px;
+  }
+
+  .trip-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,31 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { onAuthStateChanged } from 'firebase/auth'
-import type { User } from 'firebase/auth'
+import { lazy, Suspense } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { getFirebaseServices } from '../lib/firebase'
 import { AccessForm, VerifyEmail } from './AccessForms'
 import { AccountFrame } from './AccountFrame'
 import { accessPath, getReturnPath } from './account-routes'
 import type { AccountPage } from './account-routes'
+import { useSession } from './auth-session'
 
 const ProfilePage = lazy(() => import('./ProfilePage'))
-
-type Session =
-  { status: 'loading' } | { status: 'error' } | { status: 'ready'; user: User | null }
-
-function useSession(auth: ReturnType<typeof getFirebaseServices>['auth']) {
-  const [session, setSession] = useState<Session>({ status: 'loading' })
-  useEffect(
-    () =>
-      onAuthStateChanged(
-        auth,
-        (user) => setSession({ status: 'ready', user }),
-        () => setSession({ status: 'error' }),
-      ),
-    [auth],
-  )
-  return { session, syncSession: () => setSession({ status: 'ready', user: auth.currentUser }) }
-}
 
 function AccountFlow({
   services,

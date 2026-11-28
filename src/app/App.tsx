@@ -4,6 +4,7 @@ import { Link, Outlet, Route as PageRoute, Routes } from 'react-router-dom'
 import { accountPages } from '../account/account-routes'
 
 const Account = lazy(() => import('../account/Account'))
+const TripWorkspace = lazy(() => import('../trips/TripWorkspace'))
 
 function Shell() {
   return (
@@ -136,6 +137,23 @@ export function App() {
                 }
               >
                 <Account page={path} />
+              </Suspense>
+            }
+          />
+        ))}
+        {['trips', 'trips/:tripId'].map((path) => (
+          <PageRoute
+            key={path}
+            path={path}
+            element={
+              <Suspense
+                fallback={
+                  <main id="main" className="container simple-page">
+                    <p role="status">正在載入旅程…</p>
+                  </main>
+                }
+              >
+                <TripWorkspace />
               </Suspense>
             }
           />

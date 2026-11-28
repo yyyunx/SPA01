@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { signOut } from 'firebase/auth'
 import type { Auth, User } from 'firebase/auth'
 import { CircleUserRound, LogOut, Save } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getTripFirestore } from '../lib/firestore'
 import { AccountFrame, Feedback } from './AccountFrame'
 import { authErrorMessage } from './auth-errors'
@@ -157,6 +157,9 @@ export default function ProfilePage({ auth, user }: { auth: Auth; user: User }) 
         </form>
       )}
       {!profile && <Feedback status={status} />}
+      <Link className="button button-outlined full-width" to="/trips">
+        我的旅程
+      </Link>
       <button
         className="text-button logout-button"
         type="button"
