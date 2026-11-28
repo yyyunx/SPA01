@@ -5,7 +5,7 @@ import {
   collectionGroup,
   doc,
   getDocFromServer,
-  getDocsFromServer,
+  onSnapshot,
   query,
   runTransaction,
   serverTimestamp,
@@ -19,6 +19,7 @@ import type { TripValues } from './trip-calendar'
 export interface Trip extends TripValues {
   id: string
   ownerId: string
+  status: 'active' | 'archived'
   updatedAt: Timestamp
 }
 
@@ -27,6 +28,7 @@ export class TripChangedError extends Error {}
 function parseTrip(id: string, data: DocumentData): Trip {
   const {
     ownerId,
+    status,
     name,
     destination,
     startDay,
@@ -38,6 +40,7 @@ function parseTrip(id: string, data: DocumentData): Trip {
   } = data
   if (
     typeof ownerId !== 'string' ||
+    (status !== 'active' && status !== 'archived') ||
     typeof name !== 'string' ||
     typeof destination !== 'string' ||
     !Number.isInteger(startDay) ||
@@ -56,6 +59,7 @@ function parseTrip(id: string, data: DocumentData): Trip {
   return {
     id,
     ownerId,
+    status,
     name,
     destination,
     startDay,
@@ -72,34 +76,116 @@ export async function getTrip(db: Firestore, id: string): Promise<Trip | null> {
   return snapshot.exists() ? parseTrip(id, snapshot.data()) : null
 }
 
-export async function listTrips(db: Firestore, uid: string): Promise<Trip[]> {
-  const memberships = await getDocsFromServer(
-    query(
-      collectionGroup(db, 'tripMembers'),
-      where('uid', '==', uid),
-      where('status', '==', 'active'),
-    ),
-  )
-  const trips = await Promise.all(
-    memberships.docs.map(async (membership) => {
-      const id = membership.ref.parent.parent?.id
-      if (!id) return null
+export function observeTrip(
+  db: Firestore,
+  id: string,
+  read: (trip: Trip | null, fresh: boolean) => void,
+  fail: (error: unknown) => void,
+) {
+  return onSnapshot(
+    doc(db, 'trips', id),
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites)
+        return read(null, false)
       try {
-        return await getTrip(db, id)
+        read(snapshot.exists() ? parseTrip(id, snapshot.data()) : null, true)
       } catch (error) {
-        if (error instanceof FirebaseError && error.code === 'permission-denied') return null
-        throw error
+        fail(error)
       }
-    }),
+    },
+    fail,
   )
-  return trips
-    .filter((trip) => trip !== null)
-    .sort(
-      (a, b) =>
-        a.startDay - b.startDay ||
-        a.name.localeCompare(b.name, 'zh-TW') ||
-        a.id.localeCompare(b.id),
+}
+
+export function observeTripList(
+  db: Firestore,
+  uid: string,
+  loading: () => void,
+  read: (trips: Trip[]) => void,
+  fail: () => void,
+) {
+  const memberships = query(
+    collectionGroup(db, 'tripMembers'),
+    where('uid', '==', uid),
+    where('status', '==', 'active'),
+  )
+  const cards = new Map<string, { trip: Trip | null | undefined; stop: () => void }>()
+  let failed = false
+
+  function publish() {
+    if (failed) return
+    const trips = [...cards.values()].map((card) => card.trip)
+    if (trips.some((trip) => trip === undefined)) return loading()
+    read(
+      trips
+        .filter((trip) => trip != null)
+        .sort(
+          (a, b) =>
+            a.startDay - b.startDay ||
+            a.name.localeCompare(b.name, 'zh-TW') ||
+            a.id.localeCompare(b.id),
+        ),
     )
+  }
+
+  function stopCards() {
+    for (const card of cards.values()) card.stop()
+    cards.clear()
+  }
+
+  function reportFailure() {
+    failed = true
+    stopCards()
+    fail()
+  }
+
+  const stop = onSnapshot(
+    memberships,
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      if (failed || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return
+      const ids = new Set(
+        snapshot.docs.flatMap((membership) => membership.ref.parent.parent?.id ?? []),
+      )
+      for (const [id, card] of cards) {
+        if (ids.has(id)) continue
+        cards.delete(id)
+        card.stop()
+      }
+      for (const id of ids) {
+        if (cards.has(id)) continue
+        const card: { trip: Trip | null | undefined; stop: () => void } = {
+          trip: undefined,
+          stop: observeTrip(
+            db,
+            id,
+            (trip, fresh) => {
+              if (!fresh || cards.get(id) !== card) return
+              card.trip = trip
+              publish()
+            },
+            (error: unknown) => {
+              if (cards.get(id) !== card) return
+              if (!(error instanceof FirebaseError) || error.code !== 'permission-denied')
+                return reportFailure()
+              card.trip = null
+              publish()
+            },
+          ),
+        }
+        cards.set(id, card)
+      }
+      publish()
+    },
+    reportFailure,
+  )
+
+  return () => {
+    failed = true
+    stopCards()
+    stop()
+  }
 }
 
 export function newTripId(db: Firestore) {

@@ -55,6 +55,15 @@ service cloud.firestore {
       return isActiveTripMember(tripId) && get(tripMemberPath(tripId, request.auth.uid)).data.role == 'owner';
     }
 
+    function tripWritable(tripId) {
+      let path = tripPath(tripId);
+      return get(path).data.status == 'active' && getAfter(path).data.status == 'active';
+    }
+
+    function inactiveMember(member) {
+      return member.status in ['left', 'removed'] && member.role in ['editor', 'viewer'];
+    }
+
     function validTripTimeZone(value) {
       // 由 IANA／ICU 的命名時區表取得，避免把假時區寫入正式旅程。
       return value is string && value in [
@@ -259,16 +268,24 @@ service cloud.firestore {
 
     function joinedMemberInBatch(tripId, uid, role) {
       let path = tripMemberPath(tripId, uid);
-      return !exists(path) && newMember(getAfter(path).data, uid, role);
+      let after = getAfter(path).data;
+      return exists(path)
+        ? memberReactivated(get(path).data, after, role)
+        : newMember(after, uid, role);
+    }
+
+    function memberReactivated(before, after, role) {
+      return inactiveMember(before) && after.status == 'active' && after.role == role
+        && after.updatedAt == request.time
+        && after.diff(before).affectedKeys().hasOnly(['role', 'status', 'updatedAt']);
     }
 
     function validNewJoin(tripId, uid, token) {
       let evidence = joinEvidencePath(tripId, uid);
-      return !exists(evidence)
-        && newJoinEvidence(getAfter(evidence).data, token)
+      return newJoinEvidence(getAfter(evidence).data, token)
         && consumedInviteInBatch(tripId, token)
         && joinedMemberInBatch(tripId, uid, get(invitePath(tripId, token)).data.role)
-        && get(tripPath(tripId)).data.status == 'active';
+        && tripWritable(tripId);
     }
 
     function invitedMember(tripId, uid, data) {
@@ -283,6 +300,59 @@ service cloud.firestore {
       return validInviteToken(token) && validNewJoin(tripId, uid, token) && joinVersionBump(tripId, uid);
     }
 
+    function membershipTransition(before, after, operation) {
+      return before.status == 'active' && before.role in ['editor', 'viewer']
+        && after.updatedAt == request.time && (
+          (operation == 'role' && after.role in ['editor', 'viewer'] && after.role != before.role
+            && after.diff(before).affectedKeys().hasOnly(['role', 'updatedAt']))
+          || (operation == 'remove' && after.status == 'removed'
+            && after.diff(before).affectedKeys().hasOnly(['status', 'updatedAt']))
+          || (operation == 'leave' && after.status == 'left'
+            && after.diff(before).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+    }
+
+    function canChangeMember(tripId, uid, operation) {
+      return verifiedTraveler() && tripWritable(tripId) && (
+        ((operation == 'role' || operation == 'remove') && isTripOwner(tripId))
+        || (operation == 'leave' && request.auth.uid == uid)
+      );
+    }
+
+    function memberChangeMatchesScheduleVersion(tripId, uid, before, after) {
+      let path = scheduleInputPath(tripId);
+      let version = getAfter(path).data;
+      let operation = version.mutation.operation;
+      return canChangeMember(tripId, uid, operation)
+        && membershipTransition(before, after, operation)
+        && scheduleInputBump(get(path).data, version, {
+          'kind': 'membership', 'sourceId': uid, 'operation': operation
+        });
+    }
+
+    function memberChangeMatchesDocument(tripId, mutation) {
+      let uid = mutation.sourceId;
+      let path = tripMemberPath(tripId, uid);
+      return uid is string && canChangeMember(tripId, uid, mutation.operation)
+        && membershipTransition(get(path).data, getAfter(path).data, mutation.operation);
+    }
+
+    function tripArchiveTransition(before, after) {
+      return before.status == 'active' && after.status == 'archived'
+        && after.updatedAt == request.time && after.archivedAt == request.time
+        && after.diff(before).affectedKeys().hasOnly(['status', 'archivedAt', 'updatedAt']);
+    }
+
+    function archiveScheduleMutation(tripId) {
+      return { 'kind': 'trip-settings', 'sourceId': tripId, 'operation': 'archive' };
+    }
+
+    function archiveMatchesScheduleVersion(tripId, before, after) {
+      let path = scheduleInputPath(tripId);
+      return tripArchiveTransition(before, after)
+        && scheduleInputBump(get(path).data, getAfter(path).data, archiveScheduleMutation(tripId));
+    }
+
     match /trips/{tripId} {
       allow get: if isActiveTripMember(tripId);
       allow create: if verifiedTraveler()
@@ -293,30 +363,41 @@ service cloud.firestore {
         && newMember(getAfter(tripMemberPath(tripId, request.auth.uid)).data, request.auth.uid, 'owner')
         && !exists(scheduleInputPath(tripId))
         && initialScheduleInput(getAfter(scheduleInputPath(tripId)).data);
-      allow update: if isTripOwner(tripId)
-        && validTrip(request.resource.data)
-        && request.resource.data.ownerId == resource.data.ownerId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && (!changedTripSettings(resource.data, request.resource.data)
-          || isTripSettingsBump(tripId, get(scheduleInputPath(tripId)).data, getAfter(scheduleInputPath(tripId)).data));
+      allow update: if isTripOwner(tripId) && (
+        (resource.data.status == 'active' && request.resource.data.status == 'active'
+          && validTrip(request.resource.data)
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && (!changedTripSettings(resource.data, request.resource.data)
+            || isTripSettingsBump(tripId, get(scheduleInputPath(tripId)).data, getAfter(scheduleInputPath(tripId)).data)))
+        || archiveMatchesScheduleVersion(tripId, resource.data, request.resource.data)
+      );
 
       match /tripMembers/{uid} {
         allow get: if isActiveTripMember(tripId);
+        allow list: if isActiveTripMember(tripId) && resource.data.status == 'active';
         allow create: if verifiedTraveler() && request.auth.uid == uid && (
           (!exists(tripPath(tripId)) && getAfter(tripPath(tripId)).data.ownerId == uid
             && newMember(request.resource.data, uid, 'owner'))
           || invitedMember(tripId, uid, request.resource.data)
         );
+        allow update: if verifiedTraveler() && (
+          (resource.data.status == 'active'
+            && memberChangeMatchesScheduleVersion(tripId, uid, resource.data, request.resource.data))
+          || (request.auth.uid == uid && inactiveMember(resource.data)
+            && permittedJoinVersion(tripId, uid))
+        );
       }
 
       match /invites/{token} {
-        allow get: if verifiedTraveler() && validInviteToken(token);
+        allow get: if verifiedTraveler() && validInviteToken(token)
+          && get(tripPath(tripId)).data.status == 'active';
         allow list: if isTripOwner(tripId);
-        allow create: if isTripOwner(tripId) && validInviteToken(token)
+        allow create: if isTripOwner(tripId) && tripWritable(tripId) && validInviteToken(token)
           && request.resource.data.keys().hasOnly(['role', 'state', 'createdAt'])
           && request.resource.data.role in ['editor', 'viewer']
           && request.resource.data.state == 'available' && request.resource.data.createdAt == request.time;
-        allow update: if verifiedTraveler() && validInviteToken(token) && (
+        allow update: if verifiedTraveler() && tripWritable(tripId) && validInviteToken(token) && (
           (isTripOwner(tripId) && invitationTransition(resource.data, request.resource.data, 'revoked'))
           || (invitationTransition(resource.data, request.resource.data, 'used')
             && validNewJoin(tripId, request.auth.uid, token) && joinVersionBump(tripId, request.auth.uid))
@@ -327,6 +408,11 @@ service cloud.firestore {
         allow create: if verifiedTraveler() && uid == request.auth.uid
           && newJoinEvidence(request.resource.data, request.resource.data.token)
           && validNewJoin(tripId, uid, request.resource.data.token) && joinVersionBump(tripId, uid);
+        allow update: if verifiedTraveler() && uid == request.auth.uid
+          && inactiveMember(get(tripMemberPath(tripId, uid)).data)
+          && request.resource.data.token != resource.data.token
+          && newJoinEvidence(request.resource.data, request.resource.data.token)
+          && validNewJoin(tripId, uid, request.resource.data.token) && joinVersionBump(tripId, uid);
       }
 
       match /meta/scheduleInputs {
@@ -334,10 +420,21 @@ service cloud.firestore {
         allow create: if verifiedTraveler() && !exists(tripPath(tripId))
           && getAfter(tripPath(tripId)).data.ownerId == request.auth.uid
           && initialScheduleInput(request.resource.data);
-        allow update: if (
-          isTripOwner(tripId) && isTripSettingsBump(tripId, resource.data, request.resource.data)
-            && changedTripSettings(get(tripPath(tripId)).data, getAfter(tripPath(tripId)).data)
-        ) || (verifiedTraveler() && permittedJoinVersion(tripId, request.auth.uid));
+        allow update: if verifiedTraveler() && (
+          (request.resource.data.mutation.kind == 'trip-settings' && isTripOwner(tripId) && (
+            (tripWritable(tripId) && isTripSettingsBump(tripId, resource.data, request.resource.data)
+              && changedTripSettings(get(tripPath(tripId)).data, getAfter(tripPath(tripId)).data))
+            || (scheduleInputBump(resource.data, request.resource.data, archiveScheduleMutation(tripId))
+              && tripArchiveTransition(get(tripPath(tripId)).data, getAfter(tripPath(tripId)).data))
+          ))
+          || (request.resource.data.mutation.kind == 'membership' && (
+            request.resource.data.mutation.operation == 'join'
+            ? permittedJoinVersion(tripId, request.auth.uid)
+            : scheduleInputBump(resource.data, request.resource.data, request.resource.data.mutation)
+              && request.resource.data.mutation.keys().hasOnly(['kind', 'sourceId', 'operation'])
+              && memberChangeMatchesDocument(tripId, request.resource.data.mutation)
+          ))
+        );
       }
     }
 

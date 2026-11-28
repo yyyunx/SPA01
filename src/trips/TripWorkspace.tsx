@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Plus, Route } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -7,41 +7,18 @@ import { useSession } from '../account/auth-session'
 import { getFirebaseServices } from '../lib/firebase'
 import { getTripFirestore } from '../lib/firestore'
 import { InvitePanel } from './InvitePanel'
+import { MemberPanel } from './MemberPanel'
+import { archiveTrip, changeMember, memberRoleName } from './member-store'
+import type { TripMember } from './member-store'
 import { TripForm, emptyTripDraft } from './TripForm'
+import { useTripAccess } from './trip-access'
 import { tripDates } from './trip-calendar'
 import type { TripDraft } from './trip-calendar'
-import { createTrip, getTrip, listTrips, newTripId, updateTrip } from './trip-store'
+import { createTrip, getTrip, newTripId, observeTripList, updateTrip } from './trip-store'
 import type { Trip } from './trip-store'
 import './trips.css'
 
 type Resource<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: T }
-
-function useTripResource<T>(load: () => Promise<T>) {
-  const [state, setState] = useState<Resource<T>>({ status: 'loading' })
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    let active = true
-    void load()
-      .then((value) => {
-        if (active) setState({ status: 'ready', value })
-      })
-      .catch(() => {
-        if (active) setState({ status: 'error' })
-      })
-    return () => {
-      active = false
-    }
-  }, [load, attempt])
-
-  return {
-    state,
-    replace: (value: T) => setState({ status: 'ready', value }),
-    refresh: () => {
-      setState({ status: 'loading' })
-      setAttempt((current) => current + 1)
-    },
-  }
-}
 
 function TripCover({ url }: { url: string }) {
   const [failed, setFailed] = useState(false)
@@ -84,9 +61,21 @@ function TripList({ user }: { user: User }) {
   const { uid } = user
   const db = getTripFirestore()
   const navigate = useNavigate()
-  const load = useCallback(() => listTrips(db, uid), [db, uid])
-  const { state, refresh } = useTripResource(load)
+  const [state, setState] = useState<Resource<Trip[]>>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
   const [draftId, setDraftId] = useState<string | null>(null)
+
+  useEffect(
+    () =>
+      observeTripList(
+        db,
+        uid,
+        () => setState({ status: 'loading' }),
+        (value) => setState({ status: 'ready', value }),
+        () => setState({ status: 'error' }),
+      ),
+    [db, uid, attempt],
+  )
 
   return (
     <main id="main" className="container trip-page">
@@ -114,7 +103,6 @@ function TripList({ user }: { user: User }) {
           title="建立私人旅程"
           onCancel={() => {
             setDraftId(null)
-            refresh()
             requestAnimationFrame(() => document.getElementById('new-trip-button')?.focus())
           }}
           onSave={async (value) => {
@@ -130,7 +118,14 @@ function TripList({ user }: { user: User }) {
               <p className="notice notice-error" role="alert">
                 無法讀取旅程，請確認網路連線。
               </p>
-              <button className="button button-outlined" type="button" onClick={refresh}>
+              <button
+                className="button button-outlined"
+                type="button"
+                onClick={() => {
+                  setState({ status: 'loading' })
+                  setAttempt((current) => current + 1)
+                }}
+              >
                 重新載入
               </button>
             </div>
@@ -153,6 +148,9 @@ function TripList({ user }: { user: User }) {
                           <MapPin size={15} aria-hidden="true" /> {trip.destination}
                         </p>
                         <h2>{trip.name}</h2>
+                        {trip.status === 'archived' && (
+                          <span className="trip-status">已封存</span>
+                        )}
                         <p>
                           <CalendarDays size={15} aria-hidden="true" /> {tripDateRange(trip)}
                         </p>
@@ -173,58 +171,130 @@ function TripList({ user }: { user: User }) {
 
 function TripDetails({ id, uid }: { id: string; uid: string }) {
   const db = getTripFirestore()
-  const load = useCallback(() => getTrip(db, id), [db, id])
-  const { state, refresh, replace } = useTripResource(load)
-  const [editing, setEditing] = useState(false)
-  const [inviteOpen, setInviteOpen] = useState(false)
-  const [selected, setSelected] = useState('')
-  const [saved, setSaved] = useState(false)
-  const trip = state.status === 'ready' ? state.value : null
-  const dates = trip ? tripDates(trip.startDay, trip.endDay) : []
-  const date = dates.find((item) => item.iso === selected) ?? dates[0]
-  const title = trip?.name
+  const { access, refresh } = useTripAccess(db, id, uid)
+  const denied = access.status === 'denied'
+
   useEffect(() => {
-    if (title && !editing) document.getElementById('trip-title')?.focus()
-  }, [title, editing])
+    if (denied) document.getElementById('trip-access-denied')?.focus()
+  }, [denied])
 
   return (
     <main id="main" className="container trip-page">
       <Link className="trip-return" to="/trips">
         <ArrowLeft size={17} aria-hidden="true" /> 所有旅程
       </Link>
-      {state.status === 'loading' && <p role="status">正在讀取旅行日期…</p>}
-      {!trip && state.status !== 'loading' && (
+      {access.status === 'loading' && <p role="status">正在讀取旅行日期…</p>}
+      {access.status === 'denied' && (
+        <section className="trip-empty">
+          <h1 id="trip-access-denied" tabIndex={-1}>
+            旅程存取已結束
+          </h1>
+          <p>請聯絡旅程擁有者確認存取權限。</p>
+        </section>
+      )}
+      {access.status === 'error' && (
         <section className="trip-empty">
           <h1>無法開啟旅程</h1>
-          <p role="alert">請確認連線及旅程存取權限。</p>
+          <p role="alert">請確認連線後重試。</p>
           <button className="button button-outlined" type="button" onClick={refresh}>
             重新載入
           </button>
         </section>
       )}
-      {trip && (
-        <>
-          <section className="trip-banner" aria-labelledby="trip-title">
-            <div className="trip-banner-content">
-              <p className="trip-location">
-                <MapPin size={17} aria-hidden="true" /> {trip.destination}
-              </p>
-              <h1 id="trip-title" tabIndex={-1}>
-                {trip.name}
-              </h1>
-              <p>
-                {tripDateRange(trip)} <span className="trip-zone">{trip.timeZone}</span>
-              </p>
-              {trip.description && <p className="trip-description">{trip.description}</p>}
-              {!editing && !inviteOpen && trip.ownerId === uid && (
-                <div className="trip-actions">
+      {access.status === 'ready' && (
+        <TripContent trip={access.trip} member={access.membership} fresh={access.fresh} />
+      )}
+    </main>
+  )
+}
+
+function TripContent({
+  trip,
+  member,
+  fresh,
+}: {
+  trip: Trip
+  member: TripMember
+  fresh: boolean
+}) {
+  const db = getTripFirestore()
+  const navigate = useNavigate()
+  const [editing, setEditing] = useState<Trip | null>(null)
+  const [panel, setPanel] = useState<'invite' | 'members' | null>(null)
+  const [confirm, setConfirm] = useState<'archive' | 'leave' | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [selected, setSelected] = useState('')
+  const [saved, setSaved] = useState(false)
+  const archived = trip.status === 'archived'
+  const isOwner = member.role === 'owner'
+  const manage = !archived && isOwner && fresh
+  const draft = !archived && isOwner ? editing : null
+  const dates = tripDates(trip.startDay, trip.endDay)
+  const date = dates.find((item) => item.iso === selected) ?? dates[0]
+
+  useEffect(() => {
+    document.getElementById('trip-title')?.focus()
+  }, [])
+
+  function closePanel(buttonId: string) {
+    setPanel(null)
+    requestAnimationFrame(() => document.getElementById(buttonId)?.focus())
+  }
+
+  async function finishMembershipAction() {
+    if (!confirm || !fresh || archived) return
+    setBusy(true)
+    setError('')
+    try {
+      if (confirm === 'archive') await archiveTrip(db, trip.id)
+      else {
+        await changeMember(db, trip.id, member.uid, { operation: 'leave' })
+        navigate('/trips', { replace: true })
+      }
+      setConfirm(null)
+    } catch {
+      setError('無法完成操作，請確認旅程權限與網路連線。')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <section className="trip-banner" aria-labelledby="trip-title">
+        <div className="trip-banner-content">
+          <p className="trip-location">
+            <MapPin size={17} aria-hidden="true" /> {trip.destination}
+          </p>
+          <h1 id="trip-title" tabIndex={-1}>
+            {trip.name}
+          </h1>
+          <p>
+            {tripDateRange(trip)} <span className="trip-zone">{trip.timeZone}</span>
+          </p>
+          <div className="trip-actions">
+            <span className="trip-status" aria-label="目前角色">
+              {memberRoleName[member.role]}
+            </span>
+            {archived && (
+              <span className="trip-status" role="status">
+                旅程已封存
+              </span>
+            )}
+          </div>
+          {trip.description && <p className="trip-description">{trip.description}</p>}
+          {!draft && !panel && !confirm && (
+            <div className="trip-actions">
+              {manage && (
+                <>
                   <button
                     id="edit-trip-button"
                     className="button button-outlined"
                     type="button"
                     onClick={() => {
                       setSaved(false)
-                      setEditing(true)
+                      setEditing(trip)
                     }}
                   >
                     編輯旅程
@@ -233,75 +303,146 @@ function TripDetails({ id, uid }: { id: string; uid: string }) {
                     id="open-trip-invite"
                     className="button button-primary"
                     type="button"
-                    onClick={() => setInviteOpen(true)}
+                    onClick={() => setPanel('invite')}
                   >
                     邀請旅伴
                   </button>
-                </div>
+                </>
+              )}
+              {fresh && (
+                <button
+                  id="open-trip-members"
+                  className="button button-outlined"
+                  type="button"
+                  onClick={() => setPanel('members')}
+                >
+                  {manage ? '管理成員' : '查看成員'}
+                </button>
+              )}
+              {fresh && !archived && (
+                <button
+                  id="trip-membership-action"
+                  className="text-button"
+                  type="button"
+                  onClick={() => setConfirm(isOwner ? 'archive' : 'leave')}
+                >
+                  {isOwner ? '封存旅程' : '退出旅程'}
+                </button>
               )}
             </div>
-            <TripCover url={trip.coverUrl} key={trip.coverUrl} />
-          </section>
-          {saved && (
-            <p className="notice notice-success" role="status">
-              旅程已更新。
+          )}
+        </div>
+        <TripCover url={trip.coverUrl} key={trip.coverUrl} />
+      </section>
+      {saved && (
+        <p className="notice notice-success" role="status">
+          旅程已更新。
+        </p>
+      )}
+      {!fresh && (
+        <p className="notice" role="status">
+          等待重新確認旅程權限，連線後即可繼續操作。
+        </p>
+      )}
+      {panel === 'invite' && !archived && isOwner && (
+        <InvitePanel
+          tripId={trip.id}
+          canWrite={manage}
+          onClose={() => closePanel('open-trip-invite')}
+        />
+      )}
+      {panel === 'members' && (
+        <MemberPanel
+          tripId={trip.id}
+          canManage={manage}
+          onClose={() => closePanel('open-trip-members')}
+        />
+      )}
+      {confirm && !archived && (
+        <section className="trip-form-panel" aria-labelledby="trip-confirm-title">
+          <h2 id="trip-confirm-title">
+            {confirm === 'archive' ? '封存這趟旅程？' : '退出這趟旅程？'}
+          </h2>
+          <p>
+            {confirm === 'archive'
+              ? '已加入的成員仍可查看旅程，封存後旅程將鎖定。'
+              : '退出後，你將失去旅程存取權。'}
+          </p>
+          {error && (
+            <p className="notice notice-error" role="alert">
+              {error}
             </p>
           )}
-          {inviteOpen && trip.ownerId === uid && (
-            <InvitePanel
-              tripId={trip.id}
-              onClose={() => {
-                setInviteOpen(false)
-                requestAnimationFrame(() => document.getElementById('open-trip-invite')?.focus())
+          <div className="trip-actions">
+            <button
+              className="button button-danger"
+              type="button"
+              disabled={busy || !fresh}
+              onClick={() => void finishMembershipAction()}
+            >
+              {confirm === 'archive' ? '確認封存' : '確認退出'}
+            </button>
+            <button
+              className="button button-outlined"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setConfirm(null)
+                setError('')
+                requestAnimationFrame(() =>
+                  document.getElementById('trip-membership-action')?.focus(),
+                )
               }}
-            />
-          )}
-          {editing ? (
-            <TripForm
-              title="編輯旅程設定"
-              initial={toDraft(trip)}
-              onCancel={() => {
-                setEditing(false)
-                requestAnimationFrame(() => document.getElementById('edit-trip-button')?.focus())
-              }}
-              onReload={async () => {
-                const latest = await load()
-                if (!latest) throw new Error('找不到新版旅程。')
-                replace(latest)
-                return toDraft(latest)
-              }}
-              onSave={async (value) => {
-                await updateTrip(db, trip, value)
-                setEditing(false)
-                setSaved(true)
-                refresh()
-              }}
-            />
-          ) : (
-            <section className="trip-daily" aria-label="旅行日期">
-              <div className="trip-date-buttons" aria-label="切換日期">
-                {dates.map((item) => (
-                  <button
-                    className="button button-outlined"
-                    key={item.iso}
-                    type="button"
-                    aria-pressed={item.iso === date.iso}
-                    onClick={() => setSelected(item.iso)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-              <div className="trip-empty trip-day">
-                <CalendarDays size={24} aria-hidden="true" />
-                <h2>{date.label}的行程</h2>
-                <p>這天還沒有行程項目。</p>
-              </div>
-            </section>
-          )}
-        </>
+            >
+              取消
+            </button>
+          </div>
+        </section>
       )}
-    </main>
+      {draft ? (
+        <TripForm
+          title="編輯旅程設定"
+          initial={toDraft(draft)}
+          canSave={fresh}
+          onCancel={() => {
+            setEditing(null)
+            requestAnimationFrame(() => document.getElementById('edit-trip-button')?.focus())
+          }}
+          onReload={async () => {
+            const latest = await getTrip(db, trip.id)
+            if (!latest || latest.status !== 'active') throw new Error('找不到可編輯的新版旅程。')
+            setEditing(latest)
+            return toDraft(latest)
+          }}
+          onSave={async (value) => {
+            await updateTrip(db, draft, value)
+            setEditing(null)
+            setSaved(true)
+          }}
+        />
+      ) : (
+        <section className="trip-daily" aria-label="旅行日期">
+          <div className="trip-date-buttons" aria-label="切換日期">
+            {dates.map((item) => (
+              <button
+                className="button button-outlined"
+                key={item.iso}
+                type="button"
+                aria-pressed={item.iso === date.iso}
+                onClick={() => setSelected(item.iso)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="trip-empty trip-day">
+            <CalendarDays size={24} aria-hidden="true" />
+            <h2>{date.label}的行程</h2>
+            <p>這天還沒有行程項目。</p>
+          </div>
+        </section>
+      )}
+    </>
   )
 }
 

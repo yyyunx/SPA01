@@ -21,12 +21,14 @@ export function TripForm({
   onSave,
   onCancel,
   onReload,
+  canSave = true,
 }: {
   initial: TripDraft
   title: string
   onSave: (value: TripValues) => Promise<void>
   onCancel: () => void
   onReload?: () => Promise<TripDraft>
+  canSave?: boolean
 }) {
   const [draft, setDraft] = useState(initial)
   const [base, setBase] = useState(initial)
@@ -41,7 +43,7 @@ export function TripForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy || needsReload) return
+    if (busy || needsReload || !canSave) return
     if (!navigator.onLine) {
       setError('目前離線，草稿已保留。請在恢復連線後重試。')
       return
@@ -163,13 +165,17 @@ export function TripForm({
             <button
               className="button button-outlined"
               type="button"
-              disabled={busy}
+              disabled={busy || !canSave}
               onClick={() => void reloadKeepingDraft()}
             >
               載入新版並保留草稿
             </button>
           )}
-          <button className="button button-primary" type="submit" disabled={busy || needsReload}>
+          <button
+            className="button button-primary"
+            type="submit"
+            disabled={busy || needsReload || !canSave}
+          >
             <Save size={17} aria-hidden="true" /> {busy ? '正在儲存…' : '儲存旅程'}
           </button>
           <button

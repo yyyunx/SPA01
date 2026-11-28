@@ -28,8 +28,13 @@ function InvitePreview({ tripId, token, user }: { tripId: string; token: string;
       .then((result) => {
         if (active) setInvite(result)
       })
-      .catch(() => {
-        if (active) setError('無法讀取邀請，請確認連線或連結。')
+      .catch((cause: unknown) => {
+        if (active)
+          setError(
+            cause instanceof InviteUnavailableError
+              ? cause.message
+              : '無法讀取邀請，請確認連線或連結。',
+          )
       })
     return () => {
       active = false

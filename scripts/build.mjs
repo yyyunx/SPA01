@@ -1,5 +1,6 @@
 import { lstat, mkdir, mkdtemp, realpath, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
@@ -16,6 +17,19 @@ const previous = join(staging, 'previous')
 let movedPrevious = false
 let preserveBackup = false
 
+async function moveDirectory(from, to) {
+  for (let retry = 0; ; retry++) {
+    try {
+      await rename(from, to)
+      return
+    } catch (error) {
+      if (process.platform !== 'win32' || !['EPERM', 'EBUSY'].includes(error.code) || retry === 5)
+        throw error
+      await delay(50 * 2 ** retry)
+    }
+  }
+}
+
 try {
   await build({ root, build: { outDir: next } })
 
@@ -27,16 +41,16 @@ try {
     if (!existing.isDirectory() || (await realpath(output)) !== output) {
       throw new Error('正式建置目錄的位置不符。')
     }
-    await rename(output, previous)
+    await moveDirectory(output, previous)
     movedPrevious = true
   }
 
   try {
-    await rename(next, output)
+    await moveDirectory(next, output)
   } catch (error) {
     if (movedPrevious) {
       preserveBackup = true
-      await rename(previous, output)
+      await moveDirectory(previous, output)
       preserveBackup = false
     }
     throw error

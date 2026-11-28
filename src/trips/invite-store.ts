@@ -1,3 +1,4 @@
+import { FirebaseError } from 'firebase/app'
 import type { User } from 'firebase/auth'
 import {
   collection,
@@ -36,6 +37,14 @@ export const inviteStateName: Record<InviteState, string> = {
 
 export class InviteUnavailableError extends Error {}
 
+function denied(error: unknown) {
+  return error instanceof FirebaseError && error.code === 'permission-denied'
+}
+
+function unavailableInvitation() {
+  return new InviteUnavailableError('邀請無法使用，旅程可能已封存或連結不正確。')
+}
+
 function parseInvitation(token: string, data: DocumentData): Invitation {
   const { role, state, createdAt } = data
   if (
@@ -68,8 +77,13 @@ export async function listInvitations(db: Firestore, tripId: string): Promise<In
 
 export async function getInvitation(db: Firestore, tripId: string, token: string) {
   if (!/^[a-f0-9]{48}$/u.test(token)) return null
-  const snapshot = await getDocFromServer(doc(db, 'trips', tripId, 'invites', token))
-  return snapshot.exists() ? parseInvitation(token, snapshot.data()) : null
+  try {
+    const snapshot = await getDocFromServer(doc(db, 'trips', tripId, 'invites', token))
+    return snapshot.exists() ? parseInvitation(token, snapshot.data()) : null
+  } catch (error) {
+    if (denied(error)) throw unavailableInvitation()
+    throw error
+  }
 }
 
 export function newInvitationToken() {
@@ -117,8 +131,8 @@ export async function redeemInvitation(db: Firestore, tripId: string, token: str
   const epoch = doc(root, 'meta', 'scheduleInputs')
   const summary = await readMemberSummary(db, user, '旅伴')
 
-  try {
-    await runTransaction(db, async (transaction) => {
+  function commitJoin(restore: boolean) {
+    return runTransaction(db, async (transaction) => {
       const snapshot = await transaction.get(invite)
       if (!snapshot.exists()) throw new InviteUnavailableError('找不到這份邀請。')
       const current = parseInvitation(token, snapshot.data())
@@ -127,13 +141,17 @@ export async function redeemInvitation(db: Firestore, tripId: string, token: str
 
       const now = serverTimestamp()
       transaction.update(invite, { state: 'used', resolvedAt: now })
-      transaction.set(member, {
-        uid: user.uid,
-        role: current.role,
-        status: 'active',
-        ...summary,
-        joinedAt: now,
-      })
+      if (restore) {
+        transaction.update(member, { role: current.role, status: 'active', updatedAt: now })
+      } else {
+        transaction.set(member, {
+          uid: user.uid,
+          role: current.role,
+          status: 'active',
+          ...summary,
+          joinedAt: now,
+        })
+      }
       transaction.set(evidence, { token, joinedAt: now })
       transaction.update(epoch, {
         revision: increment(1),
@@ -141,11 +159,24 @@ export async function redeemInvitation(db: Firestore, tripId: string, token: str
         mutation: { kind: 'membership', sourceId: user.uid, operation: 'join' },
       })
     })
+  }
+
+  try {
+    try {
+      await commitJoin(false)
+    } catch (error) {
+      if (!denied(error)) throw error
+      // 失權帳號無法讀取成員文件。用新邀請原子恢復身分，保留初次加入快照。
+      await commitJoin(true)
+    }
   } catch (error) {
     // 成功回應遺失或同帳號重送時，以目前的旅程存取權作為確認。
-    if (await getTrip(db, tripId).catch(() => null)) return
+    if ((await getTrip(db, tripId).catch(() => null))?.status === 'active') return
     if (error instanceof InviteUnavailableError) throw error
-    const current = await getInvitation(db, tripId, token).catch(() => null)
+    const current = await getInvitation(db, tripId, token).catch((cause: unknown) => {
+      if (cause instanceof InviteUnavailableError) throw cause
+      return null
+    })
     if (current && current.state !== 'available')
       throw new InviteUnavailableError(inviteStateName[current.state])
     throw error

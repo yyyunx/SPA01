@@ -15,7 +15,15 @@ import type { Invitation, InviteRole } from './invite-store'
 
 const expiryFormat = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short' })
 
-export function InvitePanel({ tripId, onClose }: { tripId: string; onClose: () => void }) {
+export function InvitePanel({
+  tripId,
+  canWrite,
+  onClose,
+}: {
+  tripId: string
+  canWrite: boolean
+  onClose: () => void
+}) {
   const db = getTripFirestore()
   const [role, setRole] = useState<InviteRole>('editor')
   const [invites, setInvites] = useState<Invitation[] | null>(null)
@@ -43,6 +51,7 @@ export function InvitePanel({ tripId, onClose }: { tripId: string; onClose: () =
   }, [db, tripId])
 
   async function applyChange(change: () => Promise<void>) {
+    if (!canWrite || busy) return
     setBusy(true)
     setError(null)
     setFeedback('')
@@ -90,7 +99,7 @@ export function InvitePanel({ tripId, onClose }: { tripId: string; onClose: () =
           ref={roleControl}
           value={role}
           onChange={(event) => setRole(event.target.value as InviteRole)}
-          disabled={busy}
+          disabled={busy || !canWrite}
         >
           <option value="editor">編輯者</option>
           <option value="viewer">檢視者</option>
@@ -100,7 +109,7 @@ export function InvitePanel({ tripId, onClose }: { tripId: string; onClose: () =
         <button
           className="button button-primary"
           type="button"
-          disabled={busy}
+          disabled={busy || !canWrite}
           onClick={() => void applyChange(create)}
         >
           <Link2 size={17} aria-hidden="true" /> 產生一次性連結
@@ -161,7 +170,7 @@ export function InvitePanel({ tripId, onClose }: { tripId: string; onClose: () =
                   <button
                     type="button"
                     className="text-button"
-                    disabled={busy}
+                    disabled={busy || !canWrite}
                     onClick={() =>
                       void applyChange(async () => {
                         await revokeInvitation(db, tripId, invite.token)

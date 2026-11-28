@@ -294,6 +294,46 @@
   color: var(--muted);
 }
 
+.trip-panel-heading,
+.member-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.invite-panel .member-controls select {
+  width: auto;
+  margin: 0;
+}
+
+.button-danger {
+  background: #94272e;
+  color: white;
+}
+
+.button-danger:hover:not(:disabled) {
+  background: #761b23;
+}
+
+.trip-confirm {
+  display: grid;
+  gap: 12px;
+  margin-block: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.trip-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (max-width: 680px) {
   .trip-page {
     padding-block: 21px 36px;

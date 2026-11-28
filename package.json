@@ -7,7 +7,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run tests/unit",
-    "test:rules": "vitest run tests/rules",
+    "test:rules": "vitest run tests/rules --maxWorkers=1 --testTimeout=15000",
     "test:e2e": "playwright test",
     "test:integration": "npm run test:rules && npm run test:e2e",
     "test:emulators": "firebase emulators:exec --only auth,firestore --project demo-tripsync \"npm run test:integration\"",
