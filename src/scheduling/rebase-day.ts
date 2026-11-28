@@ -62,6 +62,10 @@ export function rebaseDayDraft(base: DayDraft, local: DayDraft, remote: DayDraft
     (item) => item.id,
     (item) => item.name,
   )
+  for (const { id, routeRevision } of remote.items) {
+    const item = items.get(id)
+    if (item && item.routeRevision !== routeRevision) items.set(id, { ...item, routeRevision })
+  }
   const compareOrder = (items: DayItem[]) => {
     const present = new Set(items.map((item) => item.id))
     const before = base.items.map((item) => item.id).filter((id) => present.has(id))

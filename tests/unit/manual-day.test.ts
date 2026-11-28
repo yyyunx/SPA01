@@ -93,6 +93,15 @@ describe('單日手動行程共用驗證', () => {
     })
   })
 
+  it('合併移出再移回的項目時，保留草稿欄位及共用路段版本', () => {
+    const base = { ...draft, overrides: [{ from: fixed.id, to: visit.id, minutes: 9 }] }
+    const local = { ...base, items: [fixed, { ...visit, minutes: 20 }] }
+    const remote = { ...base, items: [fixed, { ...visit, routeRevision: 2 }] }
+    const merged = rebaseDayDraft(base, local, remote).draft
+    expect(merged.items[1]).toMatchObject({ minutes: 20, routeRevision: 2 })
+    expect(evaluateDay(merged).rows[1].transit).toMatchObject({ source: 'estimate', minutes: 22 })
+  })
+
   it('固定活動保留原時間，早到營業窗口時等待，日終空閒不列等待', () => {
     const result = evaluateDay(draft)
     expect(result.issues).toEqual([])

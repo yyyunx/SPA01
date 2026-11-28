@@ -473,9 +473,14 @@ function TripContent({
             ))}
           </div>
           <ItineraryPanel
+            key={day}
             tripId={trip.id}
             day={day}
             dateLabel={date.label}
+            dates={dates.map((entry, index) => ({
+              day: trip.startDay + index,
+              label: entry.label,
+            }))}
             timeZone={trip.timeZone}
             canEdit={!archived && member.role !== 'viewer'}
             fresh={fresh}

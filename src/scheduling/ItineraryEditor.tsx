@@ -149,9 +149,15 @@ export function ItineraryEditor({
   }
 
   const points = [
-    ...(draft.origin ? [{ id: originId, name: draft.origin.name }] : []),
-    ...draft.items,
-    ...(draft.destination ? [{ id: destinationId, name: draft.destination.name }] : []),
+    ...(draft.origin ? [{ id: originId, name: draft.origin.name, routeRevision: 0 }] : []),
+    ...draft.items.map(({ id, name, routeRevision }) => ({
+      id,
+      name,
+      routeRevision: routeRevision ?? 0,
+    })),
+    ...(draft.destination
+      ? [{ id: destinationId, name: draft.destination.name, routeRevision: 0 }]
+      : []),
   ]
   const scheduled = new Set([
     ...scheduledElsewhere,
@@ -295,7 +301,11 @@ export function ItineraryEditor({
             {points.slice(1).map((to, index) => {
               const from = points[index]
               const existing = draft.overrides.find(
-                (leg) => leg.from === from.id && leg.to === to.id,
+                (leg) =>
+                  leg.from === from.id &&
+                  leg.to === to.id &&
+                  (leg.fromRouteRevision ?? 0) === from.routeRevision &&
+                  (leg.toRouteRevision ?? 0) === to.routeRevision,
               )
               return (
                 <label className="form-field" key={from.id + ':' + to.id}>
@@ -315,6 +325,8 @@ export function ItineraryEditor({
                           from: from.id,
                           to: to.id,
                           minutes: event.target.valueAsNumber,
+                          fromRouteRevision: from.routeRevision,
+                          toRouteRevision: to.routeRevision,
                         })
                       change({ ...draft, overrides })
                     }}

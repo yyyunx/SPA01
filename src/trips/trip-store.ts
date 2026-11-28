@@ -3,6 +3,7 @@ import type { User } from 'firebase/auth'
 import {
   collection,
   collectionGroup,
+  deleteField,
   doc,
   getDocFromServer,
   onSnapshot,
@@ -290,6 +291,7 @@ export async function updateTrip(db: Firestore, trip: Trip, value: TripValues) {
           timeZone: value.timeZone,
           revision: plan.revision,
           updatedAt: serverTimestamp(),
+          move: deleteField(),
         })
       }
       transaction.set(revision, {

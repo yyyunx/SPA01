@@ -17,6 +17,12 @@ async function createTripForItinerary(page: Page, request: APIRequestContext, na
   return account
 }
 
+async function addFixedForTest(page: Page, name: string) {
+  await page.getByText('新增固定活動', { exact: true }).click()
+  await page.getByLabel('固定活動名稱').fill(name)
+  await page.getByRole('button', { name: '加入固定活動', exact: true }).click()
+}
+
 test('可用收藏編排並發布當日時間軸，另一工作階段會看到新版與未排篩選', async ({
   browser,
   page,
@@ -137,4 +143,64 @@ test('衝突會攔截儲存，切換日期仍保留離線草稿並可回線提�
   await saveTrip.click()
   await expect(page.getByText('旅程已更新。')).toBeVisible()
   await expect(row).toContainText('10:30')
+})
+
+test('目的日更新會使跨日預覽失效，解決衝突後只在目的日保留項目', async ({
+  browser,
+  page,
+  request,
+}) => {
+  test.setTimeout(65000)
+  const account = await createTripForItinerary(page, request, '跨日交易驗收')
+  await page.getByRole('button', { name: '編輯當日行程', exact: true }).click()
+  await addFixedForTest(page, '已訂散步導覽')
+  await page.getByRole('button', { name: '儲存共用行程', exact: true }).click()
+  await expect(page.getByText('已儲存共用行程。')).toBeVisible()
+  await page.getByRole('button', { name: '移至其他日期', exact: true }).click()
+  await page.getByLabel('目的日期').selectOption({ label: '12月5日' })
+  await page.getByRole('button', { name: '預覽跨日移動', exact: true }).click()
+  const apply = page.getByRole('button', { name: '確認跨日移動', exact: true })
+  await expect(apply).toBeEnabled()
+
+  const peer = await browser.newContext({ viewport: page.viewportSize() ?? undefined })
+  try {
+    const second = await peer.newPage()
+    await second.goto(page.url())
+    await loginAs(second, account)
+    await second.getByRole('button', { name: '12月5日', exact: true }).click()
+    await second.getByRole('button', { name: '編輯當日行程', exact: true }).click()
+    await addFixedForTest(second, '同期已安排活動')
+    const saveTarget = second.getByRole('button', { name: '儲存共用行程', exact: true })
+    await page.context().setOffline(true)
+    await expect(apply).toBeDisabled()
+    await saveTarget.click()
+    await expect(second.getByText('已儲存共用行程。')).toBeVisible()
+    await page.context().setOffline(false)
+    await expect(page.getByText('來源日或目的日已有新版', { exact: false })).toBeVisible()
+    await expect(apply).toBeDisabled()
+    await page.getByRole('button', { name: '重新預覽跨日移動', exact: true }).click()
+    await expect(page.getByText('目的日有時間衝突', { exact: false })).toBeVisible()
+    await expect(
+      page.getByText('同期已安排活動 → 已訂散步導覽', { exact: false }).first(),
+    ).toBeVisible()
+    await expect(apply).toBeDisabled()
+
+    await second.getByRole('button', { name: '編輯當日行程', exact: true }).click()
+    await second.getByRole('button', { name: '移除項目', exact: true }).click()
+    await saveTarget.click()
+    await expect(second.getByText('已儲存共用行程。')).toBeVisible()
+    await expect(page.getByText('來源日或目的日已有新版', { exact: false })).toBeVisible()
+    await page.getByRole('button', { name: '重新預覽跨日移動', exact: true }).click()
+    await expect(apply).toBeEnabled()
+    await apply.click()
+    await expect(page.getByText('已移至12月5日。')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '已訂散步導覽', exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: '12月5日', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '已訂散步導覽', exact: true })).toHaveCount(1)
+    await expect(second.getByRole('heading', { name: '已訂散步導覽', exact: true })).toHaveCount(
+      1,
+    )
+  } finally {
+    await peer.close()
+  }
 })

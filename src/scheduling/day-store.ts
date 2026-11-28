@@ -61,6 +61,7 @@ function encodeItem(item: DayItem) {
     kind: item.kind,
     minutes: item.minutes,
     start: item.start,
+    ...(item.routeRevision === undefined ? {} : { routeRevision: item.routeRevision }),
     opening: item.opening?.map(([start, end]) => ({ start, end })) ?? null,
   }
 }
@@ -100,8 +101,24 @@ function parseOverrides(value: unknown): TravelOverride[] {
       !validMinute(leg.minutes)
     )
       throw new Error('交通覆寫資料有誤。')
-    return { from: leg.from, to: leg.to, minutes: leg.minutes }
+    const { fromRouteRevision, toRouteRevision } = leg
+    if (
+      (fromRouteRevision !== undefined && !validRouteRevision(fromRouteRevision)) ||
+      (toRouteRevision !== undefined && !validRouteRevision(toRouteRevision))
+    )
+      throw new Error('交通覆寫版本有誤。')
+    return {
+      from: leg.from,
+      to: leg.to,
+      minutes: leg.minutes,
+      ...(fromRouteRevision === undefined ? {} : { fromRouteRevision }),
+      ...(toRouteRevision === undefined ? {} : { toRouteRevision }),
+    }
   })
+}
+
+function validRouteRevision(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
 function parseOpening(value: unknown): OpeningInterval[] | null {
@@ -167,10 +184,14 @@ export function decodeSavedDay(raw: DocumentData, key: string): SavedDay {
     if ((start !== null && !validMinute(start)) || (start === null && item.kind === 'fixed')) {
       throw new Error('行程項目開始時間有誤。')
     }
+    const { routeRevision } = item
+    if (routeRevision !== undefined && !validRouteRevision(routeRevision))
+      throw new Error('行程路段版本有誤。')
     return {
       ...parsePoint(item),
       id,
       completed: isCompleted,
+      ...(routeRevision === undefined ? {} : { routeRevision }),
       kind: item.kind,
       placeId: item.placeId,
       minutes: item.minutes,
@@ -300,6 +321,18 @@ export async function saveDay(
       )
     }
     const revision = baseRevision + 1
+    const previous = current.data()
+    const previousIds = new Set(previous?.order ?? [])
+    for (const item of items) {
+      const stored = previous?.visits?.[item.id] ?? previous?.fixed?.[item.id]
+      if (stored && (stored.routeRevision ?? 0) !== (item.routeRevision ?? 0)) {
+        throw new DayChangedError()
+      }
+    }
+    const order = items.map((item) => item.id)
+    if (order.some((id) => !previousIds.has(id))) {
+      transaction.set(doc(root, 'meta', 'dayAdditions'), { day, updatedAt: serverTimestamp() })
+    }
     transaction.set(reference, {
       day,
       timeZone,
@@ -308,7 +341,7 @@ export async function saveDay(
       visits,
       fixed,
       completed: current.data()?.completed ?? {},
-      order: items.map((item) => item.id),
+      order,
       updatedAt: serverTimestamp(),
     })
     return revision

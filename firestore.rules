@@ -600,10 +600,114 @@ service cloud.firestore {
 
     function validDayDocument(tripId, dayKey, data) {
       let trip = getAfter(tripPath(tripId)).data;
-      return data.keys().hasOnly(['day', 'timeZone', 'revision', 'config', 'visits', 'fixed', 'completed', 'order', 'updatedAt'])
+      return data.keys().hasOnly(['day', 'timeZone', 'revision', 'config', 'visits', 'fixed', 'completed', 'order', 'updatedAt', 'move'])
         && data.day is int && dayKey == string(data.day) && data.day >= trip.startDay && data.day <= trip.endDay
         && data.timeZone == trip.timeZone && data.revision is int && data.revision > 0
         && data.updatedAt == request.time && validDayConfiguration(data.config) && validDayOrder(data);
+    }
+
+    function validDayMove(move) {
+      return move is map && move.keys().hasOnly(['id', 'from', 'to', 'itemId', 'bucket', 'fromRevision', 'toRevision'])
+        && validPlaceId(move.id) && validPlaceId(move.itemId)
+        && move.from is int && move.to is int && move.from != move.to
+        && move.bucket in ['visits', 'fixed'] && move.fromRevision is int && move.fromRevision > 0
+        && move.toRevision is int && move.toRevision >= 0;
+    }
+
+    function emptyDayBeforeMove() {
+      return { 'revision': 0, 'order': [], 'visits': {}, 'fixed': {}, 'completed': {},
+        'config': { 'start': 540, 'end': 1080, 'mode': 'walking', 'origin': null, 'destination': null, 'overrides': [] } };
+    }
+
+    function moveDocumentsMatch(before, after, operation, revision) {
+      return after.move == operation && before.revision == revision && after.revision == revision + 1
+        && after.updatedAt == request.time && before.config == after.config && before.completed == after.completed
+        && (operation.bucket == 'visits' ? before.fixed == after.fixed : before.visits == after.visits)
+        && after[operation.bucket].diff(before[operation.bucket]).affectedKeys().hasOnly([operation.itemId]);
+    }
+
+    function matchesMoveSource(tripId, operation) {
+      let path = tripDayPath(tripId, string(operation.from));
+      let previous = get(path).data;
+      let next = getAfter(path).data;
+      return moveDocumentsMatch(previous, next, operation, operation.fromRevision)
+        && previous[operation.bucket].keys().hasAny([operation.itemId])
+        && !next[operation.bucket].keys().hasAny([operation.itemId])
+        && next.order == previous.order.removeAll([operation.itemId]);
+    }
+
+    function destinationOpeningMatches(tripId, day, previous, next) {
+      let place = getAfter(placePath(tripId, previous.placeId)).data;
+      let weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+      let weekday = weekdays[((day + 3) % 7 + 7) % 7];
+      return next.diff(previous).affectedKeys().hasOnly(['opening', 'routeRevision'])
+        && previous.name == place.name && previous.location == place.location
+        && next.opening == place.hours[weekday];
+    }
+
+    function movedItemMatches(tripId, operation, next) {
+      let source = get(tripDayPath(tripId, string(operation.from))).data;
+      let previous = source[operation.bucket][operation.itemId];
+      return next.routeRevision is int && next.routeRevision == previous.get('routeRevision', 0) + 1
+        && (operation.bucket == 'visits' && previous.placeId != null
+          ? validPlaceId(previous.placeId) && destinationOpeningMatches(tripId, operation.to, previous, next)
+          : next.diff(previous).affectedKeys().hasOnly(['routeRevision']));
+    }
+
+    function matchesMoveDestination(tripId, operation) {
+      let path = tripDayPath(tripId, string(operation.to));
+      let previous = exists(path) ? get(path).data : emptyDayBeforeMove();
+      let next = getAfter(path).data;
+      return moveDocumentsMatch(previous, next, operation, operation.toRevision)
+        && !previous.order.hasAny([operation.itemId])
+        && next.order.hasAny([operation.itemId]) && next.order.removeAll([operation.itemId]) == previous.order
+        && movedItemMatches(tripId, operation, next[operation.bucket][operation.itemId]);
+    }
+
+    function excludesAddedDayItems(path, newItems) {
+      let previous = get(path);
+      return previous == null || !newItems.hasAny(previous.data.order);
+    }
+
+    function noItemsOnOtherDay(tripId, day, newItems, visitDay, lastDay) {
+      return visitDay == day || visitDay > lastDay
+        || excludesAddedDayItems(tripDayPath(tripId, string(visitDay)), newItems);
+    }
+
+    function dayAdditionPath(tripId) {
+      return /databases/$(database)/documents/trips/$(tripId)/meta/dayAdditions;
+    }
+
+    function dayAdditionMatches(tripId, data) {
+      let path = tripDayPath(tripId, string(data.day));
+      let after = getAfter(path).data;
+      let previousOrder = exists(path) ? get(path).data.order : [];
+      return data.keys().hasOnly(['day', 'updatedAt']) && data.day is int
+        && data.updatedAt == request.time && after.updatedAt == request.time
+        && !after.keys().hasAny(['move']) && after.order.toSet().difference(previousOrder.toSet()).size() > 0;
+    }
+
+    function normalDayItemsUnique(tripId, data, previousOrder) {
+      let newItems = data.order.toSet().difference(previousOrder.toSet());
+      let trip = getAfter(tripPath(tripId)).data;
+      let start = trip.startDay;
+      let last = trip.endDay;
+      return newItems.size() == 0 || (
+        getAfter(dayAdditionPath(tripId)).data == {'day': data.day, 'updatedAt': request.time}
+        && noItemsOnOtherDay(tripId, data.day, newItems, start, last)
+        && noItemsOnOtherDay(tripId, data.day, newItems, start + 1, last)
+        && noItemsOnOtherDay(tripId, data.day, newItems, start + 2, last)
+        && noItemsOnOtherDay(tripId, data.day, newItems, start + 3, last)
+        && noItemsOnOtherDay(tripId, data.day, newItems, start + 4, last)
+        && noItemsOnOtherDay(tripId, data.day, newItems, start + 5, last)
+        && noItemsOnOtherDay(tripId, data.day, newItems, start + 6, last)
+      );
+    }
+
+    function allowedDayMutation(tripId, data, previousOrder) {
+      return !data.keys().hasAny(['move']) ? normalDayItemsUnique(tripId, data, previousOrder) : (validDayMove(data.move)
+        && data.day in [data.move.from, data.move.to]
+        && matchesMoveSource(tripId, data.move) && matchesMoveDestination(tripId, data.move));
     }
 
     match /trips/{tripId} {
@@ -720,10 +824,16 @@ service cloud.firestore {
       match /days/{dayKey} {
         allow read: if isActiveTripMember(tripId);
         allow create: if canEditTrip(tripId) && validDayDocument(tripId, dayKey, request.resource.data)
-          && request.resource.data.revision == 1 && request.resource.data.completed.size() == 0;
+          && request.resource.data.revision == 1 && request.resource.data.completed.size() == 0
+          && allowedDayMutation(tripId, request.resource.data, []);
         allow update: if canEditTrip(tripId) && validDayDocument(tripId, dayKey, request.resource.data)
           && request.resource.data.revision == resource.data.revision + 1
-          && request.resource.data.completed == resource.data.completed;
+          && request.resource.data.completed == resource.data.completed
+          && allowedDayMutation(tripId, request.resource.data, resource.data.order);
+      }
+
+      match /meta/dayAdditions {
+        allow create, update: if canEditTrip(tripId) && dayAdditionMatches(tripId, request.resource.data);
       }
 
       match /meta/scheduleInputs {

@@ -137,21 +137,27 @@ describe('私人旅程每日行程', () => {
     await complete()
     const day = tripData.startDay
     const reference = doc(owner, 'trips', id, 'days', String(day))
-    await setDoc(reference, {
-      ...dayData(day),
-      order: ['museum'],
-      visits: {
-        museum: {
-          name: '美術館',
-          placeId: null,
-          kind: 'visit',
-          location: null,
-          minutes: 45,
-          start: 540,
-          opening: null,
+    await writeBatch(owner)
+      .set(reference, {
+        ...dayData(day),
+        order: ['museum'],
+        visits: {
+          museum: {
+            name: '美術館',
+            placeId: null,
+            kind: 'visit',
+            location: null,
+            minutes: 45,
+            start: 540,
+            opening: null,
+          },
         },
-      },
-    })
+      })
+      .set(doc(owner, 'trips', id, 'meta', 'dayAdditions'), {
+        day,
+        updatedAt: serverTimestamp(),
+      })
+      .commit()
     function updateSettings(value: Record<string, unknown>, migrate = false) {
       const now = serverTimestamp()
       const batch = writeBatch(owner)

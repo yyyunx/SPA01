@@ -1,23 +1,14 @@
 import { ArrowDown, ArrowUp, CalendarDays, Clock3, MapPin, Route, Save } from 'lucide-react'
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
+import { DayMovePanel } from './DayMovePanel'
+import type { ItineraryDate } from './DayMovePanel'
 import { newDay } from './day-store'
+import { scheduleIssueText } from './itinerary-copy'
 import { formatMinute, ItineraryEditor, parseMinute } from './ItineraryEditor'
 import { destinationId, evaluateDay, originId } from './manual-day'
-import type { DayDraft, DayItem, ScheduleIssueCode, TravelLeg } from './manual-day'
+import type { DayDraft, DayItem, TravelLeg } from './manual-day'
 import type { useTripDays } from './use-trip-days'
 import './itinerary.css'
-
-const issueText: Record<ScheduleIssueCode, string> = {
-  'invalid-day': '請設定有效的可用時間，結束須晚於開始。',
-  'invalid-item': '行程項目的名稱、時間或停留分鐘有誤。',
-  'invalid-override': '交通覆寫須為有效且不重複的有向路段。',
-  overlap: '時間重疊。',
-  'travel-short': '兩站之間的交通時間不足。',
-  'travel-missing': '缺少位置資料，請補上座標或手動覆寫交通分鐘。',
-  closed: '營業窗口無法容納這次停留，請核對營業時間。',
-  'hours-unknown': '營業時間待確認。',
-  'day-overflow': '超出當天可用時間。',
-}
 
 function listenConnection(listener: () => void) {
   window.addEventListener('online', listener)
@@ -41,6 +32,7 @@ interface ItineraryPanelProps {
   tripId: string
   day: number
   dateLabel: string
+  dates: readonly ItineraryDate[]
   timeZone: string
   canEdit: boolean
   fresh: boolean
@@ -51,12 +43,15 @@ export function ItineraryPanel({
   tripId,
   day,
   dateLabel,
+  dates,
   timeZone,
   canEdit,
   fresh,
   workspace,
 }: ItineraryPanelProps) {
   const online = useSyncExternalStore(listenConnection, isOnline)
+  const [movingItem, setMovingItem] = useState<DayItem | null>(null)
+  const [movedNotice, setMovedNotice] = useState('')
   const invalid = workspace.invalidDays.has(day)
   const active = canEdit && !invalid ? workspace.editors.get(day) : undefined
   const stored = workspace.saved?.get(day)
@@ -112,7 +107,7 @@ export function ItineraryPanel({
           </p>
           <h2 id="itinerary-day-heading">{dateLabel}的行程</h2>
         </div>
-        {canEdit && !active && workspace.saved && !invalid && (
+        {canEdit && !active && !movingItem && workspace.saved && !invalid && (
           <button
             className="button button-primary"
             type="button"
@@ -141,6 +136,28 @@ export function ItineraryPanel({
         <p className="notice notice-success" role="status">
           已儲存共用行程。
         </p>
+      )}
+      {movedNotice && (
+        <p className="notice notice-success" role="status">
+          {movedNotice}
+        </p>
+      )}
+      {canEdit && !active && movingItem && workspace.saved && (
+        <DayMovePanel
+          tripId={tripId}
+          originDay={day}
+          item={movingItem}
+          timeZone={timeZone}
+          saved={workspace.saved}
+          invalidDays={workspace.invalidDays}
+          dates={dates}
+          connected={fresh && online}
+          close={() => setMovingItem(null)}
+          moved={(label) => {
+            setMovingItem(null)
+            setMovedNotice('已移至' + label + '。')
+          }}
+        />
       )}
       {active && (
         <div className="itinerary-edit-status">
@@ -229,7 +246,7 @@ export function ItineraryPanel({
                   {issue.hard ? '衝突' : '提醒'} ·{' '}
                   {issue.from && names.get(issue.from) ? names.get(issue.from) + ' → ' : ''}
                   {issue.itemId && names.get(issue.itemId) ? names.get(issue.itemId) + ' · ' : ''}
-                  {issueText[issue.code]}
+                  {scheduleIssueText[issue.code]}
                 </li>
               ))}
             </ul>
@@ -261,6 +278,24 @@ export function ItineraryPanel({
                           {row.waitMinutes ? ' · 等待 ' + row.waitMinutes + ' 分鐘' : ''}
                         </p>
                       )}
+                      {canEdit &&
+                        !active &&
+                        stored &&
+                        !item.completed &&
+                        dates.length > 1 &&
+                        !movingItem && (
+                          <button
+                            className="text-button itinerary-move-link"
+                            type="button"
+                            disabled={!fresh || !online || busy}
+                            onClick={() => {
+                              setMovedNotice('')
+                              setMovingItem(item)
+                            }}
+                          >
+                            移至其他日期
+                          </button>
+                        )}
                       {active && !item.completed && (
                         <div className="itinerary-row-actions">
                           <label className="form-field">

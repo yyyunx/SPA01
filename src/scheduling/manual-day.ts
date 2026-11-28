@@ -6,6 +6,7 @@ export type TravelMode = 'walking' | 'driving'
 export interface ItineraryPoint {
   name: string
   location: PlaceLocation | null
+  routeRevision?: number
 }
 
 export interface DayItem extends ItineraryPoint {
@@ -22,6 +23,8 @@ export interface TravelOverride {
   from: string
   to: string
   minutes: number
+  fromRouteRevision?: number
+  toRouteRevision?: number
 }
 
 export interface DayDraft {
@@ -59,7 +62,13 @@ export function resolveTravel(
 ): TravelLeg {
   if (!from || !to) return { minutes: 0, meters: null, source: 'omitted' }
   const meters = from.location && to.location ? distanceMeters(from.location, to.location) : null
-  const override = overrides.find((leg) => leg.from === fromId && leg.to === toId)
+  const override = overrides.find(
+    (leg) =>
+      leg.from === fromId &&
+      leg.to === toId &&
+      (leg.fromRouteRevision ?? 0) === (from.routeRevision ?? 0) &&
+      (leg.toRouteRevision ?? 0) === (to.routeRevision ?? 0),
+  )
   if (override) return { minutes: override.minutes, meters, source: 'override' }
   if (meters === null) return { minutes: null, meters, source: 'missing' }
   const { kilometersPerHour, buffer } = travelDefaults[mode]
