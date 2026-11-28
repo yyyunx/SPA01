@@ -1,0 +1,196 @@
+.places-workspace {
+  padding-bottom: 2rem;
+}
+
+.places-heading,
+.place-card-heading,
+.place-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.places-heading {
+  justify-content: space-between;
+  margin: 1.25rem 0 1rem;
+}
+.places-heading h2 {
+  margin: 0;
+  font-size: clamp(1.65rem, 4vw, 2.25rem);
+}
+.places-heading p,
+.place-card p,
+.places-attribution,
+.places-suggestions > p {
+  color: #425952;
+}
+.places-heading p {
+  margin: 0.25rem 0 0;
+}
+
+.places-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.86fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 1.75rem);
+}
+
+.places-sidebar,
+.places-main,
+.places-filters,
+.places-suggestions {
+  display: grid;
+  min-width: 0;
+  gap: 0.85rem;
+}
+.places-filters {
+  border: 1px solid #dce8e4;
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1rem;
+}
+.places-filters .form-field span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.places-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #294b42;
+  min-height: 2rem;
+}
+.places-check input {
+  accent-color: #086055;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.place-cards {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.place-card,
+.places-empty {
+  padding: 0.85rem 1rem;
+  border: 1px solid #dce8e4;
+  background: #fff;
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+.places-empty {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  color: #425952;
+}
+.places-empty p,
+.place-card h3,
+.place-card p,
+.places-suggestions > p {
+  margin: 0;
+}
+.place-card h3 {
+  font-size: 1.06rem;
+}
+.place-card p {
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+}
+.place-card-heading span,
+.places-attribution {
+  font-size: 0.76rem;
+}
+.place-card-heading span {
+  color: #165948;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  background: #eaf6ef;
+}
+.place-card-actions {
+  gap: 0.8rem;
+  margin-top: 0.4rem;
+}
+.place-card-actions .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.5rem;
+}
+.places-suggestions {
+  padding-top: 0.75rem;
+  border-top: 1px solid #dce8e4;
+}
+.places-suggestions h3 {
+  margin: 0;
+}
+.places-suggestions > p {
+  font-size: 0.82rem;
+}
+
+.places-map {
+  min-width: 0;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(16rem, 1fr) auto;
+  min-height: clamp(17rem, 40vw, 27rem);
+  border-radius: 1rem;
+  border: 1px solid #dce8e4;
+  background: #edf4f0;
+  overflow: hidden;
+}
+.places-map-canvas {
+  min-width: 0;
+  min-height: 16rem;
+}
+.places-map-state {
+  position: absolute;
+  inset: 0 0 2rem;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 1rem;
+  background: #edf4f0;
+  text-align: center;
+}
+.places-attribution {
+  margin: 0;
+  background: #fff;
+  position: relative;
+  padding: 0.5rem 0.75rem;
+}
+.places-attribution a,
+.places-suggestions a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.places-editor {
+  max-width: none;
+  margin: 0;
+}
+.places-hours {
+  border-top: 1px solid #dce8e4;
+  padding-top: 0.75rem;
+}
+.places-hours summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.places-hours .form-field {
+  margin-top: 0.65rem;
+}
+
+@media (max-width: 48rem) {
+  .places-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .places-map {
+    min-height: 17rem;
+  }
+}

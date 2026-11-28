@@ -40,9 +40,15 @@
   "dependencies": {
     "firebase": "^13.4.0",
     "lucide-react": "^1.81.0",
+    "maplibre-gl": "6.20.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.14.7"
+    }
   },
   "type": "module",
   "private": true,

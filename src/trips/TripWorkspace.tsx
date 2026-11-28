@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Plus, Route } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -17,6 +17,8 @@ import type { TripDraft } from './trip-calendar'
 import { createTrip, getTrip, newTripId, observeTripList, updateTrip } from './trip-store'
 import type { Trip } from './trip-store'
 import './trips.css'
+
+const PlacesPanel = lazy(() => import('../places/PlacesPanel'))
 
 type Resource<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: T }
 
@@ -225,6 +227,7 @@ function TripContent({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState('')
+  const [view, setView] = useState<'itinerary' | 'places'>('itinerary')
   const [saved, setSaved] = useState(false)
   const archived = trip.status === 'archived'
   const isOwner = member.role === 'owner'
@@ -399,6 +402,26 @@ function TripContent({
           </div>
         </section>
       )}
+      {!draft && (
+        <nav className="trip-actions trip-views" aria-label="旅程工作區">
+          <button
+            className="button button-outlined"
+            type="button"
+            aria-pressed={view === 'itinerary'}
+            onClick={() => setView('itinerary')}
+          >
+            每日行程
+          </button>
+          <button
+            className="button button-outlined"
+            type="button"
+            aria-pressed={view === 'places'}
+            onClick={() => setView('places')}
+          >
+            景點收藏
+          </button>
+        </nav>
+      )}
       {draft ? (
         <TripForm
           title="編輯旅程設定"
@@ -420,6 +443,14 @@ function TripContent({
             setSaved(true)
           }}
         />
+      ) : view === 'places' ? (
+        <Suspense fallback={<p role="status">正在開啟景點收藏…</p>}>
+          <PlacesPanel
+            tripId={trip.id}
+            uid={member.uid}
+            canWrite={fresh && !archived && member.role !== 'viewer'}
+          />
+        </Suspense>
       ) : (
         <section className="trip-daily" aria-label="旅行日期">
           <div className="trip-date-buttons" aria-label="切換日期">

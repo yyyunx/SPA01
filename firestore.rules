@@ -55,6 +55,12 @@ service cloud.firestore {
       return isActiveTripMember(tripId) && get(tripMemberPath(tripId, request.auth.uid)).data.role == 'owner';
     }
 
+    function canEditTrip(tripId) {
+      return isActiveTripMember(tripId)
+        && get(tripMemberPath(tripId, request.auth.uid)).data.role in ['owner', 'editor']
+        && tripWritable(tripId);
+    }
+
     function tripWritable(tripId) {
       let path = tripPath(tripId);
       return get(path).data.status == 'active' && getAfter(path).data.status == 'active';
@@ -353,6 +359,98 @@ service cloud.firestore {
         && scheduleInputBump(get(path).data, getAfter(path).data, archiveScheduleMutation(tripId));
     }
 
+    function placePath(tripId, placeId) {
+      return /databases/$(database)/documents/trips/$(tripId)/places/$(placeId);
+    }
+
+    function placeCapacityPath(tripId) {
+      return /databases/$(database)/documents/trips/$(tripId)/meta/placeCapacity;
+    }
+
+    function validPlaceId(value) {
+      return value is string && value.matches('^[A-Za-z0-9_-]{1,128}$');
+    }
+
+    function validPlaceLocation(value) {
+      return value == null || (value is map && value.keys().hasOnly(['lat', 'lng'])
+        && value.lat is number && value.lat >= -90 && value.lat <= 90
+        && value.lng is number && value.lng >= -180 && value.lng <= 180);
+    }
+
+    function validOpeningInterval(interval) {
+      return interval is map && interval.keys().hasOnly(['start', 'end'])
+        && interval.start is int && interval.end is int
+        && interval.start >= 0 && interval.end <= 1440 && interval.start < interval.end;
+    }
+
+    function validOpeningDay(day) {
+      return day == null || (day is list && day.size() <= 3
+        && (day.size() < 1 || validOpeningInterval(day[0]))
+        && (day.size() < 2 || (validOpeningInterval(day[1]) && day[0].end <= day[1].start))
+        && (day.size() < 3 || (validOpeningInterval(day[2]) && day[1].end <= day[2].start)));
+    }
+
+    function validOpeningHours(hours) {
+      return hours is map && hours.keys().hasOnly(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+        && validOpeningDay(hours.mon) && validOpeningDay(hours.tue) && validOpeningDay(hours.wed)
+        && validOpeningDay(hours.thu) && validOpeningDay(hours.fri)
+        && validOpeningDay(hours.sat) && validOpeningDay(hours.sun);
+    }
+
+    function validPlace(place) {
+      return place.keys().hasOnly(['name', 'category', 'location', 'sourceUrl', 'notes', 'stayMinutes',
+          'hours', 'mustVisit', 'createdBy', 'createdAt', 'updatedAt'])
+        && validLabel(place.name, 100)
+        && place.category in ['culture', 'nature', 'food', 'shopping', 'activity', 'other']
+        && validPlaceLocation(place.location)
+        && place.sourceUrl is string && place.sourceUrl.size() <= 1024
+        && (place.sourceUrl == '' || place.sourceUrl.matches('^https?://[^/@?#\\s]+([/?#][^\\s]*)?$'))
+        && place.notes is string && place.notes.size() <= 600
+        && place.stayMinutes is int && place.stayMinutes >= 1 && place.stayMinutes <= 1440
+        && validOpeningHours(place.hours)
+        && place.mustVisit is bool && place.updatedAt == request.time;
+    }
+
+    function placeInputChanged(before, after) {
+      return after.diff(before).affectedKeys().hasAny(['name', 'category', 'location', 'stayMinutes', 'hours']);
+    }
+
+    function placeChangedInBatch(tripId, placeId, operation) {
+      let path = placePath(tripId, placeId);
+      return validPlaceId(placeId) && (
+        (operation == 'create' && !exists(path) && existsAfter(path))
+        || (operation == 'delete' && exists(path) && !existsAfter(path))
+        || (operation == 'edit' && placeInputChanged(get(path).data, getAfter(path).data))
+      );
+    }
+
+    function placeMutation(placeId, operation) {
+      return { 'kind': 'place', 'sourceId': placeId, 'operation': operation };
+    }
+
+    function placeMatchesScheduleVersion(tripId, placeId, operation) {
+      let path = scheduleInputPath(tripId);
+      return scheduleInputBump(get(path).data, getAfter(path).data, placeMutation(placeId, operation));
+    }
+
+    function validCapacityChange(beforeCount, next, placeId, delta) {
+      return next.keys().hasOnly(['count', 'placeId', 'delta', 'updatedAt'])
+        && next.count is int && next.count == beforeCount + delta && next.count >= 0 && next.count <= 60
+        && next.placeId == placeId && next.delta == delta && next.updatedAt == request.time;
+    }
+
+    function placeMatchesCapacity(tripId, placeId, delta) {
+      let path = placeCapacityPath(tripId);
+      let count = exists(path) ? get(path).data.count : 0;
+      return validCapacityChange(count, getAfter(path).data, placeId, delta);
+    }
+
+    function capacityMatchesPlace(tripId, previous, next) {
+      let operation = next.delta == 1 ? 'create' : 'delete';
+      return next.delta in [1, -1] && validCapacityChange(previous, next, next.placeId, next.delta)
+        && placeChangedInBatch(tripId, next.placeId, operation);
+    }
+
     match /trips/{tripId} {
       allow get: if isActiveTripMember(tripId);
       allow create: if verifiedTraveler()
@@ -415,6 +513,28 @@ service cloud.firestore {
           && validNewJoin(tripId, uid, request.resource.data.token) && joinVersionBump(tripId, uid);
       }
 
+      match /places/{placeId} {
+        allow read: if isActiveTripMember(tripId);
+        allow create: if validPlaceId(placeId) && canEditTrip(tripId) && validPlace(request.resource.data)
+          && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+          && request.resource.data.mustVisit == false
+          && placeMatchesScheduleVersion(tripId, placeId, 'create') && placeMatchesCapacity(tripId, placeId, 1);
+        allow update: if canEditTrip(tripId) && validPlace(request.resource.data)
+          && request.resource.data.createdBy == resource.data.createdBy && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.mustVisit == resource.data.mustVisit
+          && (placeInputChanged(resource.data, request.resource.data)
+            ? placeMatchesScheduleVersion(tripId, placeId, 'edit')
+            : request.resource.data.diff(resource.data).affectedKeys().hasAny(['sourceUrl', 'notes']));
+        allow delete: if canEditTrip(tripId) && placeMatchesScheduleVersion(tripId, placeId, 'delete')
+          && placeMatchesCapacity(tripId, placeId, -1);
+      }
+
+      match /meta/placeCapacity {
+        allow get: if isActiveTripMember(tripId);
+        allow create: if canEditTrip(tripId) && capacityMatchesPlace(tripId, 0, request.resource.data);
+        allow update: if canEditTrip(tripId) && capacityMatchesPlace(tripId, resource.data.count, request.resource.data);
+      }
+
       match /meta/scheduleInputs {
         allow get: if isActiveTripMember(tripId);
         allow create: if verifiedTraveler() && !exists(tripPath(tripId))
@@ -434,6 +554,10 @@ service cloud.firestore {
               && request.resource.data.mutation.keys().hasOnly(['kind', 'sourceId', 'operation'])
               && memberChangeMatchesDocument(tripId, request.resource.data.mutation)
           ))
+          || (request.resource.data.mutation.kind == 'place' && canEditTrip(tripId)
+            && scheduleInputBump(resource.data, request.resource.data, placeMutation(
+              request.resource.data.mutation.sourceId, request.resource.data.mutation.operation))
+            && placeChangedInBatch(tripId, request.resource.data.mutation.sourceId, request.resource.data.mutation.operation))
         );
       }
     }

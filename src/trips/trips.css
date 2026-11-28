@@ -334,6 +334,18 @@
   gap: 8px;
 }
 
+.trip-views {
+  margin: 1.2rem 0;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid #dce8e4;
+}
+
+.trip-views [aria-pressed='true'] {
+  border-color: #116854;
+  color: #075543;
+  background: #e8f5ee;
+}
+
 @media (max-width: 680px) {
   .trip-page {
     padding-block: 21px 36px;
