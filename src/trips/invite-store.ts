@@ -1,0 +1,153 @@
+import type { User } from 'firebase/auth'
+import {
+  collection,
+  doc,
+  getDocFromServer,
+  getDocsFromServer,
+  increment,
+  orderBy,
+  query,
+  runTransaction,
+  serverTimestamp,
+  Timestamp,
+} from 'firebase/firestore'
+import type { DocumentData, Firestore } from 'firebase/firestore'
+import { readMemberSummary } from '../account/profile-store'
+import { getTrip } from './trip-store'
+
+export type InviteRole = 'editor' | 'viewer'
+export type InviteState = 'available' | 'expired' | 'used' | 'revoked'
+
+export interface Invitation {
+  token: string
+  role: InviteRole
+  state: InviteState
+  expiresAt: Date
+}
+
+const inviteLifetimeMilliseconds = 7 * 24 * 60 * 60 * 1000
+export const inviteRoleName: Record<InviteRole, string> = { editor: '編輯者', viewer: '檢視者' }
+export const inviteStateName: Record<InviteState, string> = {
+  available: '可使用',
+  expired: '邀請已過期',
+  revoked: '邀請已撤銷',
+  used: '邀請已使用',
+}
+
+export class InviteUnavailableError extends Error {}
+
+function parseInvitation(token: string, data: DocumentData): Invitation {
+  const { role, state, createdAt } = data
+  if (
+    (role !== 'editor' && role !== 'viewer') ||
+    (state !== 'available' && state !== 'used' && state !== 'revoked') ||
+    !(createdAt instanceof Timestamp)
+  )
+    throw new InviteUnavailableError('邀請資料無效。')
+
+  const expiresAt = new Date(createdAt.toMillis() + inviteLifetimeMilliseconds)
+  return {
+    token,
+    role,
+    state: state === 'available' && expiresAt.getTime() <= Date.now() ? 'expired' : state,
+    expiresAt,
+  }
+}
+
+export function invitationUrl(tripId: string, token: string) {
+  return new URL('/invite/' + encodeURIComponent(tripId) + '/' + token, window.location.origin)
+    .href
+}
+
+export async function listInvitations(db: Firestore, tripId: string): Promise<Invitation[]> {
+  const snapshots = await getDocsFromServer(
+    query(collection(db, 'trips', tripId, 'invites'), orderBy('createdAt', 'desc')),
+  )
+  return snapshots.docs.map((snapshot) => parseInvitation(snapshot.id, snapshot.data()))
+}
+
+export async function getInvitation(db: Firestore, tripId: string, token: string) {
+  if (!/^[a-f0-9]{48}$/u.test(token)) return null
+  const snapshot = await getDocFromServer(doc(db, 'trips', tripId, 'invites', token))
+  return snapshot.exists() ? parseInvitation(token, snapshot.data()) : null
+}
+
+export function newInvitationToken() {
+  const random = crypto.getRandomValues(new Uint8Array(24))
+  return Array.from(random, (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+export async function issueInvitation(
+  db: Firestore,
+  tripId: string,
+  role: InviteRole,
+  token: string,
+) {
+  const reference = doc(db, 'trips', tripId, 'invites', token)
+  await runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(reference)
+    if (existing.exists()) {
+      const invitation = parseInvitation(token, existing.data())
+      if (invitation.role === role && invitation.state === 'available') return
+      throw new InviteUnavailableError('原先的邀請已變更，請重新產生連結。')
+    }
+
+    transaction.set(reference, { role, state: 'available', createdAt: serverTimestamp() })
+  })
+}
+
+export async function revokeInvitation(db: Firestore, tripId: string, token: string) {
+  const reference = doc(db, 'trips', tripId, 'invites', token)
+  await runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(reference)
+    if (!existing.exists()) throw new InviteUnavailableError('找不到這份邀請。')
+    const invitation = parseInvitation(token, existing.data())
+    if (invitation.state === 'revoked') return
+    if (invitation.state !== 'available')
+      throw new InviteUnavailableError(inviteStateName[invitation.state])
+    transaction.update(reference, { state: 'revoked', resolvedAt: serverTimestamp() })
+  })
+}
+
+export async function redeemInvitation(db: Firestore, tripId: string, token: string, user: User) {
+  const root = doc(db, 'trips', tripId)
+  const invite = doc(root, 'invites', token)
+  const member = doc(root, 'tripMembers', user.uid)
+  const evidence = doc(root, 'joinEvidence', user.uid)
+  const epoch = doc(root, 'meta', 'scheduleInputs')
+  const summary = await readMemberSummary(db, user, '旅伴')
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(invite)
+      if (!snapshot.exists()) throw new InviteUnavailableError('找不到這份邀請。')
+      const current = parseInvitation(token, snapshot.data())
+      if (current.state !== 'available')
+        throw new InviteUnavailableError(inviteStateName[current.state])
+
+      const now = serverTimestamp()
+      transaction.update(invite, { state: 'used', resolvedAt: now })
+      transaction.set(member, {
+        uid: user.uid,
+        role: current.role,
+        status: 'active',
+        ...summary,
+        joinedAt: now,
+      })
+      transaction.set(evidence, { token, joinedAt: now })
+      transaction.update(epoch, {
+        revision: increment(1),
+        updatedAt: now,
+        mutation: { kind: 'membership', sourceId: user.uid, operation: 'join' },
+      })
+    })
+  } catch (error) {
+    // 成功回應遺失或同帳號重送時，以目前的旅程存取權作為確認。
+    if (await getTrip(db, tripId).catch(() => null)) return
+    if (error instanceof InviteUnavailableError) throw error
+    const current = await getInvitation(db, tripId, token).catch(() => null)
+    if (current && current.state !== 'available')
+      throw new InviteUnavailableError(inviteStateName[current.state])
+    throw error
+  }
+}

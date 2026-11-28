@@ -47,7 +47,8 @@ service cloud.firestore {
     }
 
     function isActiveTripMember(tripId) {
-      return verifiedTraveler() && get(tripMemberPath(tripId, request.auth.uid)).data.status == 'active';
+      return verifiedTraveler() && exists(tripMemberPath(tripId, request.auth.uid))
+        && get(tripMemberPath(tripId, request.auth.uid)).data.status == 'active';
     }
 
     function isTripOwner(tripId) {
@@ -189,9 +190,9 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
-    function initialOwner(data, uid) {
+    function newMember(data, uid, role) {
       return data.keys().hasOnly(['uid', 'role', 'status', 'displayName', 'photoUrl', 'joinedAt'])
-        && data.uid == uid && data.role == 'owner' && data.status == 'active'
+        && data.uid == uid && data.role == role && data.status == 'active'
         && validLabel(data.displayName, 48) && validImage(data.photoUrl)
         && data.displayName.lower() != request.auth.token.get('email', '').lower()
         && data.joinedAt == request.time;
@@ -207,10 +208,79 @@ service cloud.firestore {
     }
 
     function isTripSettingsBump(tripId, before, after) {
+      return scheduleInputBump(before, after, { 'kind': 'trip-settings', 'sourceId': tripId, 'operation': 'update' });
+    }
+
+    function scheduleInputBump(before, after, mutation) {
       return after.keys().hasOnly(['revision', 'updatedAt', 'mutation'])
         && after.revision is int && after.revision == before.revision + 1
         && after.updatedAt == request.time
-        && after.mutation == { 'kind': 'trip-settings', 'sourceId': tripId, 'operation': 'update' };
+        && after.mutation == mutation;
+    }
+
+    function invitePath(tripId, token) {
+      return /databases/$(database)/documents/trips/$(tripId)/invites/$(token);
+    }
+
+    function joinEvidencePath(tripId, uid) {
+      return /databases/$(database)/documents/trips/$(tripId)/joinEvidence/$(uid);
+    }
+
+    function validInviteToken(token) {
+      return token is string && token.matches('^[a-f0-9]{48}$');
+    }
+
+    function canRedeemInvite(data) {
+      return data.state == 'available' && data.role in ['editor', 'viewer']
+        && data.createdAt is timestamp && request.time < data.createdAt + duration.value(7, 'd');
+    }
+
+    function invitationTransition(before, after, state) {
+      return after.diff(before).affectedKeys().hasOnly(['state', 'resolvedAt'])
+        && before.state == 'available' && after.state == state && after.resolvedAt == request.time;
+    }
+
+    function newJoinEvidence(data, token) {
+      return data.keys().hasOnly(['token', 'joinedAt'])
+        && data.token == token && validInviteToken(token) && data.joinedAt == request.time;
+    }
+
+    function consumedInviteInBatch(tripId, token) {
+      let before = get(invitePath(tripId, token)).data;
+      let after = getAfter(invitePath(tripId, token)).data;
+      return canRedeemInvite(before) && invitationTransition(before, after, 'used');
+    }
+
+    function joinVersionBump(tripId, uid) {
+      let path = scheduleInputPath(tripId);
+      return scheduleInputBump(get(path).data, getAfter(path).data,
+        { 'kind': 'membership', 'sourceId': uid, 'operation': 'join' });
+    }
+
+    function joinedMemberInBatch(tripId, uid, role) {
+      let path = tripMemberPath(tripId, uid);
+      return !exists(path) && newMember(getAfter(path).data, uid, role);
+    }
+
+    function validNewJoin(tripId, uid, token) {
+      let evidence = joinEvidencePath(tripId, uid);
+      return !exists(evidence)
+        && newJoinEvidence(getAfter(evidence).data, token)
+        && consumedInviteInBatch(tripId, token)
+        && joinedMemberInBatch(tripId, uid, get(invitePath(tripId, token)).data.role)
+        && get(tripPath(tripId)).data.status == 'active';
+    }
+
+    function invitedMember(tripId, uid, data) {
+      let token = getAfter(joinEvidencePath(tripId, uid)).data.token;
+      return validInviteToken(token)
+        && newMember(data, uid, get(invitePath(tripId, token)).data.role)
+        && validNewJoin(tripId, uid, token) && joinVersionBump(tripId, uid);
+    }
+
+    function permittedJoinVersion(tripId, uid) {
+      let token = getAfter(joinEvidencePath(tripId, uid)).data.token;
+      return validInviteToken(token) && validNewJoin(tripId, uid, token) && joinVersionBump(tripId, uid);
     }
 
     match /trips/{tripId} {
@@ -220,7 +290,7 @@ service cloud.firestore {
         && validTrip(request.resource.data)
         && request.resource.data.createdAt == request.time
         && !exists(tripMemberPath(tripId, request.auth.uid))
-        && initialOwner(getAfter(tripMemberPath(tripId, request.auth.uid)).data, request.auth.uid)
+        && newMember(getAfter(tripMemberPath(tripId, request.auth.uid)).data, request.auth.uid, 'owner')
         && !exists(scheduleInputPath(tripId))
         && initialScheduleInput(getAfter(scheduleInputPath(tripId)).data);
       allow update: if isTripOwner(tripId)
@@ -232,10 +302,31 @@ service cloud.firestore {
 
       match /tripMembers/{uid} {
         allow get: if isActiveTripMember(tripId);
-        allow create: if verifiedTraveler() && request.auth.uid == uid
-          && !exists(tripPath(tripId))
-          && getAfter(tripPath(tripId)).data.ownerId == uid
-          && initialOwner(request.resource.data, uid);
+        allow create: if verifiedTraveler() && request.auth.uid == uid && (
+          (!exists(tripPath(tripId)) && getAfter(tripPath(tripId)).data.ownerId == uid
+            && newMember(request.resource.data, uid, 'owner'))
+          || invitedMember(tripId, uid, request.resource.data)
+        );
+      }
+
+      match /invites/{token} {
+        allow get: if verifiedTraveler() && validInviteToken(token);
+        allow list: if isTripOwner(tripId);
+        allow create: if isTripOwner(tripId) && validInviteToken(token)
+          && request.resource.data.keys().hasOnly(['role', 'state', 'createdAt'])
+          && request.resource.data.role in ['editor', 'viewer']
+          && request.resource.data.state == 'available' && request.resource.data.createdAt == request.time;
+        allow update: if verifiedTraveler() && validInviteToken(token) && (
+          (isTripOwner(tripId) && invitationTransition(resource.data, request.resource.data, 'revoked'))
+          || (invitationTransition(resource.data, request.resource.data, 'used')
+            && validNewJoin(tripId, request.auth.uid, token) && joinVersionBump(tripId, request.auth.uid))
+        );
+      }
+
+      match /joinEvidence/{uid} {
+        allow create: if verifiedTraveler() && uid == request.auth.uid
+          && newJoinEvidence(request.resource.data, request.resource.data.token)
+          && validNewJoin(tripId, uid, request.resource.data.token) && joinVersionBump(tripId, uid);
       }
 
       match /meta/scheduleInputs {
@@ -243,9 +334,10 @@ service cloud.firestore {
         allow create: if verifiedTraveler() && !exists(tripPath(tripId))
           && getAfter(tripPath(tripId)).data.ownerId == request.auth.uid
           && initialScheduleInput(request.resource.data);
-        allow update: if isTripOwner(tripId)
-          && isTripSettingsBump(tripId, resource.data, request.resource.data)
-          && changedTripSettings(get(tripPath(tripId)).data, getAfter(tripPath(tripId)).data);
+        allow update: if (
+          isTripOwner(tripId) && isTripSettingsBump(tripId, resource.data, request.resource.data)
+            && changedTripSettings(get(tripPath(tripId)).data, getAfter(tripPath(tripId)).data)
+        ) || (verifiedTraveler() && permittedJoinVersion(tripId, request.auth.uid));
       }
     }
 

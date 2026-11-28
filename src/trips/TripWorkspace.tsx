@@ -6,6 +6,7 @@ import { accessPath } from '../account/account-routes'
 import { useSession } from '../account/auth-session'
 import { getFirebaseServices } from '../lib/firebase'
 import { getTripFirestore } from '../lib/firestore'
+import { InvitePanel } from './InvitePanel'
 import { TripForm, emptyTripDraft } from './TripForm'
 import { tripDates } from './trip-calendar'
 import type { TripDraft } from './trip-calendar'
@@ -175,6 +176,7 @@ function TripDetails({ id, uid }: { id: string; uid: string }) {
   const load = useCallback(() => getTrip(db, id), [db, id])
   const { state, refresh, replace } = useTripResource(load)
   const [editing, setEditing] = useState(false)
+  const [inviteOpen, setInviteOpen] = useState(false)
   const [selected, setSelected] = useState('')
   const [saved, setSaved] = useState(false)
   const trip = state.status === 'ready' ? state.value : null
@@ -214,18 +216,28 @@ function TripDetails({ id, uid }: { id: string; uid: string }) {
                 {tripDateRange(trip)} <span className="trip-zone">{trip.timeZone}</span>
               </p>
               {trip.description && <p className="trip-description">{trip.description}</p>}
-              {!editing && trip.ownerId === uid && (
-                <button
-                  id="edit-trip-button"
-                  className="button button-outlined"
-                  type="button"
-                  onClick={() => {
-                    setSaved(false)
-                    setEditing(true)
-                  }}
-                >
-                  編輯旅程
-                </button>
+              {!editing && !inviteOpen && trip.ownerId === uid && (
+                <div className="trip-actions">
+                  <button
+                    id="edit-trip-button"
+                    className="button button-outlined"
+                    type="button"
+                    onClick={() => {
+                      setSaved(false)
+                      setEditing(true)
+                    }}
+                  >
+                    編輯旅程
+                  </button>
+                  <button
+                    id="open-trip-invite"
+                    className="button button-primary"
+                    type="button"
+                    onClick={() => setInviteOpen(true)}
+                  >
+                    邀請旅伴
+                  </button>
+                </div>
               )}
             </div>
             <TripCover url={trip.coverUrl} key={trip.coverUrl} />
@@ -234,6 +246,15 @@ function TripDetails({ id, uid }: { id: string; uid: string }) {
             <p className="notice notice-success" role="status">
               旅程已更新。
             </p>
+          )}
+          {inviteOpen && trip.ownerId === uid && (
+            <InvitePanel
+              tripId={trip.id}
+              onClose={() => {
+                setInviteOpen(false)
+                requestAnimationFrame(() => document.getElementById('open-trip-invite')?.focus())
+              }}
+            />
           )}
           {editing ? (
             <TripForm

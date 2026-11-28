@@ -13,7 +13,7 @@ import {
   where,
 } from 'firebase/firestore'
 import type { DocumentData, Firestore } from 'firebase/firestore'
-import { readProfile } from '../account/profile-store'
+import { readMemberSummary } from '../account/profile-store'
 import type { TripValues } from './trip-calendar'
 
 export interface Trip extends TripValues {
@@ -112,13 +112,10 @@ export async function createTrip(
   id: string,
   value: TripValues,
 ) {
-  const { uid, email } = user
-  const privateProfile = await readProfile(db, uid)
+  const { uid } = user
+  const memberSummary = await readMemberSummary(db, user, '旅程擁有者')
   const root = doc(db, 'trips', id)
   const now = serverTimestamp()
-  const privateEmail = email?.toLowerCase()
-  const shared = (text: string | undefined, fallback = '') =>
-    !text || (privateEmail && text.toLowerCase().includes(privateEmail)) ? fallback : text
 
   try {
     await runTransaction(db, async (transaction) => {
@@ -133,8 +130,7 @@ export async function createTrip(
         uid,
         role: 'owner',
         status: 'active',
-        displayName: shared(privateProfile?.displayName, '旅程擁有者'),
-        photoUrl: shared(privateProfile?.photoUrl),
+        ...memberSummary,
         joinedAt: now,
       })
       transaction.set(doc(root, 'meta', 'scheduleInputs'), { revision: 0, updatedAt: now })

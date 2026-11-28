@@ -5,6 +5,7 @@ import { accountPages } from '../account/account-routes'
 
 const Account = lazy(() => import('../account/Account'))
 const TripWorkspace = lazy(() => import('../trips/TripWorkspace'))
+const InviteAccess = lazy(() => import('../trips/InviteAccess'))
 
 function Shell() {
   return (
@@ -158,6 +159,20 @@ export function App() {
             }
           />
         ))}
+        <PageRoute
+          path="invite/:tripId/:token"
+          element={
+            <Suspense
+              fallback={
+                <main id="main" className="container simple-page">
+                  <p role="status">正在載入邀請…</p>
+                </main>
+              }
+            >
+              <InviteAccess />
+            </Suspense>
+          }
+        />
         <PageRoute path="*" element={<MissingPage />} />
       </PageRoute>
     </Routes>
