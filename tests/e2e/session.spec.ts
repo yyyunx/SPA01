@@ -55,6 +55,7 @@ test('可在鍵盤操作登入表單並提交重設密碼', async ({ page, reque
   await page.keyboard.press('Tab')
   await expect(page.getByLabel('密碼', { exact: true })).toBeFocused()
   await page.getByRole('link', { name: '忘記密碼？' }).click()
+  await expect(page.getByRole('heading', { name: '重設密碼' })).toBeVisible()
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: '寄送重設連結' }).click()
   await expect(page.getByRole('status')).toContainText('如果這個 Email 已註冊')
