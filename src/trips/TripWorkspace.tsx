@@ -449,6 +449,7 @@ function TripContent({
             tripId={trip.id}
             uid={member.uid}
             canWrite={fresh && !archived && member.role !== 'viewer'}
+            canMarkMustVisit={manage}
           />
         </Suspense>
       ) : (

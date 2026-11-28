@@ -1,4 +1,4 @@
-import { Bookmark, LocateFixed, MapPin, Plus, Search } from 'lucide-react'
+import { Bookmark, Heart, LocateFixed, MapPin, Plus, Search } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { getTripFirestore } from '../lib/firestore'
 import { demoPlaceSource, searchDemoPlaces } from './demo-places'
@@ -13,6 +13,7 @@ import {
 import type { PlaceCategory, PlaceLocation } from './place'
 import { listenPlaces, nextPlaceId, removePlace, savePlace } from './place-store'
 import type { Place } from './place-store'
+import { usePlacePreferences } from './place-preferences'
 import './places.css'
 
 const PlacesMap = lazy(() =>
@@ -38,18 +39,22 @@ export default function PlacesPanel({
   tripId,
   uid,
   canWrite,
+  canMarkMustVisit,
   scheduledIds,
 }: {
   tripId: string
   uid: string
   canWrite: boolean
+  canMarkMustVisit: boolean
   scheduledIds?: ReadonlySet<string>
 }) {
   const db = getTripFirestore()
+  const preferences = usePlacePreferences(db, tripId, uid, canWrite)
   const [places, setPlaces] = useState<Place[] | null>(null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<PlaceCategory | ''>('')
   const [unscheduled, setUnscheduled] = useState(false)
+  const [byVotes, setByVotes] = useState(false)
   const [focus, setFocus] = useState<PlaceLocation | null>(null)
   const [editing, setEditing] = useState<EditState | null>(null)
   const [remove, setRemove] = useState<Place | null>(null)
@@ -68,6 +73,11 @@ export default function PlacesPanel({
       (!unscheduled || !scheduledIds?.has(place.id)),
   )
   const suggested = searchDemoPlaces(query, category)
+
+  if (byVotes && preferences.counts) {
+    const counts = preferences.counts
+    filtered?.sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0))
+  }
 
   useEffect(
     () =>
@@ -189,6 +199,16 @@ export default function PlacesPanel({
           {notice}
         </p>
       )}
+      {(preferences.votesError || preferences.actionError) && (
+        <div className="trip-actions">
+          <p className="notice notice-error" role="alert">
+            {preferences.votesError || preferences.actionError}
+          </p>
+          <button className="button button-outlined" type="button" onClick={preferences.refresh}>
+            重新讀取票數
+          </button>
+        </div>
+      )}
       <div className="places-layout">
         <div className="places-sidebar">
           <div className="places-filters">
@@ -217,6 +237,16 @@ export default function PlacesPanel({
                 ))}
               </select>
             </label>
+            <label className="form-field">
+              排序方式
+              <select
+                value={byVotes ? 'votes' : 'name'}
+                onChange={(event) => setByVotes(event.target.value === 'votes')}
+              >
+                <option value="name">景點名稱</option>
+                <option value="votes">票數由高到低</option>
+              </select>
+            </label>
             {scheduledIds && (
               <label className="places-check">
                 <input
@@ -230,64 +260,97 @@ export default function PlacesPanel({
           </div>
           {filtered?.length ? (
             <ul className="place-cards" aria-label="已收藏景點">
-              {filtered.map((place) => (
-                <li className="place-card" key={place.id}>
-                  <div className="place-card-heading">
-                    <h3>{place.name}</h3>
-                    <span>{placeCategories[place.category]}</span>
-                  </div>
-                  <p>
-                    {place.stayMinutes} 分鐘{place.location ? '' : ' · 待定位'}
-                    {weekdayHasHours(place) ? '' : ' · 營業時間待確認'}
-                  </p>
-                  {place.notes && <p>{place.notes}</p>}
-                  <div className="place-card-actions">
-                    {place.location && (
-                      <button
-                        className="text-button"
-                        type="button"
-                        onClick={() => locate(place.location)}
-                      >
-                        <LocateFixed size={16} aria-hidden="true" /> 地圖定位
-                      </button>
-                    )}
-                    {place.sourceUrl && (
-                      <a
-                        className="context-link"
-                        href={place.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                      >
-                        景點來源
-                      </a>
-                    )}
-                    {canWrite && (
-                      <button
-                        className="text-button"
-                        type="button"
-                        disabled={busy}
-                        onClick={() => open(undefined, place)}
-                      >
-                        編輯
-                      </button>
-                    )}
-                    {canWrite && (
-                      <button
-                        className="text-button"
-                        type="button"
-                        disabled={busy}
-                        onClick={() => {
-                          setRemove(place)
-                          setEditing(null)
-                          setError('')
-                        }}
-                      >
-                        移除
-                      </button>
-                    )}
-                  </div>
-                </li>
-              ))}
+              {filtered.map((place) => {
+                const voted = preferences.ownVotes?.has(place.id)
+                return (
+                  <li className="place-card" key={place.id}>
+                    <div className="place-card-heading">
+                      <h3>{place.name}</h3>
+                      <span>{placeCategories[place.category]}</span>
+                      {place.mustVisit && <span className="must-visit-tag">必去</span>}
+                      {preferences.counts && (
+                        <span aria-label="共用票數">
+                          {preferences.counts.get(place.id) ?? 0} 票
+                        </span>
+                      )}
+                    </div>
+                    <p>
+                      {place.stayMinutes} 分鐘{place.location ? '' : ' · 待定位'}
+                      {weekdayHasHours(place) ? '' : ' · 營業時間待確認'}
+                    </p>
+                    {place.notes && <p>{place.notes}</p>}
+                    <div className="place-card-actions">
+                      {voted !== undefined && (
+                        <button
+                          className="text-button place-vote"
+                          type="button"
+                          disabled={preferences.busy}
+                          aria-pressed={voted}
+                          onClick={() => void preferences.voteFor(place.id, !voted)}
+                        >
+                          <Heart size={16} aria-hidden="true" /> {voted ? '撤回投票' : '投一票'}
+                        </button>
+                      )}
+                      {canMarkMustVisit && (
+                        <button
+                          className="text-button"
+                          type="button"
+                          disabled={preferences.busy}
+                          aria-pressed={place.mustVisit}
+                          onClick={() =>
+                            void preferences.requirePlace(place.id, !place.mustVisit)
+                          }
+                        >
+                          {place.mustVisit ? '取消必去' : '標記必去'}
+                        </button>
+                      )}
+                      {place.location && (
+                        <button
+                          className="text-button"
+                          type="button"
+                          onClick={() => locate(place.location)}
+                        >
+                          <LocateFixed size={16} aria-hidden="true" /> 地圖定位
+                        </button>
+                      )}
+                      {place.sourceUrl && (
+                        <a
+                          className="context-link"
+                          href={place.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                        >
+                          景點來源
+                        </a>
+                      )}
+                      {canWrite && (
+                        <button
+                          className="text-button"
+                          type="button"
+                          disabled={busy}
+                          onClick={() => open(undefined, place)}
+                        >
+                          編輯
+                        </button>
+                      )}
+                      {canWrite && (
+                        <button
+                          className="text-button"
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            setRemove(place)
+                            setEditing(null)
+                            setError('')
+                          }}
+                        >
+                          移除
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
             </ul>
           ) : null}
           {filtered?.length === 0 && (

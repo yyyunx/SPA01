@@ -1,4 +1,4 @@
-import { lstat, mkdir, mkdtemp, realpath, rename, rm } from 'node:fs/promises'
+import { cp, lstat, mkdir, mkdtemp, realpath, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
@@ -30,6 +30,22 @@ async function moveDirectory(from, to) {
   }
 }
 
+async function publishDirectory(from) {
+  if (process.platform !== 'win32') return rename(from, output)
+
+  // Windows 上移動完成的 Rollup 輸出目錄可能受暫時檔案鎖影響。
+  // 建立本次獨佔的輸出目錄後再複製，失敗時可恢復前一份建置。
+  await mkdir(output)
+  try {
+    await cp(from, output, { recursive: true, force: false, errorOnExist: true })
+  } catch (error) {
+    if ((await realpath(output)) === output) {
+      await rm(output, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+    }
+    throw error
+  }
+}
+
 try {
   await build({ root, build: { outDir: next } })
 
@@ -46,15 +62,17 @@ try {
   }
 
   try {
-    await moveDirectory(next, output)
+    await publishDirectory(next)
   } catch (error) {
     if (movedPrevious) {
       preserveBackup = true
-      await moveDirectory(previous, output)
+      await publishDirectory(previous)
       preserveBackup = false
     }
     throw error
   }
 } finally {
-  if (!preserveBackup) await rm(staging, { recursive: true, force: true })
+  if (!preserveBackup && (await realpath(staging)) === staging) {
+    await rm(staging, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+  }
 }

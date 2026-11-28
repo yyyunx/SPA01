@@ -194,3 +194,25 @@ export async function removePlace(db: Firestore, tripId: string, place: Place) {
     })
   })
 }
+
+export async function setMustVisit(
+  db: Firestore,
+  tripId: string,
+  placeId: string,
+  required: boolean,
+) {
+  const root = doc(db, 'trips', tripId)
+  const place = doc(root, 'places', placeId)
+  await runTransaction(db, async (transaction) => {
+    const current = await transaction.get(place)
+    if (!current.exists()) throw new Error('這個景點已移除。')
+    if (current.data().mustVisit === required) return
+    const now = serverTimestamp()
+    transaction.update(place, { mustVisit: required, updatedAt: now })
+    transaction.update(doc(root, 'meta', 'scheduleInputs'), {
+      revision: increment(1),
+      updatedAt: now,
+      mutation: { kind: 'place', sourceId: placeId, operation: 'must-visit' },
+    })
+  })
+}

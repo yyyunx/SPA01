@@ -111,6 +111,15 @@
   padding: 0.2rem 0.6rem;
   background: #eaf6ef;
 }
+
+.place-card-heading .must-visit-tag {
+  color: #854806;
+  background: #fdf1d8;
+}
+
+.place-vote[aria-pressed='true'] svg {
+  fill: #15735a;
+}
 .place-card-actions {
   gap: 0.8rem;
   margin-top: 0.4rem;
