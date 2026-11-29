@@ -1,6 +1,11 @@
 import type { PlaceVote } from '../places/vote-store'
 import { createScheduleEvaluator, runGreedySchedule } from './greedy-schedule'
-import type { InsertionObjective, ScheduleCandidate, ScheduleDate } from './greedy-schedule'
+import type {
+  InsertionObjective,
+  ScheduleCandidate,
+  ScheduleDate,
+  ScheduleEvaluator,
+} from './greedy-schedule'
 import { compareStableItemOrder, runLocalSearch } from './local-search'
 import type { SearchObjective } from './local-search'
 import type { DayDraft, DayEvaluation, DayItem } from './manual-day'
@@ -17,6 +22,51 @@ interface FairScheduleOptions {
   weights?: ScheduleWeights
   date?: ScheduleDate
   viewerId?: string
+  keepFirstStop?: boolean
+}
+
+interface FairPlanSlice {
+  items: readonly DayItem[]
+  evaluation: DayEvaluation
+}
+
+function findFeasiblePair(
+  anchors: DayItem[],
+  candidates: readonly ScheduleCandidate[],
+  evaluate: ScheduleEvaluator,
+  compare: (a: FairPlanSlice, b: FairPlanSlice) => number,
+) {
+  const choices = candidates
+    .filter(({ item }) => item.kind === 'visit' && !item.completed)
+    .sort((a, b) => (a.item.id === b.item.id ? 0 : a.item.id < b.item.id ? -1 : 1))
+  // 涵蓋常用的 20 個候選及 4 個固定項目，限制大型日程的額外搜尋量。
+  let remainingTrials = 6_000
+  let best: { items: DayItem[]; evaluation: DayEvaluation; required: number } | undefined
+  for (const first of choices) {
+    for (const second of choices) {
+      if (first === second) continue
+      for (let from = 0; from <= anchors.length; from++) {
+        const withFirst = [...anchors]
+        withFirst.splice(from, 0, first.item)
+        for (let to = from + 1; to <= withFirst.length; to++) {
+          if (remainingTrials-- === 0) return best?.items
+          const items = [...withFirst]
+          items.splice(to, 0, second.item)
+          const evaluation = evaluate(items)
+          if (!evaluation.canSave) continue
+          const required = Number(first.required) + Number(second.required)
+          const trial = { items, evaluation, required }
+          if (
+            !best ||
+            required > best.required ||
+            (required === best.required && compare(trial, best) < 0)
+          )
+            best = trial
+        }
+      }
+    }
+  }
+  return best?.items
 }
 
 const placeKey = (item: DayItem) => item.placeId ?? item.id
@@ -29,7 +79,11 @@ function fairObjectives(
   base: DayDraft,
   candidates: readonly ScheduleCandidate[],
   votes: readonly PlaceVote[],
-  { weights = scheduleWeightPresets.balanced.weights, viewerId }: FairScheduleOptions,
+  {
+    weights = scheduleWeightPresets.balanced.weights,
+    viewerId,
+    keepFirstStop,
+  }: FairScheduleOptions,
 ) {
   const available = base.end - base.start
   if (!Number.isSafeInteger(available) || available <= 0)
@@ -63,6 +117,20 @@ function fairObjectives(
 
   const preferences = (items: readonly DayItem[]) => measure(items).metrics
 
+  function dimensions({ items, evaluation }: FairPlanSlice) {
+    const { metrics, minimumUnits } = measure(items)
+    const selected = BigInt(metrics.selected)
+    const value = model.hasVotes
+      ? selected * voteCount + BigInt(metrics.coveredVotes) * candidateCount
+      : selected
+    return {
+      value,
+      minimum: minimumUnits,
+      travel: evaluation.totalTravel,
+      wait: evaluation.totalWait,
+    }
+  }
+
   function displayScore(items: readonly DayItem[], evaluation: DayEvaluation) {
     const stats = measure(items).metrics
     return (
@@ -74,23 +142,16 @@ function fairObjectives(
   }
 
   function score(items: readonly DayItem[], evaluation: DayEvaluation) {
-    const { metrics, minimumUnits } = measure(items)
-    const selected = BigInt(metrics.selected)
-    const value = model.hasVotes
-      ? selected * voteCount + BigInt(metrics.coveredVotes) * candidateCount
-      : selected
+    const { value, minimum, travel, wait } = dimensions({ items, evaluation })
     return (
       valueFactor * value +
-      fairnessFactor * (minimumUnits ?? 0n) -
-      travelFactor * BigInt(evaluation.totalTravel) -
-      waitFactor * BigInt(evaluation.totalWait)
+      fairnessFactor * (minimum ?? 0n) -
+      travelFactor * BigInt(travel) -
+      waitFactor * BigInt(wait)
     )
   }
 
-  function compareTies(
-    a: { items: DayItem[]; evaluation: DayEvaluation },
-    b: { items: DayItem[]; evaluation: DayEvaluation },
-  ) {
+  function compareTies(a: FairPlanSlice, b: FairPlanSlice) {
     const left = measure(a.items)
     const right = measure(b.items)
     return (
@@ -104,6 +165,9 @@ function fairObjectives(
   }
 
   const insertion: InsertionObjective = {
+    needsFirstStop: keepFirstStop
+      ? (items) => !items.some(({ id }) => candidatePlaces.has(id))
+      : undefined,
     score: (trial, current) => {
       const before = current.evaluation.canSave ? score(current.items, current.evaluation) : 0n
       const shownBefore = current.evaluation.canSave
@@ -129,7 +193,24 @@ function fairObjectives(
     insertion,
     compareOptionalReplacements: true,
   }
-  return { preferences, insertion, search }
+  function comparePlans(a: FairPlanSlice, b: FairPlanSlice) {
+    return (
+      compareUnits(score(b.items, b.evaluation), score(a.items, a.evaluation)) ||
+      compareTies(b, a)
+    )
+  }
+
+  return { preferences, insertion, search, dimensions, comparePlans }
+}
+
+export function createFairScheduleRanking(
+  base: DayDraft,
+  candidates: readonly ScheduleCandidate[],
+  votes: readonly PlaceVote[],
+  options: FairScheduleOptions = {},
+) {
+  const { dimensions, comparePlans, insertion } = fairObjectives(base, candidates, votes, options)
+  return { dimensions, comparePlans, insertion }
 }
 
 export function greedyFairSchedule(
@@ -162,10 +243,14 @@ export function fairSchedule(
   candidates: readonly ScheduleCandidate[],
   votes: readonly PlaceVote[],
   options: FairScheduleOptions = {},
+  evaluate: ScheduleEvaluator = createScheduleEvaluator(base, candidates, options.date),
 ) {
   const objective = fairObjectives(base, candidates, votes, options)
-  const evaluate = createScheduleEvaluator(base, candidates, options.date)
-  const greedy = runGreedySchedule(base, candidates, evaluate, objective.insertion)
+  let greedy = runGreedySchedule(base, candidates, evaluate, objective.insertion)
+  if (objective.insertion.needsFirstStop?.(greedy.draft.items)) {
+    const seed = findFeasiblePair(base.items, candidates, evaluate, objective.comparePlans)
+    if (seed) greedy = runGreedySchedule(base, candidates, evaluate, objective.insertion, seed)
+  }
   const result = runLocalSearch(base, candidates, greedy.draft.items, evaluate, objective.search)
   return {
     ...result,

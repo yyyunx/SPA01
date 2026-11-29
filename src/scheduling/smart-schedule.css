@@ -148,3 +148,63 @@
   height: 1.1rem;
   accent-color: #086055;
 }
+.schedule-comparison {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.schedule-comparison-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.65rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.schedule-option {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #dce8e4;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+.schedule-option[data-selected='true'] {
+  border-color: #086055;
+  box-shadow: inset 0 0 0 1px #086055;
+  background: #f1f7f4;
+}
+.schedule-option > label {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 750;
+  color: #0a4e45;
+  cursor: pointer;
+}
+.schedule-option input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: #086055;
+}
+.schedule-option dl {
+  margin: 0 0 0.4rem;
+  font-size: 0.87rem;
+}
+.schedule-option dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.18rem 0;
+}
+.schedule-option dt {
+  color: #486258;
+}
+.schedule-option dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.schedule-option details {
+  font-size: 0.85rem;
+}

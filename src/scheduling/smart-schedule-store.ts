@@ -10,6 +10,8 @@ import type { Firestore } from 'firebase/firestore'
 import { decodePlace } from '../places/place-store'
 import { readPlaceVotes } from '../places/vote-store'
 import type { PlaceVote } from '../places/vote-store'
+import { compareFairSchedules } from './compare-schedules'
+import type { SchedulePreset } from './compare-schedules'
 import {
   decodeSavedDay,
   newDay,
@@ -42,6 +44,11 @@ export interface SmartDraft {
   scheduleRevision: number
   result: ReturnType<typeof greedyWithLocalSearch>
   preferences?: PreferenceMetrics
+}
+
+export interface SmartScheduleOption {
+  preset: SchedulePreset
+  proposal: SmartDraft
 }
 
 async function smartItemId(day: number, revision: number, placeId: string) {
@@ -165,6 +172,16 @@ export function defaultScheduleSelection(candidates: SmartScheduleInputs['candid
   return new Set(candidates.slice(0, scheduleCandidateLimit).map(({ item }) => item.id))
 }
 
+function selectedScheduleCandidates(
+  candidates: ScheduleCandidate[],
+  selected: ReadonlySet<string>,
+) {
+  if (candidates.some(({ item, required }) => required && !selected.has(item.id))) {
+    throw new Error('請先處理必去景點。單日候選上限為 20 個，必去景點須全部納入。')
+  }
+  return candidates.filter(({ item }) => selected.has(item.id))
+}
+
 export function createSmartDraft(
   {
     base,
@@ -178,11 +195,8 @@ export function createSmartDraft(
   selected = defaultScheduleSelection(candidates),
   fairness?: { viewerId: string; weights?: ScheduleWeights },
 ): SmartDraft {
-  if (candidates.some(({ item, required }) => required && !selected.has(item.id))) {
-    throw new Error('請先處理必去景點。單日候選上限為 20 個，必去景點須全部納入。')
-  }
   const date = { day, timeZone }
-  const chosen = candidates.filter(({ item }) => selected.has(item.id))
+  const chosen = selectedScheduleCandidates(candidates, selected)
   const versions = { day, timeZone, dayRevision, scheduleRevision }
   if (fairness) {
     const { preferences, ...result } = fairSchedule(base, chosen, validVotes, {
@@ -192,6 +206,35 @@ export function createSmartDraft(
     return { ...versions, result, preferences }
   }
   return { ...versions, result: greedyWithLocalSearch(base, chosen, date) }
+}
+
+export function createSmartComparisons(
+  {
+    base,
+    candidates,
+    validVotes,
+    day,
+    timeZone,
+    dayRevision,
+    scheduleRevision,
+  }: SmartScheduleInputs,
+  selected: ReadonlySet<string>,
+  viewerId: string,
+) {
+  const versions = { day, timeZone, dayRevision, scheduleRevision }
+  const picked = selectedScheduleCandidates(candidates, selected)
+  const result = compareFairSchedules(base, picked, validVotes, {
+    date: { day, timeZone },
+    viewerId,
+  })
+  function bind({ preferences, ...plan }: ReturnType<typeof fairSchedule>): SmartDraft {
+    return { ...versions, result: plan, preferences }
+  }
+  const plans: SmartScheduleOption[] = result.plans.map(({ preset, plan }) => ({
+    preset,
+    proposal: bind(plan),
+  }))
+  return { plans, diagnostic: result.diagnostic ? bind(result.diagnostic) : null }
 }
 
 export function publishSmartDraft(db: Firestore, tripId: string, proposal: SmartDraft) {

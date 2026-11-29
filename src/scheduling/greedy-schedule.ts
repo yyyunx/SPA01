@@ -62,6 +62,7 @@ export function hasPositiveInsertion(trial: ScheduleInsertion) {
 export interface InsertionObjective {
   score: ScoreInsertion
   compare: (a: ScheduleInsertion, b: ScheduleInsertion) => number
+  needsFirstStop?: (items: readonly DayItem[]) => boolean
 }
 
 export function baselineScoreUnits(visits: number, votes: number, travel: number, wait: number) {
@@ -183,13 +184,18 @@ export function runGreedySchedule(
   candidates: readonly ScheduleCandidate[],
   evaluate: ScheduleEvaluator,
   objective?: InsertionObjective,
+  seed: DayItem[] = base.items,
 ) {
-  let items = [...base.items]
+  let items = [...seed]
   let evaluation = evaluate(items)
-  const remaining = [...candidates].sort((a, b) => compareId(a.item.id, b.item.id))
+  const existing = new Set(items.map(({ id }) => id))
+  const remaining = candidates
+    .filter(({ item }) => !existing.has(item.id))
+    .sort((a, b) => compareId(a.item.id, b.item.id))
   const insertions = []
   const compare = objective?.compare ?? compareScheduleInsertions
   while (remaining.length > 0) {
+    const needsFirstStop = objective?.needsFirstStop?.(items) ?? false
     let bestRequired: ScheduleInsertion | undefined
     let bestOptional: ScheduleInsertion | undefined
     for (const candidate of remaining) {
@@ -204,7 +210,7 @@ export function runGreedySchedule(
       if (candidate.required) {
         if (!bestRequired || compare(winner, bestRequired) < 0) bestRequired = winner
       } else if (
-        hasPositiveInsertion(winner) &&
+        (hasPositiveInsertion(winner) || needsFirstStop) &&
         (!bestOptional || compare(winner, bestOptional) < 0)
       ) {
         bestOptional = winner

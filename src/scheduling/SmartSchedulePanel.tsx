@@ -8,14 +8,15 @@ import { formatMinute } from './ItineraryEditor'
 import { destinationId, originId } from './manual-day'
 import type { ScheduleIssue } from './manual-day'
 import { PreferenceSummary } from './PreferenceSummary'
-import { scheduleWeightPresets } from './schedule-preferences'
+import { ScheduleComparison } from './ScheduleComparison'
 import {
+  createSmartComparisons,
   createSmartDraft,
   defaultScheduleSelection,
   publishSmartDraft,
   readSmartScheduleInputs,
 } from './smart-schedule-store'
-import type { SmartDraft } from './smart-schedule-store'
+import type { SmartDraft, SmartScheduleOption } from './smart-schedule-store'
 import './smart-schedule.css'
 
 type Inputs = Awaited<ReturnType<typeof readSmartScheduleInputs>>
@@ -111,7 +112,7 @@ function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
                     </p>
                   )}
                   {!choice && result.votesByItem.has(row.itemId) && (
-                    <p>{result.votesByItem.get(row.itemId)} 張有效票 · 局部搜尋納入</p>
+                    <p>{result.votesByItem.get(row.itemId)} 張有效票 · 搜尋納入</p>
                   )}
                   {issues.some(
                     (issue) => issue.code === 'hours-unknown' && issue.itemId === row.itemId,
@@ -191,6 +192,7 @@ export function SmartSchedulePanel({
   const [reading, setReading] = useState<Reading>({ status: 'loading' })
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [fairness, setFairness] = useState(true)
+  const [comparison, setComparison] = useState<SmartScheduleOption[] | null>(null)
   const [proposal, setProposal] = useState<SmartDraft | null>(null)
   const [error, setError] = useState('')
   const [expired, setExpired] = useState(false)
@@ -226,6 +228,7 @@ export function SmartSchedulePanel({
 
   function reload() {
     setProposal(null)
+    setComparison(null)
     setReading({ status: 'loading' })
     setError('')
     setExpired(false)
@@ -236,8 +239,16 @@ export function SmartSchedulePanel({
     if (!inputs || staleDay || expired) return
     setError('')
     try {
-      setProposal(createSmartDraft(inputs, selected, fairness ? { viewerId } : undefined))
+      if (fairness) {
+        const outcomes = createSmartComparisons(inputs, selected, viewerId)
+        setComparison(outcomes.plans)
+        setProposal(outcomes.plans[0]?.proposal ?? outcomes.diagnostic)
+      } else {
+        setComparison(null)
+        setProposal(createSmartDraft(inputs, selected))
+      }
     } catch (reason) {
+      setComparison(null)
       setProposal(null)
       setError(reason instanceof Error ? reason.message : '目前無法產生智慧草稿。')
     }
@@ -316,9 +327,10 @@ export function SmartSchedulePanel({
               onChange={(event) => {
                 setFairness(event.target.checked)
                 setProposal(null)
+                setComparison(null)
               }}
             />
-            納入團體公平性 · {scheduleWeightPresets.balanced.label}
+            納入團體公平性
           </label>
           <fieldset
             className="smart-schedule-candidates"
@@ -345,6 +357,7 @@ export function SmartSchedulePanel({
                           else next.delete(item.id)
                           setSelected(next)
                           setProposal(null)
+                          setComparison(null)
                         }}
                       />
                       <span>{item.name}</span>
@@ -369,6 +382,15 @@ export function SmartSchedulePanel({
             產生智慧草稿
           </button>
         </>
+      )}
+      {comparison && (
+        <ScheduleComparison
+          options={comparison}
+          active={proposal}
+          required={inputs?.candidates.filter(({ required }) => required).length ?? 0}
+          disabled={applying}
+          pick={setProposal}
+        />
       )}
       {proposal && (
         <>

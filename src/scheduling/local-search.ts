@@ -185,29 +185,7 @@ export function runLocalSearch(
     changes.push(best.change)
   }
 
-  const finalIds = new Set(current.items.map(({ id }) => id))
-  const unplaced = [...candidates]
-    .sort((a, b) => (a.item.id === b.item.id ? 0 : a.item.id < b.item.id ? -1 : 1))
-    .filter(({ item }) => !finalIds.has(item.id))
-    .map((candidate) => {
-      const { failures, winner } = findBestScheduleInsertion(
-        candidate,
-        current,
-        evaluate,
-        objective?.insertion?.score,
-        objective?.insertion?.compare,
-      )
-      const reasons: (ScheduleIssue['code'] | 'low-score' | 'not-selected')[] = winner
-        ? [candidate.required || hasPositiveInsertion(winner) ? 'not-selected' : 'low-score']
-        : [...failures.keys()]
-      return {
-        id: candidate.item.id,
-        name: candidate.item.name,
-        required: candidate.required,
-        reasons,
-        details: winner ? [] : [...failures.values()],
-      }
-    })
+  const unplaced = describeUnplacedSchedule(candidates, current, evaluate, objective?.insertion)
   return {
     draft: { ...base, items: current.items },
     evaluation: current.evaluation,
@@ -222,6 +200,37 @@ export function runLocalSearch(
       changes,
     },
   }
+}
+
+export function describeUnplacedSchedule(
+  candidates: readonly ScheduleCandidate[],
+  current: Pick<Arrangement, 'items' | 'evaluation'>,
+  evaluate: ScheduleEvaluator,
+  insertion?: InsertionObjective,
+) {
+  const finalIds = new Set(current.items.map(({ id }) => id))
+  return [...candidates]
+    .sort((a, b) => (a.item.id === b.item.id ? 0 : a.item.id < b.item.id ? -1 : 1))
+    .filter(({ item }) => !finalIds.has(item.id))
+    .map((candidate) => {
+      const { failures, winner } = findBestScheduleInsertion(
+        candidate,
+        current,
+        evaluate,
+        insertion?.score,
+        insertion?.compare,
+      )
+      const reasons: (ScheduleIssue['code'] | 'low-score' | 'not-selected')[] = winner
+        ? [candidate.required || hasPositiveInsertion(winner) ? 'not-selected' : 'low-score']
+        : [...failures.keys()]
+      return {
+        id: candidate.item.id,
+        name: candidate.item.name,
+        required: candidate.required,
+        reasons,
+        details: winner ? [] : [...failures.values()],
+      }
+    })
 }
 
 export function greedyWithLocalSearch(

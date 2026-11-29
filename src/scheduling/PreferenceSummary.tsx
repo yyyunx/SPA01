@@ -4,7 +4,7 @@ import type { PreferenceMetrics } from './schedule-preferences'
 
 const percent = new Intl.NumberFormat('zh-TW', { style: 'percent', maximumFractionDigits: 1 })
 
-function formatRate(value: number | null) {
+export function formatPreferenceRate(value: number | null) {
   return value === null ? '無偏好資料' : percent.format(value)
 }
 
@@ -18,15 +18,15 @@ export function PreferenceSummary({ metrics }: { metrics: PreferenceMetrics }) {
       <dl className="preference-rates">
         <div>
           <dt>團體最低偏好滿足率</dt>
-          <dd>{formatRate(metrics.minimum)}</dd>
+          <dd>{formatPreferenceRate(metrics.minimum)}</dd>
         </div>
         <div>
           <dt>團體平均偏好滿足率</dt>
-          <dd>{formatRate(metrics.average)}</dd>
+          <dd>{formatPreferenceRate(metrics.average)}</dd>
         </div>
         <div>
           <dt>我的偏好滿足率</dt>
-          <dd>{formatRate(metrics.own)}</dd>
+          <dd>{formatPreferenceRate(metrics.own)}</dd>
         </div>
       </dl>
       {metrics.totalVotes > 0 ? (
