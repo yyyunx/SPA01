@@ -52,6 +52,13 @@ export type TravelLeg = {
   source: 'estimate' | 'override' | 'missing' | 'omitted'
 }
 
+export type DayTravel = (
+  from: ItineraryPoint | null,
+  to: ItineraryPoint | null,
+  fromId: string,
+  toId: string,
+) => TravelLeg
+
 export function resolveTravel(
   from: ItineraryPoint | null,
   to: ItineraryPoint | null,
@@ -86,6 +93,7 @@ export type ScheduleIssueCode =
   | 'closed'
   | 'hours-unknown'
   | 'day-overflow'
+  | 'time-zone'
 
 export type ScheduleIssue = {
   code: ScheduleIssueCode
@@ -127,7 +135,11 @@ function openingStart(item: DayItem, earliest: number) {
   return null
 }
 
-export function evaluateDay(draft: DayDraft): DayEvaluation {
+export function evaluateDay(
+  draft: DayDraft,
+  travel: DayTravel = (from, to, fromId, toId) =>
+    resolveTravel(from, to, draft.mode, draft.overrides, fromId, toId),
+): DayEvaluation {
   const issues: ScheduleIssue[] = []
   const rows: ScheduleRow[] = []
   const seenItems = new Set<string>([originId, destinationId])
@@ -163,14 +175,7 @@ export function evaluateDay(draft: DayDraft): DayEvaluation {
       continue
     }
     seenItems.add(item.id)
-    const transit = resolveTravel(
-      previousPoint,
-      item,
-      draft.mode,
-      draft.overrides,
-      previousId,
-      item.id,
-    )
+    const transit = travel(previousPoint, item, previousId, item.id)
     if (transit.minutes === null)
       issues.push({ code: 'travel-missing', itemId: item.id, from: previousId, hard: true })
     const travelMinutes = transit.minutes ?? 0
@@ -212,14 +217,7 @@ export function evaluateDay(draft: DayDraft): DayEvaluation {
     previousId = item.id
   }
 
-  const finalLeg = resolveTravel(
-    previousPoint,
-    draft.destination,
-    draft.mode,
-    draft.overrides,
-    previousId,
-    destinationId,
-  )
+  const finalLeg = travel(previousPoint, draft.destination, previousId, destinationId)
   if (finalLeg.minutes === null)
     issues.push({ code: 'travel-missing', itemId: destinationId, from: previousId, hard: true })
   const finish = previousEnd + (finalLeg.minutes ?? 0)

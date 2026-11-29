@@ -8,17 +8,19 @@ import {
   MapPin,
   Route,
   Save,
+  Sparkles,
 } from 'lucide-react'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { PlaceRouteSelection } from '../places/place-route'
 import { DayMovePanel } from './DayMovePanel'
 import type { ItineraryDate } from './DayMovePanel'
 import { newDay } from './day-store'
-import { scheduleIssueText } from './itinerary-copy'
+import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
 import { formatMinute, ItineraryEditor, parseMinute } from './ItineraryEditor'
 import { ItineraryMapPanel } from './ItineraryMapPanel'
 import { destinationId, evaluateDay, originId } from './manual-day'
-import type { DayDraft, DayItem, TravelLeg } from './manual-day'
+import type { DayDraft, DayItem } from './manual-day'
+import { SmartSchedulePanel } from './SmartSchedulePanel'
 import type { useTripDays } from './use-trip-days'
 import './itinerary.css'
 
@@ -39,13 +41,6 @@ function listenLayout(listener: () => void) {
   const media = window.matchMedia(compactLayout)
   media.addEventListener('change', listener)
   return () => media.removeEventListener('change', listener)
-}
-
-function legLabel(leg: TravelLeg) {
-  const distance = leg.meters === null ? '' : ` · 直線 ${(leg.meters / 1000).toFixed(1)} 公里`
-  if (leg.source === 'omitted') return '路段未納入'
-  if (leg.source === 'missing') return '交通資料待補'
-  return (leg.source === 'override' ? '手動交通' : '估算交通') + ` ${leg.minutes} 分鐘${distance}`
 }
 
 interface ItineraryPanelProps {
@@ -73,6 +68,9 @@ export function ItineraryPanel({
   const compact = useSyncExternalStore(listenLayout, isCompact)
   const [movingItem, setMovingItem] = useState<DayItem | null>(null)
   const [movedNotice, setMovedNotice] = useState('')
+  const [smartOpen, setSmartOpen] = useState(false)
+  const [smartApplied, setSmartApplied] = useState(false)
+  const smartButton = useRef<HTMLButtonElement | null>(null)
   const [view, setView] = useState<'timeline' | 'map'>('timeline')
   const [mapOpened, setMapOpened] = useState(false)
   const [selection, setSelection] = useState<PlaceRouteSelection | null>(null)
@@ -111,6 +109,11 @@ export function ItineraryPanel({
   function showMap() {
     setMapOpened(true)
     setView('map')
+  }
+
+  function closeSmartSchedule() {
+    setSmartOpen(false)
+    requestAnimationFrame(() => smartButton.current?.focus())
   }
 
   function change(draft: DayDraft) {
@@ -152,13 +155,30 @@ export function ItineraryPanel({
           <h2 id="itinerary-day-heading">{dateLabel}的行程</h2>
         </div>
         {canEdit && !active && !movingItem && workspace.saved && !invalid && (
-          <button
-            className="button button-primary"
-            type="button"
-            onClick={() => workspace.open(day)}
-          >
-            編輯當日行程
-          </button>
+          <div className="trip-actions">
+            <button
+              className="button button-outlined"
+              type="button"
+              disabled={smartOpen || busy}
+              onClick={() => workspace.open(day)}
+            >
+              編輯當日行程
+            </button>
+            <button
+              className="button button-primary"
+              type="button"
+              ref={smartButton}
+              aria-expanded={smartOpen}
+              aria-controls="smart-schedule"
+              disabled={!fresh || !online || busy || smartOpen}
+              onClick={() => {
+                setSmartApplied(false)
+                setSmartOpen(true)
+              }}
+            >
+              <Sparkles size={17} aria-hidden="true" /> 智慧排程
+            </button>
+          </div>
         )}
       </header>
       {invalid && (
@@ -185,6 +205,26 @@ export function ItineraryPanel({
         <p className="notice notice-success" role="status">
           {movedNotice}
         </p>
+      )}
+      {smartApplied && (
+        <p className="notice notice-success" role="status">
+          已採用智慧草稿。
+        </p>
+      )}
+      {canEdit && smartOpen && (
+        <SmartSchedulePanel
+          key={timeZone}
+          tripId={tripId}
+          day={day}
+          timeZone={timeZone}
+          latestDayRevision={stored?.revision ?? 0}
+          connected={fresh && online}
+          dismiss={closeSmartSchedule}
+          applied={() => {
+            closeSmartSchedule()
+            setSmartApplied(true)
+          }}
+        />
       )}
       {canEdit && !active && movingItem && workspace.saved && (
         <DayMovePanel
@@ -372,7 +412,7 @@ export function ItineraryPanel({
                           )}
                           {row && (
                             <p>
-                              {legLabel(row.transit)}
+                              {travelLegLabel(row.transit)}
                               {row.waitMinutes ? ' · 等待 ' + row.waitMinutes + ' 分鐘' : ''}
                             </p>
                           )}
@@ -381,6 +421,7 @@ export function ItineraryPanel({
                             stored &&
                             !item.completed &&
                             dates.length > 1 &&
+                            !smartOpen &&
                             !movingItem && (
                               <button
                                 className="text-button itinerary-move-link"
@@ -475,7 +516,7 @@ export function ItineraryPanel({
               {model.destination && (
                 <p className="itinerary-end">
                   抵達 {model.destination.name} · {formatMinute(evaluation.finish)} ·{' '}
-                  {legLabel(evaluation.finalLeg)}
+                  {travelLegLabel(evaluation.finalLeg)}
                 </p>
               )}
             </div>

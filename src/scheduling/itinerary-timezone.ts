@@ -1,5 +1,5 @@
 import { evaluateDay } from './manual-day'
-import type { DayDraft } from './manual-day'
+import type { DayDraft, DayEvaluation } from './manual-day'
 
 const dayMillis = 86400000
 const minuteMillis = 60000
@@ -51,19 +51,28 @@ export function calendarInstant(day: number, minute: number, timeZone: string) {
 }
 
 export function itineraryFitsTimeZone(day: number, draft: DayDraft, timeZone: string) {
-  const evaluation = evaluateDay(draft)
-  if (!evaluation.canSave) return false
-  const at = calendarResolver(day, timeZone)
-  if (at(draft.start) === null || at(draft.end) === null) return false
+  return createItineraryTimeZoneCheck(day, timeZone)(draft, evaluateDay(draft))
+}
+
+export function createItineraryTimeZoneCheck(day: number, timeZone: string) {
+  const resolve = calendarResolver(day, timeZone)
+  const resolved = new Map<number, number | null>()
+  function at(minute: number) {
+    if (!resolved.has(minute)) resolved.set(minute, resolve(minute))
+    return resolved.get(minute) ?? null
+  }
   const fits = (start: number, end: number) => {
     const from = at(start)
     const to = at(end)
     return from !== null && to !== null && to - from === (end - start) * minuteMillis
   }
-  let lastEnd = draft.start
-  for (const row of evaluation.rows) {
-    if (!fits(lastEnd, row.arrives) || !fits(row.starts, row.ends)) return false
-    lastEnd = row.ends
+  return (draft: DayDraft, evaluation: DayEvaluation) => {
+    if (!evaluation.canSave || at(draft.start) === null || at(draft.end) === null) return false
+    let lastEnd = draft.start
+    for (const row of evaluation.rows) {
+      if (!fits(lastEnd, row.arrives) || !fits(row.starts, row.ends)) return false
+      lastEnd = row.ends
+    }
+    return !draft.destination || fits(lastEnd, evaluation.finish)
   }
-  return !draft.destination || fits(lastEnd, evaluation.finish)
 }

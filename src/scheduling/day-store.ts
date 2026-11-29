@@ -28,6 +28,12 @@ export class DayChangedError extends Error {
   }
 }
 
+export class ScheduleInputsChangedError extends Error {
+  constructor() {
+    super('排程輸入有新版，請重新讀取再產生草稿。')
+  }
+}
+
 export class DayReviewError extends Error {
   constructor(
     message: string,
@@ -249,6 +255,7 @@ export async function saveDay(
   timeZone: string,
   baseRevision: number,
   draft: DayDraft,
+  scheduleRevision?: number,
 ) {
   if (!evaluateDay(draft).canSave) throw new DayReviewError('請先解決衝突，再儲存共用行程。')
   if (!itineraryFitsTimeZone(day, draft, timeZone))
@@ -276,6 +283,10 @@ export async function saveDay(
       day > trip.data()?.endDay
     )
       throw new DayChangedError()
+    if (scheduleRevision !== undefined) {
+      const inputs = await transaction.get(doc(root, 'meta', 'scheduleInputs'))
+      if (inputs.data()?.revision !== scheduleRevision) throw new ScheduleInputsChangedError()
+    }
     const candidateIds = [
       ...new Set(
         items.flatMap((item) =>

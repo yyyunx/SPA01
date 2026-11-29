@@ -1,4 +1,4 @@
-import type { ScheduleIssueCode } from './manual-day'
+import type { ScheduleIssueCode, TravelLeg } from './manual-day'
 
 export const scheduleIssueText: Record<ScheduleIssueCode, string> = {
   'invalid-day': '請設定有效的可用時間，結束須晚於開始。',
@@ -10,4 +10,12 @@ export const scheduleIssueText: Record<ScheduleIssueCode, string> = {
   closed: '營業窗口無法容納這次停留，請核對營業時間。',
   'hours-unknown': '營業時間待確認。',
   'day-overflow': '超出當天可用時間。',
+  'time-zone': '行程遇到當地時區切換，請調整時間。',
+}
+
+export function travelLegLabel(leg: TravelLeg) {
+  const distance = leg.meters === null ? '' : ` · 直線 ${(leg.meters / 1000).toFixed(1)} 公里`
+  if (leg.source === 'omitted') return '路段未納入'
+  if (leg.source === 'missing') return '交通資料待補'
+  return (leg.source === 'override' ? '手動交通' : '估算交通') + ` ${leg.minutes} 分鐘${distance}`
 }
