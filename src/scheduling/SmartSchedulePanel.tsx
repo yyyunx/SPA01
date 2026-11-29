@@ -53,6 +53,28 @@ function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
       <p className="smart-schedule-metrics">
         移動 {totalTravel} 分鐘 · 等待 {totalWait} 分鐘 · {rows.length} 項安排
       </p>
+      <p className="smart-schedule-metrics">
+        局部搜尋採用 {result.search.rounds} 輪調整。
+        {result.search.stopped === 'round-limit' ? '已達 8 輪上限。' : '未找到更好的鄰近安排。'}
+      </p>
+      {result.search.changes.length > 0 && (
+        <details>
+          <summary>查看搜尋調整</summary>
+          <ol>
+            {result.search.changes.map((change, index) => (
+              <li key={index}>
+                {change.kind === 'swap'
+                  ? `交換 ${names.get(change.itemId)} 與 ${names.get(change.otherId)}`
+                  : change.kind === 'relocate'
+                    ? `調整 ${names.get(change.itemId)} 的位置`
+                    : change.removedId
+                      ? `以必去景點 ${names.get(change.itemId)} 替換 ${names.get(change.removedId)}`
+                      : `補入必去景點 ${names.get(change.itemId)}`}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       {missingRequired && (
         <p className="notice notice-error" role="alert">
           尚未找到符合所有必去景點的可行解。
@@ -78,8 +100,11 @@ function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
                   </p>
                   {choice && (
                     <p>
-                      {choice.votes} 張有效票 · 插入得分 {choice.score}
+                      {choice.votes} 張有效票 · 初次插入得分 {choice.score}
                     </p>
+                  )}
+                  {!choice && result.votesByItem.has(row.itemId) && (
+                    <p>{result.votesByItem.get(row.itemId)} 張有效票 · 必去修補</p>
                   )}
                   {issues.some(
                     (issue) => issue.code === 'hours-unknown' && issue.itemId === row.itemId,
@@ -119,6 +144,7 @@ function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
                   {required && <small>必去</small>}
                   <ul>
                     {reasons.includes('low-score') && <li>本次插入分數未達門檻。</li>}
+                    {reasons.includes('not-selected') && <li>這個項目未被本次搜尋選入。</li>}
                     {details.map((issue) => (
                       <li key={issue.code}>{issueMessage(issue)}</li>
                     ))}
@@ -233,7 +259,7 @@ export function SmartSchedulePanel({
           <h3 ref={heading} tabIndex={-1}>
             <Sparkles size={20} aria-hidden="true" /> 智慧排程草稿
           </h3>
-          <p>依收藏、有效票數與當日限制產生 Greedy Insertion 草稿。</p>
+          <p>依收藏、有效票數與當日限制產生 Greedy Insertion + Local Search 草稿。</p>
         </div>
         <button className="text-button" type="button" disabled={applying} onClick={dismiss}>
           關閉草稿

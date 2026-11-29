@@ -30,6 +30,10 @@ test('智慧草稿獨立預覽，旅伴改票後拒絕套用，重新產生才�
   await page.getByRole('button', { name: '產生智慧草稿', exact: true }).click()
   const proposal = page.getByRole('region', { name: '智慧排程草稿' })
   await expect(
+    proposal.getByText('Greedy Insertion + Local Search', { exact: false }),
+  ).toBeVisible()
+  await expect(proposal.getByText('未找到更好的鄰近安排。', { exact: false })).toBeVisible()
+  await expect(
     proposal.getByRole('list', { name: '智慧草稿時間軸' }).getByText('文學展館', { exact: true }),
   ).toBeVisible()
   await expect(proposal.getByText('營業時間待確認。')).toBeVisible()

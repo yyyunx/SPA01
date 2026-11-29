@@ -135,21 +135,13 @@ function openingStart(item: DayItem, earliest: number) {
   return null
 }
 
-export function evaluateDay(
+export function createDayEvaluator(
   draft: DayDraft,
   travel: DayTravel = (from, to, fromId, toId) =>
     resolveTravel(from, to, draft.mode, draft.overrides, fromId, toId),
-): DayEvaluation {
+) {
   const issues: ScheduleIssue[] = []
-  const rows: ScheduleRow[] = []
-  const seenItems = new Set<string>([originId, destinationId])
   const overrideKeys = new Set<string>()
-  let totalTravel = 0
-  let totalWait = 0
-  let previousEnd = draft.start
-  let previousId = originId
-  let overlapFrom = originId
-  let previousPoint = draft.origin
 
   if (!isMinute(draft.start) || !isMinute(draft.end) || draft.start >= draft.end) {
     issues.push({ code: 'invalid-day', hard: true })
@@ -161,15 +153,36 @@ export function evaluateDay(
     }
     overrideKeys.add(key)
   }
+  return (items: DayItem[]) => evaluateItems(draft, travel, items, [...issues])
+}
 
-  for (const item of draft.items) {
+export function evaluateDay(draft: DayDraft, travel?: DayTravel) {
+  return createDayEvaluator(draft, travel)(draft.items)
+}
+
+function evaluateItems(
+  draft: DayDraft,
+  travel: DayTravel,
+  items: DayItem[],
+  issues: ScheduleIssue[],
+): DayEvaluation {
+  const rows: ScheduleRow[] = []
+  const seenItems = new Set<string>([originId, destinationId])
+  let totalTravel = 0
+  let totalWait = 0
+  let previousEnd = draft.start
+  let previousId = originId
+  let overlapFrom = originId
+  let previousPoint = draft.origin
+
+  for (const item of items) {
     if (
       !item.id ||
       seenItems.has(item.id) ||
       !item.name.trim() ||
       !isMinute(item.minutes) ||
       item.minutes === 0 ||
-      (item.start === null ? item.kind === 'fixed' : !isMinute(item.start))
+      (item.start === null ? item.kind === 'fixed' || item.completed : !isMinute(item.start))
     ) {
       issues.push({ code: 'invalid-item', itemId: item.id, hard: true })
       continue

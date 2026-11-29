@@ -17,8 +17,9 @@ import {
   scheduledWeekday,
   ScheduleInputsChangedError,
 } from './day-store'
-import { greedySchedule, scheduleCandidateLimit } from './greedy-schedule'
+import { scheduleCandidateLimit } from './greedy-schedule'
 import type { ScheduleCandidate } from './greedy-schedule'
+import { greedyWithLocalSearch } from './local-search'
 import type { DayDraft } from './manual-day'
 import { sameScheduleValue } from './rebase-day'
 
@@ -37,7 +38,7 @@ export interface SmartDraft {
   timeZone: string
   dayRevision: number
   scheduleRevision: number
-  result: ReturnType<typeof greedySchedule>
+  result: ReturnType<typeof greedyWithLocalSearch>
 }
 
 async function smartItemId(day: number, revision: number, placeId: string) {
@@ -168,7 +169,7 @@ export function createSmartDraft(
   if (candidates.some(({ item, required }) => required && !selected.has(item.id))) {
     throw new Error('請先處理必去景點。單日候選上限為 20 個，必去景點須全部納入。')
   }
-  const result = greedySchedule(
+  const result = greedyWithLocalSearch(
     base,
     candidates.filter(({ item }) => selected.has(item.id)),
     { day, timeZone },

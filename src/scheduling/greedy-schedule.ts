@@ -1,6 +1,13 @@
 import { createItineraryTimeZoneCheck } from './itinerary-timezone'
-import { destinationId, evaluateDay, originId, resolveTravel } from './manual-day'
-import type { DayDraft, DayEvaluation, DayItem, DayTravel, ScheduleIssue } from './manual-day'
+import { createDayEvaluator, destinationId, originId, resolveTravel } from './manual-day'
+import type {
+  DayDraft,
+  DayEvaluation,
+  DayItem,
+  DayTravel,
+  ScheduleIssue,
+  TravelOverride,
+} from './manual-day'
 
 export const scheduleCandidateLimit = 20
 
@@ -40,18 +47,22 @@ export function compareScheduleInsertions(a: ScheduleInsertion, b: ScheduleInser
   )
 }
 
-type Evaluator = (items: DayItem[]) => DayEvaluation
+export type ScheduleEvaluator = (items: DayItem[]) => DayEvaluation
 type DraftSchedule = Pick<ScheduleInsertion, 'items' | 'evaluation'>
 type ScoreInsertion = (trial: Omit<ScheduleInsertion, 'score'>, current: DraftSchedule) => number
 
+export function baselineScoreUnits(visits: number, votes: number, travel: number, wait: number) {
+  // 放大二十倍以整數表示基準公式。
+  return 200 * visits + 100 * votes - 5 * travel - 2 * wait
+}
+
 const originalScore: ScoreInsertion = ({ candidate, travelChange, waitChange }) =>
-  // 先以整數計算等價公式，再還原分數以避免同分的浮點誤差。
-  (200 + 100 * candidate.votes - 5 * travelChange - 2 * waitChange) / 20
+  baselineScoreUnits(1, candidate.votes, travelChange, waitChange) / 20
 
 export function findBestScheduleInsertion(
   candidate: ScheduleCandidate,
   current: DraftSchedule,
-  evaluate: Evaluator,
+  evaluate: ScheduleEvaluator,
   score: ScoreInsertion = originalScore,
   compare = compareScheduleInsertions,
 ) {
@@ -83,6 +94,16 @@ export function findBestScheduleInsertion(
 }
 
 function orderedTravel(day: DayDraft, candidates: readonly ScheduleCandidate[]): DayTravel {
+  const overrides = new Map<string, TravelOverride[]>()
+  const keyOf = (from: string, to: string) => JSON.stringify([from, to])
+  for (const leg of day.overrides) {
+    const key = keyOf(leg.from, leg.to)
+    const existing = overrides.get(key)
+    if (existing) existing.push(leg)
+    else overrides.set(key, [leg])
+  }
+  const resolve: DayTravel = (point, other, from, to) =>
+    resolveTravel(point, other, day.mode, overrides.get(keyOf(from, to)) ?? [], from, to)
   const points = [
     { id: originId, point: day.origin },
     ...[...day.items, ...candidates.map(({ item }) => item)].map((item) => ({
@@ -94,17 +115,11 @@ function orderedTravel(day: DayDraft, candidates: readonly ScheduleCandidate[]):
   const matrix = new Map(
     points.map(({ id, point }) => [
       id,
-      new Map(
-        points.map((stop) => [
-          stop.id,
-          resolveTravel(point, stop.point, day.mode, day.overrides, id, stop.id),
-        ]),
-      ),
+      new Map(points.map((stop) => [stop.id, resolve(point, stop.point, id, stop.id)])),
     ]),
   )
   return (from, to, fromId, toId) =>
-    matrix.get(fromId)?.get(toId) ??
-    resolveTravel(from, to, day.mode, day.overrides, fromId, toId)
+    matrix.get(fromId)?.get(toId) ?? resolve(from, to, fromId, toId)
 }
 
 export function createScheduleEvaluator(
@@ -125,11 +140,11 @@ export function createScheduleEvaluator(
     throw new Error('排程輸入含無效票數。')
   }
 
-  const travel = orderedTravel(base, candidates)
+  const evaluate = createDayEvaluator(base, orderedTravel(base, candidates))
   const fitsCalendar = date ? createItineraryTimeZoneCheck(date.day, date.timeZone) : undefined
   return (items: DayItem[]): DayEvaluation => {
     const draft = { ...base, items }
-    const result = evaluateDay(draft, travel)
+    const result = evaluate(items)
     if (result.canSave && fitsCalendar && !fitsCalendar(draft, result)) {
       return {
         ...result,
@@ -146,8 +161,14 @@ export function greedySchedule(
   candidates: readonly ScheduleCandidate[],
   date?: ScheduleDate,
 ) {
-  const evaluate = createScheduleEvaluator(base, candidates, date)
+  return runGreedySchedule(base, candidates, createScheduleEvaluator(base, candidates, date))
+}
 
+export function runGreedySchedule(
+  base: DayDraft,
+  candidates: readonly ScheduleCandidate[],
+  evaluate: ScheduleEvaluator,
+) {
   let items = [...base.items]
   let evaluation = evaluate(items)
   const remaining = [...candidates].sort((a, b) => compareId(a.item.id, b.item.id))
