@@ -17,11 +17,13 @@ import {
   scheduledWeekday,
   ScheduleInputsChangedError,
 } from './day-store'
+import { fairSchedule } from './fair-schedule'
 import { scheduleCandidateLimit } from './greedy-schedule'
 import type { ScheduleCandidate } from './greedy-schedule'
 import { greedyWithLocalSearch } from './local-search'
 import type { DayDraft } from './manual-day'
 import { sameScheduleValue } from './rebase-day'
+import type { PreferenceMetrics, ScheduleWeights } from './schedule-preferences'
 
 interface SmartScheduleInputs {
   day: number
@@ -39,6 +41,7 @@ export interface SmartDraft {
   dayRevision: number
   scheduleRevision: number
   result: ReturnType<typeof greedyWithLocalSearch>
+  preferences?: PreferenceMetrics
 }
 
 async function smartItemId(day: number, revision: number, placeId: string) {
@@ -163,18 +166,32 @@ export function defaultScheduleSelection(candidates: SmartScheduleInputs['candid
 }
 
 export function createSmartDraft(
-  { base, candidates, day, timeZone, dayRevision, scheduleRevision }: SmartScheduleInputs,
+  {
+    base,
+    candidates,
+    validVotes,
+    day,
+    timeZone,
+    dayRevision,
+    scheduleRevision,
+  }: SmartScheduleInputs,
   selected = defaultScheduleSelection(candidates),
+  fairness?: { viewerId: string; weights?: ScheduleWeights },
 ): SmartDraft {
   if (candidates.some(({ item, required }) => required && !selected.has(item.id))) {
     throw new Error('請先處理必去景點。單日候選上限為 20 個，必去景點須全部納入。')
   }
-  const result = greedyWithLocalSearch(
-    base,
-    candidates.filter(({ item }) => selected.has(item.id)),
-    { day, timeZone },
-  )
-  return { day, timeZone, dayRevision, scheduleRevision, result }
+  const date = { day, timeZone }
+  const chosen = candidates.filter(({ item }) => selected.has(item.id))
+  const versions = { day, timeZone, dayRevision, scheduleRevision }
+  if (fairness) {
+    const { preferences, ...result } = fairSchedule(base, chosen, validVotes, {
+      date,
+      ...fairness,
+    })
+    return { ...versions, result, preferences }
+  }
+  return { ...versions, result: greedyWithLocalSearch(base, chosen, date) }
 }
 
 export function publishSmartDraft(db: Firestore, tripId: string, proposal: SmartDraft) {

@@ -33,6 +33,18 @@ test('智慧草稿獨立預覽，旅伴改票後拒絕套用，重新產生才�
     proposal.getByText('Greedy Insertion + Local Search', { exact: false }),
   ).toBeVisible()
   await expect(proposal.getByText('未找到更好的鄰近安排。', { exact: false })).toBeVisible()
+  const fairness = proposal.getByRole('region', { name: '團體公平性' })
+  await expect(fairness.getByText('無偏好資料', { exact: true })).toHaveCount(3)
+  await expect(fairness.getByText('我的偏好滿足率', { exact: true })).toHaveCount(1)
+  await fairness.getByText('偏好滿足率與資料存取', { exact: true }).click()
+  await expect(fairness.getByText(/擁有者及編輯者可讀取逐票資料/u)).toBeVisible()
+  const fairnessChoice = proposal.getByRole('checkbox', { name: /納入團體公平性/u })
+  await fairnessChoice.uncheck()
+  await proposal.getByRole('button', { name: '產生智慧草稿', exact: true }).click()
+  await expect(fairness).toHaveCount(0)
+  await fairnessChoice.check()
+  await proposal.getByRole('button', { name: '產生智慧草稿', exact: true }).click()
+  await expect(fairness.getByText('無偏好資料', { exact: true })).toHaveCount(3)
   await expect(
     proposal.getByRole('list', { name: '智慧草稿時間軸' }).getByText('文學展館', { exact: true }),
   ).toBeVisible()
@@ -57,6 +69,7 @@ test('智慧草稿獨立預覽，旅伴改票後拒絕套用，重新產生才�
     await expect(peer.getByText('這天還沒有行程項目。')).toBeVisible()
     await proposal.getByRole('button', { name: '重新讀取排程輸入', exact: true }).click()
     await proposal.getByRole('button', { name: '產生智慧草稿', exact: true }).click()
+    await expect(fairness.getByText('100%', { exact: true })).toHaveCount(3)
     await apply.click()
     const timeline = peer.getByRole('list', { name: '當日時間軸' })
     await expect(timeline.getByRole('heading', { name: '文學展館' })).toBeVisible()

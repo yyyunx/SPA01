@@ -475,6 +475,7 @@ function TripContent({
           <ItineraryPanel
             key={day}
             tripId={trip.id}
+            viewerId={member.uid}
             day={day}
             dateLabel={date.label}
             dates={dates.map((entry, index) => ({

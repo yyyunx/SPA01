@@ -92,3 +92,59 @@
   color: #486258;
   font-size: 0.88rem;
 }
+.preference-summary {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.9rem;
+  background: #fff;
+  border: 1px solid #dce8e4;
+  border-radius: 0.85rem;
+}
+.preference-summary h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #086055;
+}
+.preference-summary p {
+  color: #486258;
+  font-size: 0.875rem;
+}
+.preference-summary details p {
+  margin-block-start: 0.4rem;
+}
+.preference-rates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+.preference-rates div {
+  padding: 0.6rem 0.75rem;
+  background: #f1f7f4;
+  border-radius: 0.6rem;
+}
+.preference-rates dt {
+  color: #486258;
+  font-size: 0.82rem;
+}
+.preference-rates dd {
+  margin: 0.1rem 0 0;
+  color: #0a4e45;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.smart-preference-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  font-weight: 650;
+}
+.smart-preference-mode input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: #086055;
+}

@@ -45,6 +45,7 @@ function listenLayout(listener: () => void) {
 
 interface ItineraryPanelProps {
   tripId: string
+  viewerId: string
   day: number
   dateLabel: string
   dates: readonly ItineraryDate[]
@@ -56,6 +57,7 @@ interface ItineraryPanelProps {
 
 export function ItineraryPanel({
   tripId,
+  viewerId,
   day,
   dateLabel,
   dates,
@@ -215,6 +217,7 @@ export function ItineraryPanel({
         <SmartSchedulePanel
           key={timeZone}
           tripId={tripId}
+          viewerId={viewerId}
           day={day}
           timeZone={timeZone}
           latestDayRevision={stored?.revision ?? 0}

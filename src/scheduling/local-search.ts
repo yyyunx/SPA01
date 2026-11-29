@@ -2,9 +2,15 @@ import {
   baselineScoreUnits,
   createScheduleEvaluator,
   findBestScheduleInsertion,
+  hasPositiveInsertion,
   runGreedySchedule,
 } from './greedy-schedule'
-import type { ScheduleCandidate, ScheduleDate, ScheduleEvaluator } from './greedy-schedule'
+import type {
+  InsertionObjective,
+  ScheduleCandidate,
+  ScheduleDate,
+  ScheduleEvaluator,
+} from './greedy-schedule'
 import type { DayDraft, DayEvaluation, DayItem, ScheduleIssue } from './manual-day'
 
 const maxSearchRounds = 8
@@ -12,33 +18,36 @@ const maxSearchRounds = 8
 type SearchChange =
   | { kind: 'relocate'; itemId: string }
   | { kind: 'swap'; itemId: string; otherId: string }
+  | { kind: 'replace'; itemId: string; removedId: string }
   | { kind: 'repair'; itemId: string; removedId?: string }
 
 interface Arrangement {
   items: DayItem[]
   evaluation: DayEvaluation
   required: number
-  score: number
+  score: number | bigint
 }
 
 interface SearchStep extends Arrangement {
   change: SearchChange
 }
 
-interface SearchObjective {
-  score: (items: readonly DayItem[], evaluation: DayEvaluation) => number
+export interface SearchObjective {
+  score: (items: readonly DayItem[], evaluation: DayEvaluation) => number | bigint
   compareTies?: (a: Readonly<Arrangement>, b: Readonly<Arrangement>) => number
+  compareOptionalReplacements?: boolean
+  insertion?: InsertionObjective
 }
 
 function compareArrangement(a: Arrangement, b: Arrangement) {
-  return a.required - b.required || a.score - b.score
+  return a.required - b.required || (a.score === b.score ? 0 : a.score > b.score ? 1 : -1)
 }
 
-function earlierOrder(a: readonly DayItem[], b: readonly DayItem[]) {
+export function compareStableItemOrder(a: readonly DayItem[], b: readonly DayItem[]) {
   for (let index = 0; index < Math.min(a.length, b.length); index++) {
-    if (a[index].id !== b[index].id) return a[index].id < b[index].id
+    if (a[index].id !== b[index].id) return a[index].id < b[index].id ? 1 : -1
   }
-  return a.length < b.length
+  return b.length - a.length
 }
 
 export function improveSchedule(
@@ -48,7 +57,7 @@ export function improveSchedule(
   date?: ScheduleDate,
   objective?: SearchObjective,
 ) {
-  return searchSchedule(
+  return runLocalSearch(
     base,
     candidates,
     seed,
@@ -57,7 +66,7 @@ export function improveSchedule(
   )
 }
 
-function searchSchedule(
+export function runLocalSearch(
   base: DayDraft,
   candidates: readonly ScheduleCandidate[],
   seed: DayItem[],
@@ -107,7 +116,9 @@ function searchSchedule(
   while (changes.length < maxSearchRounds) {
     const items = current.items
     const activeIds = new Set(items.map(({ id }) => id))
-    const missing = candidates.filter(({ item, required }) => required && !activeIds.has(item.id))
+    const unused = candidates.filter(({ item }) => !activeIds.has(item.id))
+    const missing = unused.filter(({ required }) => required)
+    const replacements = objective?.compareOptionalReplacements ? unused : missing
     let best: SearchStep | undefined
     function inspect(next: DayItem[], change: SearchChange) {
       const trial = assess(next)
@@ -117,7 +128,11 @@ function searchSchedule(
       )
         return
       const ordering = best ? preference(trial, best) : 1
-      if (!best || ordering > 0 || (ordering === 0 && earlierOrder(trial.items, best.items))) {
+      if (
+        !best ||
+        ordering > 0 ||
+        (ordering === 0 && compareStableItemOrder(trial.items, best.items) > 0)
+      ) {
         best = { ...trial, change }
       }
     }
@@ -141,7 +156,7 @@ function searchSchedule(
         inspect(next, { kind: 'swap', itemId: item.id, otherId: other.id })
       }
       if (!choice.required) {
-        for (const candidate of missing) {
+        for (const candidate of replacements) {
           for (
             let position = Math.max(0, index - 1);
             position <= Math.min(remaining.length, index + 1);
@@ -149,7 +164,11 @@ function searchSchedule(
           ) {
             const next = [...remaining]
             next.splice(position, 0, candidate.item)
-            inspect(next, { kind: 'repair', itemId: candidate.item.id, removedId: item.id })
+            inspect(next, {
+              kind: candidate.required ? 'repair' : 'replace',
+              itemId: candidate.item.id,
+              removedId: item.id,
+            })
           }
         }
       }
@@ -171,9 +190,15 @@ function searchSchedule(
     .sort((a, b) => (a.item.id === b.item.id ? 0 : a.item.id < b.item.id ? -1 : 1))
     .filter(({ item }) => !finalIds.has(item.id))
     .map((candidate) => {
-      const { failures, winner } = findBestScheduleInsertion(candidate, current, evaluate)
+      const { failures, winner } = findBestScheduleInsertion(
+        candidate,
+        current,
+        evaluate,
+        objective?.insertion?.score,
+        objective?.insertion?.compare,
+      )
       const reasons: (ScheduleIssue['code'] | 'low-score' | 'not-selected')[] = winner
-        ? [candidate.required || winner.score > 0 ? 'not-selected' : 'low-score']
+        ? [candidate.required || hasPositiveInsertion(winner) ? 'not-selected' : 'low-score']
         : [...failures.keys()]
       return {
         id: candidate.item.id,
@@ -207,7 +232,7 @@ export function greedyWithLocalSearch(
   const evaluate = createScheduleEvaluator(base, candidates, date)
   const baseline = runGreedySchedule(base, candidates, evaluate)
   return {
-    ...searchSchedule(base, candidates, baseline.draft.items, evaluate),
+    ...runLocalSearch(base, candidates, baseline.draft.items, evaluate),
     insertions: baseline.insertions,
     votesByItem: new Map(candidates.map(({ item, votes }) => [item.id, votes])),
   }

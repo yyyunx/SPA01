@@ -7,6 +7,8 @@ import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
 import { formatMinute } from './ItineraryEditor'
 import { destinationId, originId } from './manual-day'
 import type { ScheduleIssue } from './manual-day'
+import { PreferenceSummary } from './PreferenceSummary'
+import { scheduleWeightPresets } from './schedule-preferences'
 import {
   createSmartDraft,
   defaultScheduleSelection,
@@ -22,6 +24,8 @@ type Reading =
   | { status: 'ready'; inputs: Inputs }
   | { status: 'error'; message: string }
 
+const scoreNumber = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 3 })
+
 function scheduleError(error: unknown, fallback: string) {
   return error instanceof ScheduleInputsChangedError ||
     error instanceof DayChangedError ||
@@ -31,7 +35,7 @@ function scheduleError(error: unknown, fallback: string) {
 }
 
 function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
-  const { result } = proposal
+  const { result, preferences } = proposal
   const { rows, totalTravel, totalWait, issues, finish, finalLeg } = result.evaluation
   const inserted = new Map(result.insertions.map((entry) => [entry.id, entry]))
   const missingRequired = result.unplaced.some(({ required }) => required)
@@ -50,6 +54,7 @@ function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
   return (
     <div className="smart-schedule-preview">
       <h4>草稿預覽</h4>
+      {preferences && <PreferenceSummary metrics={preferences} />}
       <p className="smart-schedule-metrics">
         移動 {totalTravel} 分鐘 · 等待 {totalWait} 分鐘 · {rows.length} 項安排
       </p>
@@ -67,9 +72,11 @@ function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
                   ? `交換 ${names.get(change.itemId)} 與 ${names.get(change.otherId)}`
                   : change.kind === 'relocate'
                     ? `調整 ${names.get(change.itemId)} 的位置`
-                    : change.removedId
-                      ? `以必去景點 ${names.get(change.itemId)} 替換 ${names.get(change.removedId)}`
-                      : `補入必去景點 ${names.get(change.itemId)}`}
+                    : change.kind === 'replace'
+                      ? `以 ${names.get(change.itemId)} 替換 ${names.get(change.removedId)}`
+                      : change.removedId
+                        ? `以必去景點 ${names.get(change.itemId)} 替換 ${names.get(change.removedId)}`
+                        : `補入必去景點 ${names.get(change.itemId)}`}
               </li>
             ))}
           </ol>
@@ -100,11 +107,11 @@ function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
                   </p>
                   {choice && (
                     <p>
-                      {choice.votes} 張有效票 · 初次插入得分 {choice.score}
+                      {choice.votes} 張有效票 · 初次插入得分 {scoreNumber.format(choice.score)}
                     </p>
                   )}
                   {!choice && result.votesByItem.has(row.itemId) && (
-                    <p>{result.votesByItem.get(row.itemId)} 張有效票 · 必去修補</p>
+                    <p>{result.votesByItem.get(row.itemId)} 張有效票 · 局部搜尋納入</p>
                   )}
                   {issues.some(
                     (issue) => issue.code === 'hours-unknown' && issue.itemId === row.itemId,
@@ -161,6 +168,7 @@ function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
 
 export function SmartSchedulePanel({
   tripId,
+  viewerId,
   day,
   timeZone,
   latestDayRevision,
@@ -169,6 +177,7 @@ export function SmartSchedulePanel({
   applied,
 }: {
   tripId: string
+  viewerId: string
   day: number
   timeZone: string
   latestDayRevision: number
@@ -181,6 +190,7 @@ export function SmartSchedulePanel({
   const [attempt, setAttempt] = useState(0)
   const [reading, setReading] = useState<Reading>({ status: 'loading' })
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [fairness, setFairness] = useState(true)
   const [proposal, setProposal] = useState<SmartDraft | null>(null)
   const [error, setError] = useState('')
   const [expired, setExpired] = useState(false)
@@ -226,7 +236,7 @@ export function SmartSchedulePanel({
     if (!inputs || staleDay || expired) return
     setError('')
     try {
-      setProposal(createSmartDraft(inputs, selected))
+      setProposal(createSmartDraft(inputs, selected, fairness ? { viewerId } : undefined))
     } catch (reason) {
       setProposal(null)
       setError(reason instanceof Error ? reason.message : '目前無法產生智慧草稿。')
@@ -298,6 +308,18 @@ export function SmartSchedulePanel({
       )}
       {inputs && (
         <>
+          <label className="smart-preference-mode">
+            <input
+              type="checkbox"
+              checked={fairness}
+              disabled={applying}
+              onChange={(event) => {
+                setFairness(event.target.checked)
+                setProposal(null)
+              }}
+            />
+            納入團體公平性 · {scheduleWeightPresets.balanced.label}
+          </label>
           <fieldset
             className="smart-schedule-candidates"
             disabled={Boolean(staleDay) || expired || applying}

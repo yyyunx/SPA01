@@ -1,8 +1,8 @@
-import { doc, getDocFromServer } from 'firebase/firestore'
+import { doc, getDocFromServer, serverTimestamp, setDoc } from 'firebase/firestore'
 import { describe, expect, it } from 'vitest'
 import type { PlaceValues } from '../../src/places/place'
 import { decodePlace, savePlace } from '../../src/places/place-store'
-import { setOwnVote } from '../../src/places/vote-store'
+import { readPlaceVotes, setOwnVote } from '../../src/places/vote-store'
 import { decodeSavedDay, newDay, saveDay } from '../../src/scheduling/day-store'
 import { applyMove, previewMove } from '../../src/scheduling/move-store'
 import {
@@ -10,6 +10,7 @@ import {
   publishSmartDraft,
   readSmartScheduleInputs,
 } from '../../src/scheduling/smart-schedule-store'
+import { changeMember } from '../../src/trips/member-store'
 import { asUser, privateTripFixture } from './trip-fixture'
 
 const place: PlaceValues = {
@@ -23,6 +24,66 @@ const place: PlaceValues = {
 }
 
 describe('智慧草稿使用已持久化的輸入版本', () => {
+  it('編輯者可用現任旅伴逐票計算公平性，檢視者只可讀共用票數', async () => {
+    const { id, uid, owner, tripData, complete } = privateTripFixture()
+    await complete()
+    const day = tripData.startDay
+    const zone = 'Asia/Taipei'
+    const editorUid = crypto.randomUUID()
+    const viewerUid = crypto.randomUUID()
+    const admin = asUser(undefined, true)
+    await Promise.all(
+      (
+        [
+          [editorUid, 'editor'],
+          [viewerUid, 'viewer'],
+        ] as const
+      ).map(([uid, role]) =>
+        setDoc(doc(admin, 'trips', id, 'tripMembers', uid), {
+          uid,
+          role,
+          status: 'active',
+          displayName: '驗收旅伴',
+          photoUrl: '',
+          joinedAt: serverTimestamp(),
+        }),
+      ),
+    )
+    const editor = asUser(editorUid)
+    const viewer = asUser(viewerUid)
+    await savePlace(owner, id, uid, 'museum', place)
+    await setOwnVote(owner, id, { placeId: 'museum', voterId: uid, voted: true })
+    await setOwnVote(editor, id, { placeId: 'museum', voterId: editorUid, voted: true })
+    const inputs = await readSmartScheduleInputs(editor, id, day, zone)
+    expect(inputs.validVotes).toEqual(
+      expect.arrayContaining([
+        { placeId: 'museum', voterId: uid },
+        { placeId: 'museum', voterId: editorUid },
+      ]),
+    )
+    expect(
+      createSmartDraft(inputs, undefined, { viewerId: editorUid }).preferences,
+    ).toMatchObject({
+      minimum: 1,
+      average: 1,
+      own: 1,
+      totalVotes: 2,
+    })
+    await expect(readSmartScheduleInputs(viewer, id, day, zone)).rejects.toMatchObject({
+      code: 'permission-denied',
+    })
+    await expect(readPlaceVotes(viewer, id, ['museum'])).rejects.toMatchObject({
+      code: 'permission-denied',
+    })
+    expect(
+      (await getDocFromServer(doc(viewer, 'trips', id, 'voteCounts', 'museum'))).data()?.count,
+    ).toBe(2)
+    await changeMember(owner, id, editorUid, { operation: 'remove' })
+    const latest = await readSmartScheduleInputs(owner, id, day, zone)
+    expect(latest.validVotes).toEqual([{ placeId: 'museum', voterId: uid }])
+    expect(createSmartDraft(latest, undefined, { viewerId: uid }).preferences?.totalVotes).toBe(1)
+  }, 30000)
+
   it('旅伴改票後舊草稿不會寫入日程，使用現版才可套用', async () => {
     const { id, uid, owner, tripData, complete } = privateTripFixture()
     await complete()

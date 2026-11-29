@@ -30,6 +30,7 @@ export interface ScheduleInsertion {
   travelChange: number
   waitChange: number
   score: number
+  exactScore?: bigint
   starts: number
 }
 
@@ -49,7 +50,19 @@ export function compareScheduleInsertions(a: ScheduleInsertion, b: ScheduleInser
 
 export type ScheduleEvaluator = (items: DayItem[]) => DayEvaluation
 type DraftSchedule = Pick<ScheduleInsertion, 'items' | 'evaluation'>
-type ScoreInsertion = (trial: Omit<ScheduleInsertion, 'score'>, current: DraftSchedule) => number
+type ScoreInsertion = (
+  trial: Omit<ScheduleInsertion, 'score' | 'exactScore'>,
+  current: DraftSchedule,
+) => number | { score: number; exactScore: bigint }
+
+export function hasPositiveInsertion(trial: ScheduleInsertion) {
+  return trial.exactScore === undefined ? trial.score > 0 : trial.exactScore > 0n
+}
+
+export interface InsertionObjective {
+  score: ScoreInsertion
+  compare: (a: ScheduleInsertion, b: ScheduleInsertion) => number
+}
 
 export function baselineScoreUnits(visits: number, votes: number, travel: number, wait: number) {
   // 放大二十倍以整數表示基準公式。
@@ -87,7 +100,8 @@ export function findBestScheduleInsertion(
       waitChange: evaluation.totalWait - current.evaluation.totalWait,
       starts: evaluation.rows[position].starts,
     }
-    const ranked = { ...trial, score: score(trial, current) }
+    const value = score(trial, current)
+    const ranked = { ...trial, ...(typeof value === 'number' ? { score: value } : value) }
     if (!winner || compare(ranked, winner) < 0) winner = ranked
   }
   return { winner, failures }
@@ -168,23 +182,30 @@ export function runGreedySchedule(
   base: DayDraft,
   candidates: readonly ScheduleCandidate[],
   evaluate: ScheduleEvaluator,
+  objective?: InsertionObjective,
 ) {
   let items = [...base.items]
   let evaluation = evaluate(items)
   const remaining = [...candidates].sort((a, b) => compareId(a.item.id, b.item.id))
   const insertions = []
+  const compare = objective?.compare ?? compareScheduleInsertions
   while (remaining.length > 0) {
     let bestRequired: ScheduleInsertion | undefined
     let bestOptional: ScheduleInsertion | undefined
     for (const candidate of remaining) {
-      const { winner } = findBestScheduleInsertion(candidate, { items, evaluation }, evaluate)
+      const { winner } = findBestScheduleInsertion(
+        candidate,
+        { items, evaluation },
+        evaluate,
+        objective?.score,
+        compare,
+      )
       if (!winner) continue
       if (candidate.required) {
-        if (!bestRequired || compareScheduleInsertions(winner, bestRequired) < 0)
-          bestRequired = winner
+        if (!bestRequired || compare(winner, bestRequired) < 0) bestRequired = winner
       } else if (
-        winner.score > 0 &&
-        (!bestOptional || compareScheduleInsertions(winner, bestOptional) < 0)
+        hasPositiveInsertion(winner) &&
+        (!bestOptional || compare(winner, bestOptional) < 0)
       ) {
         bestOptional = winner
       }
@@ -208,6 +229,8 @@ export function runGreedySchedule(
       candidate,
       { items, evaluation },
       evaluate,
+      objective?.score,
+      compare,
     )
     const reasons: (ScheduleIssue['code'] | 'low-score')[] = winner
       ? ['low-score']
