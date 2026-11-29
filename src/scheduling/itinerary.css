@@ -41,6 +41,88 @@
   gap: 0.8rem;
   min-width: 0;
 }
+.itinerary-views,
+.itinerary-view-content {
+  min-width: 0;
+}
+.itinerary-view-content[data-has-stops='true'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.itinerary-view-toggle {
+  display: none;
+}
+.itinerary-map {
+  border: 1px solid #dce8e4;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #fff;
+  min-width: 0;
+}
+.itinerary-map h3 {
+  margin: 0;
+}
+.itinerary-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.75rem;
+  color: #486258;
+  font-size: 0.875rem;
+}
+.itinerary-map-legend strong::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.5rem;
+  border-top: 2px dashed #086055;
+  margin-inline-end: 0.35rem;
+}
+.itinerary-map .places-map-canvas {
+  min-height: clamp(18rem, 50vh, 26rem);
+}
+.itinerary-map-stop {
+  width: 2.7rem;
+  height: 2.7rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #086055;
+  color: #fff;
+  box-shadow: 0 1px 6px #203c37aa;
+  font-weight: 750;
+  cursor: pointer;
+}
+.itinerary-map-stop[aria-pressed='true'] {
+  background: #162d3f;
+  outline: 2px solid #162d3f;
+  z-index: 1;
+}
+.itinerary-map-stop:focus-visible {
+  outline: 3px solid #bd6411;
+  outline-offset: 2px;
+}
+.itinerary-location-list {
+  list-style: none;
+  padding: 0.35rem 0.75rem;
+  margin: 0;
+}
+.itinerary-location-list li + li {
+  border-top: 1px solid #dce8e4;
+}
+.itinerary-location-list .text-button,
+.itinerary-locate {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.itinerary-row[data-selected='true'] {
+  border-color: #086055;
+  box-shadow: inset 3px 0 #086055;
+}
 .itinerary-editor {
   display: grid;
   gap: 0.9rem;
@@ -192,6 +274,12 @@
   min-height: 2.5rem;
 }
 
+@media (max-width: 70rem) {
+  .itinerary-layout:not(.itinerary-readonly) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 48rem) {
   .itinerary-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -201,5 +289,17 @@
   }
   .itinerary-row-actions {
     align-items: stretch;
+  }
+  .itinerary-view-content[data-has-stops='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .itinerary-view-toggle {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .itinerary-views[data-view='timeline'] .itinerary-map,
+  .itinerary-views[data-view='map'] .itinerary-agenda {
+    display: none;
   }
 }

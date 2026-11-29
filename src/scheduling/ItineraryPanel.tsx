@@ -1,10 +1,22 @@
-import { ArrowDown, ArrowUp, CalendarDays, Clock3, MapPin, Route, Save } from 'lucide-react'
-import { useState, useSyncExternalStore } from 'react'
+import {
+  ArrowDown,
+  ArrowUp,
+  CalendarDays,
+  Clock3,
+  List,
+  Map as MapIcon,
+  MapPin,
+  Route,
+  Save,
+} from 'lucide-react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import type { PlaceRouteSelection } from '../places/place-route'
 import { DayMovePanel } from './DayMovePanel'
 import type { ItineraryDate } from './DayMovePanel'
 import { newDay } from './day-store'
 import { scheduleIssueText } from './itinerary-copy'
 import { formatMinute, ItineraryEditor, parseMinute } from './ItineraryEditor'
+import { ItineraryMapPanel } from './ItineraryMapPanel'
 import { destinationId, evaluateDay, originId } from './manual-day'
 import type { DayDraft, DayItem, TravelLeg } from './manual-day'
 import type { useTripDays } from './use-trip-days'
@@ -20,6 +32,14 @@ function listenConnection(listener: () => void) {
 }
 
 const isOnline = () => navigator.onLine
+const compactLayout = '(max-width: 48rem)'
+const isCompact = () => window.matchMedia(compactLayout).matches
+
+function listenLayout(listener: () => void) {
+  const media = window.matchMedia(compactLayout)
+  media.addEventListener('change', listener)
+  return () => media.removeEventListener('change', listener)
+}
 
 function legLabel(leg: TravelLeg) {
   const distance = leg.meters === null ? '' : ` · 直線 ${(leg.meters / 1000).toFixed(1)} 公里`
@@ -50,12 +70,31 @@ export function ItineraryPanel({
   workspace,
 }: ItineraryPanelProps) {
   const online = useSyncExternalStore(listenConnection, isOnline)
+  const compact = useSyncExternalStore(listenLayout, isCompact)
   const [movingItem, setMovingItem] = useState<DayItem | null>(null)
   const [movedNotice, setMovedNotice] = useState('')
+  const [view, setView] = useState<'timeline' | 'map'>('timeline')
+  const [mapOpened, setMapOpened] = useState(false)
+  const [selection, setSelection] = useState<PlaceRouteSelection | null>(null)
   const invalid = workspace.invalidDays.has(day)
   const active = canEdit && !invalid ? workspace.editors.get(day) : undefined
   const stored = workspace.saved?.get(day)
   const model = active?.draft ?? stored?.draft ?? newDay()
+  const stops = useMemo(
+    () =>
+      model.items.map(({ id, name, location }, index) => ({
+        id,
+        location,
+        number: index + 1,
+        label: `第 ${index + 1} 站 ${name}`,
+      })),
+    [model.items],
+  )
+  useEffect(() => {
+    if (selection?.from === 'map') {
+      document.getElementById('itinerary-stop-' + selection.id)?.focus()
+    }
+  }, [selection])
   const evaluation = evaluateDay(model)
   const rows = new Map(evaluation.rows.map((row) => [row.itemId, row]))
   const stale = active && (active.stale || (stored?.revision ?? 0) !== active.baseRevision)
@@ -68,6 +107,11 @@ export function ItineraryPanel({
   )
   names.set(originId, model.origin?.name ?? '當日起點')
   names.set(destinationId, model.destination?.name ?? '當日終點')
+
+  function showMap() {
+    setMapOpened(true)
+    setView('map')
+  }
 
   function change(draft: DayDraft) {
     workspace.change(day, draft)
@@ -223,163 +267,230 @@ export function ItineraryPanel({
             scheduledElsewhere={scheduledElsewhere}
           />
         )}
-        <div className="itinerary-agenda">
-          {(active || stored) && (
-            <div className="itinerary-metrics">
-              <span>
-                <Clock3 size={16} aria-hidden="true" /> {formatMinute(model.start)}–
-                {formatMinute(model.end)}
-              </span>
-              <span>
-                <Route size={16} aria-hidden="true" /> 移動 {evaluation.totalTravel} 分鐘
-              </span>
-              <span>等待 {evaluation.totalWait} 分鐘</span>
+        <div className="itinerary-views" data-view={stops.length ? view : 'timeline'}>
+          {stops.length > 0 && (
+            <div className="itinerary-view-toggle" role="group" aria-label="當日行程視圖">
+              <button
+                className={
+                  view === 'timeline' ? 'button button-primary' : 'button button-outlined'
+                }
+                type="button"
+                aria-pressed={view === 'timeline'}
+                aria-controls="itinerary-timeline"
+                onClick={() => setView('timeline')}
+              >
+                <List size={17} aria-hidden="true" /> 時間軸
+              </button>
+              <button
+                className={view === 'map' ? 'button button-primary' : 'button button-outlined'}
+                type="button"
+                aria-pressed={view === 'map'}
+                aria-controls="itinerary-map"
+                onClick={showMap}
+              >
+                <MapIcon size={17} aria-hidden="true" /> 地圖
+              </button>
             </div>
           )}
-          {evaluation.issues.length > 0 && (
-            <ul className="itinerary-issues" aria-label="檢查結果">
-              {evaluation.issues.map((issue, index) => (
-                <li
-                  className={issue.hard ? 'notice notice-error' : 'notice'}
-                  key={`${issue.code}:${issue.itemId}:${index}`}
-                >
-                  {issue.hard ? '衝突' : '提醒'} ·{' '}
-                  {issue.from && names.get(issue.from) ? names.get(issue.from) + ' → ' : ''}
-                  {issue.itemId && names.get(issue.itemId) ? names.get(issue.itemId) + ' · ' : ''}
-                  {scheduleIssueText[issue.code]}
-                </li>
-              ))}
-            </ul>
-          )}
-          {model.items.length === 0 && workspace.saved && !invalid && (
-            <div className="trip-empty trip-day">
-              <MapPin size={24} aria-hidden="true" />
-              <p>這天還沒有行程項目。</p>
-            </div>
-          )}
-          {model.items.length > 0 && (
-            <ol className="itinerary-timeline" aria-label="當日時間軸">
-              {model.items.map((item, index) => {
-                const row = rows.get(item.id)
-                return (
-                  <li className="itinerary-row" key={item.id}>
-                    <div className="itinerary-row-time">
-                      {row ? formatMinute(row.starts) : '—'}
-                      <span>{row && formatMinute(row.ends)}</span>
-                    </div>
-                    <div className="itinerary-row-main">
-                      <div className="itinerary-row-title">
-                        <h3>{item.name}</h3>
-                        {item.kind === 'fixed' && <span>固定活動</span>}
-                      </div>
-                      {row && (
-                        <p>
-                          {legLabel(row.transit)}
-                          {row.waitMinutes ? ' · 等待 ' + row.waitMinutes + ' 分鐘' : ''}
-                        </p>
-                      )}
-                      {canEdit &&
-                        !active &&
-                        stored &&
-                        !item.completed &&
-                        dates.length > 1 &&
-                        !movingItem && (
-                          <button
-                            className="text-button itinerary-move-link"
-                            type="button"
-                            disabled={!fresh || !online || busy}
-                            onClick={() => {
-                              setMovedNotice('')
-                              setMovingItem(item)
-                            }}
-                          >
-                            移至其他日期
-                          </button>
-                        )}
-                      {active && !item.completed && (
-                        <div className="itinerary-row-actions">
-                          <label className="form-field">
-                            {item.name}的開始時間
-                            <input
-                              type="time"
-                              value={
-                                item.start === null || !Number.isFinite(item.start)
-                                  ? ''
-                                  : formatMinute(item.start)
-                              }
-                              disabled={!editable}
-                              onChange={(event) =>
-                                updateItem({
-                                  ...item,
-                                  start:
-                                    event.target.value || item.kind === 'fixed'
-                                      ? parseMinute(event.target.value)
-                                      : null,
-                                })
-                              }
-                            />
-                          </label>
-                          <label className="form-field">
-                            {item.name}的停留分鐘
-                            <input
-                              type="number"
-                              min={1}
-                              max={1440}
-                              value={Number.isFinite(item.minutes) ? item.minutes : ''}
-                              disabled={!editable}
-                              onChange={(event) =>
-                                updateItem({ ...item, minutes: event.target.valueAsNumber })
-                              }
-                            />
-                          </label>
-                          <div className="trip-actions">
-                            <button
-                              className="text-button"
-                              type="button"
-                              aria-label={'上移' + item.name}
-                              disabled={
-                                !editable || index === 0 || model.items[index - 1]?.completed
-                              }
-                              onClick={() => reorder(index, -1)}
-                            >
-                              <ArrowUp size={16} aria-hidden="true" /> 上移
-                            </button>
-                            <button
-                              className="text-button"
-                              type="button"
-                              aria-label={'下移' + item.name}
-                              disabled={
-                                !editable ||
-                                index === model.items.length - 1 ||
-                                model.items[index + 1]?.completed
-                              }
-                              onClick={() => reorder(index, 1)}
-                            >
-                              <ArrowDown size={16} aria-hidden="true" /> 下移
-                            </button>
-                            <button
-                              className="text-button"
-                              type="button"
-                              disabled={!editable}
-                              onClick={() => removeItem(item.id)}
-                            >
-                              移除項目
-                            </button>
-                          </div>
+          <div className="itinerary-view-content" data-has-stops={stops.length > 0}>
+            <div className="itinerary-agenda" id="itinerary-timeline">
+              {(active || stored) && (
+                <div className="itinerary-metrics">
+                  <span>
+                    <Clock3 size={16} aria-hidden="true" /> {formatMinute(model.start)}–
+                    {formatMinute(model.end)}
+                  </span>
+                  <span>
+                    <Route size={16} aria-hidden="true" /> 移動 {evaluation.totalTravel} 分鐘
+                  </span>
+                  <span>等待 {evaluation.totalWait} 分鐘</span>
+                </div>
+              )}
+              {evaluation.issues.length > 0 && (
+                <ul className="itinerary-issues" aria-label="檢查結果">
+                  {evaluation.issues.map((issue, index) => (
+                    <li
+                      className={issue.hard ? 'notice notice-error' : 'notice'}
+                      key={`${issue.code}:${issue.itemId}:${index}`}
+                    >
+                      {issue.hard ? '衝突' : '提醒'} ·{' '}
+                      {issue.from && names.get(issue.from) ? names.get(issue.from) + ' → ' : ''}
+                      {issue.itemId && names.get(issue.itemId)
+                        ? names.get(issue.itemId) + ' · '
+                        : ''}
+                      {scheduleIssueText[issue.code]}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {model.items.length === 0 && workspace.saved && !invalid && (
+                <div className="trip-empty trip-day">
+                  <MapPin size={24} aria-hidden="true" />
+                  <p>這天還沒有行程項目。</p>
+                </div>
+              )}
+              {model.items.length > 0 && (
+                <ol className="itinerary-timeline" role="list" aria-label="當日時間軸">
+                  {model.items.map((item, index) => {
+                    const row = rows.get(item.id)
+                    return (
+                      <li
+                        className="itinerary-row"
+                        key={item.id}
+                        data-selected={selection?.id === item.id}
+                      >
+                        <div className="itinerary-row-time">
+                          {row ? formatMinute(row.starts) : '—'}
+                          <span>{row && formatMinute(row.ends)}</span>
                         </div>
-                      )}
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-          )}
-          {model.destination && (
-            <p className="itinerary-end">
-              抵達 {model.destination.name} · {formatMinute(evaluation.finish)} ·{' '}
-              {legLabel(evaluation.finalLeg)}
-            </p>
-          )}
+                        <div className="itinerary-row-main">
+                          <div className="itinerary-row-title">
+                            <h3
+                              id={!item.location ? 'itinerary-stop-' + item.id : undefined}
+                              tabIndex={!item.location ? -1 : undefined}
+                            >
+                              {item.name}
+                            </h3>
+                            {item.kind === 'fixed' && <span>固定活動</span>}
+                          </div>
+                          {item.location ? (
+                            <button
+                              className="text-button itinerary-locate"
+                              type="button"
+                              id={'itinerary-stop-' + item.id}
+                              aria-label={'在地圖定位' + item.name}
+                              aria-pressed={selection?.id === item.id}
+                              onClick={() => {
+                                setSelection({ id: item.id, from: 'timeline' })
+                                showMap()
+                              }}
+                            >
+                              <MapPin size={15} aria-hidden="true" /> 第 {index + 1} 站
+                            </button>
+                          ) : (
+                            <p>位置待補</p>
+                          )}
+                          {row && (
+                            <p>
+                              {legLabel(row.transit)}
+                              {row.waitMinutes ? ' · 等待 ' + row.waitMinutes + ' 分鐘' : ''}
+                            </p>
+                          )}
+                          {canEdit &&
+                            !active &&
+                            stored &&
+                            !item.completed &&
+                            dates.length > 1 &&
+                            !movingItem && (
+                              <button
+                                className="text-button itinerary-move-link"
+                                type="button"
+                                disabled={!fresh || !online || busy}
+                                onClick={() => {
+                                  setMovedNotice('')
+                                  setMovingItem(item)
+                                }}
+                              >
+                                移至其他日期
+                              </button>
+                            )}
+                          {active && !item.completed && (
+                            <div className="itinerary-row-actions">
+                              <label className="form-field">
+                                {item.name}的開始時間
+                                <input
+                                  type="time"
+                                  value={
+                                    item.start === null || !Number.isFinite(item.start)
+                                      ? ''
+                                      : formatMinute(item.start)
+                                  }
+                                  disabled={!editable}
+                                  onChange={(event) =>
+                                    updateItem({
+                                      ...item,
+                                      start:
+                                        event.target.value || item.kind === 'fixed'
+                                          ? parseMinute(event.target.value)
+                                          : null,
+                                    })
+                                  }
+                                />
+                              </label>
+                              <label className="form-field">
+                                {item.name}的停留分鐘
+                                <input
+                                  type="number"
+                                  min={1}
+                                  max={1440}
+                                  value={Number.isFinite(item.minutes) ? item.minutes : ''}
+                                  disabled={!editable}
+                                  onChange={(event) =>
+                                    updateItem({ ...item, minutes: event.target.valueAsNumber })
+                                  }
+                                />
+                              </label>
+                              <div className="trip-actions">
+                                <button
+                                  className="text-button"
+                                  type="button"
+                                  aria-label={'上移' + item.name}
+                                  disabled={
+                                    !editable || index === 0 || model.items[index - 1]?.completed
+                                  }
+                                  onClick={() => reorder(index, -1)}
+                                >
+                                  <ArrowUp size={16} aria-hidden="true" /> 上移
+                                </button>
+                                <button
+                                  className="text-button"
+                                  type="button"
+                                  aria-label={'下移' + item.name}
+                                  disabled={
+                                    !editable ||
+                                    index === model.items.length - 1 ||
+                                    model.items[index + 1]?.completed
+                                  }
+                                  onClick={() => reorder(index, 1)}
+                                >
+                                  <ArrowDown size={16} aria-hidden="true" /> 下移
+                                </button>
+                                <button
+                                  className="text-button"
+                                  type="button"
+                                  disabled={!editable}
+                                  onClick={() => removeItem(item.id)}
+                                >
+                                  移除項目
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ol>
+              )}
+              {model.destination && (
+                <p className="itinerary-end">
+                  抵達 {model.destination.name} · {formatMinute(evaluation.finish)} ·{' '}
+                  {legLabel(evaluation.finalLeg)}
+                </p>
+              )}
+            </div>
+            {stops.length > 0 && (
+              <ItineraryMapPanel
+                stops={stops}
+                selection={selection}
+                load={!compact || mapOpened}
+                select={(id) => {
+                  setSelection({ id, from: 'map' })
+                  setView('timeline')
+                }}
+              />
+            )}
+          </div>
         </div>
       </div>
       {active && (

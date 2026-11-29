@@ -1,0 +1,93 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import type { PlacesMapProps } from '../places/PlacesMap'
+import type { PlaceRouteSelection, PlaceRouteStop } from '../places/place-route'
+import { sameScheduleValue } from './rebase-day'
+
+const PlacesMap = lazy(() =>
+  import('../places/PlacesMap')
+    .then((module) => ({ default: module.PlacesMap }))
+    .catch(() => ({
+      default: ({ route }: PlacesMapProps) => (
+        <>
+          <p role="status" className="notice">
+            底圖元件暫時無法載入，仍可查看當日位置清單。
+          </p>
+          {route?.fallback(true)}
+        </>
+      ),
+    })),
+)
+
+function LocationList({ stops, selection, select, focus }: MapProps & { focus: boolean }) {
+  const active = useRef<HTMLButtonElement | null>(null)
+  useEffect(() => {
+    if (focus && selection?.from === 'timeline') active.current?.focus()
+  }, [focus, selection])
+
+  return (
+    <ol className="itinerary-location-list" role="list" aria-label="當日位置清單">
+      {stops.map((stop) => (
+        <li key={stop.id}>
+          <button
+            className="text-button"
+            ref={stop.id === selection?.id ? active : undefined}
+            type="button"
+            aria-pressed={stop.id === selection?.id}
+            onClick={() => select(stop.id)}
+          >
+            <span>{stop.label}</span>
+            {!stop.location && <small>位置待補</small>}
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+interface MapProps {
+  stops: readonly PlaceRouteStop[]
+  selection: PlaceRouteSelection | null
+  select: (id: string) => void
+}
+
+export function ItineraryMapPanel({
+  stops,
+  selection,
+  select,
+  load,
+}: MapProps & { load: boolean }) {
+  const [mappedStops, setMappedStops] = useState(stops)
+  if (!sameScheduleValue(stops, mappedStops)) setMappedStops(stops)
+  const mappable = stops.some((stop) => stop.location)
+  const fallback = (focus: boolean) => (
+    <LocationList stops={stops} selection={selection} select={select} focus={focus} />
+  )
+  return (
+    <section className="itinerary-map" aria-label="當日行程地圖" id="itinerary-map">
+      <h3>當日行程地圖</h3>
+      {mappable ? (
+        <>
+          <p className="itinerary-map-legend">
+            <strong>順序示意</strong> · 直線連接相鄰站點
+          </p>
+          {load && (
+            <Suspense
+              fallback={
+                <p className="notice" role="status">
+                  正在載入地圖…
+                </p>
+              }
+            >
+              <PlacesMap route={{ stops: mappedStops, selection, select, fallback }} />
+            </Suspense>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="itinerary-map-legend">當日項目的位置待補。</p>
+          {fallback(false)}
+        </>
+      )}
+    </section>
+  )
+}
