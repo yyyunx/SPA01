@@ -1,0 +1,400 @@
+import { useEffect, useRef, useState } from 'react'
+import { getTripFirestore } from '../lib/firestore'
+import { parsePlaceCoordinates } from '../places/place'
+import { formatMinute, parseMinute } from './ItineraryEditor'
+import { evaluateDay } from './manual-day'
+import { rescueEventNames, rescuePlan } from './rescue-plan'
+import type { RescueEvent } from './rescue-plan'
+import { readSmartScheduleInputs } from './smart-schedule-store'
+import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
+import './smart-schedule.css'
+
+type RescueInputs = Awaited<ReturnType<typeof readSmartScheduleInputs>>
+type Result = ReturnType<typeof rescuePlan>
+const changeNames = { retained: '保留', shifted: '移時', removed: '移除', added: '新增' }
+
+export function RescuePanel({
+  tripId,
+  day,
+  timeZone,
+  latestRevision,
+  connected,
+  dismiss,
+}: {
+  tripId: string
+  day: number
+  timeZone: string
+  latestRevision: number
+  connected: boolean
+  dismiss: () => void
+}) {
+  const db = getTripFirestore()
+  const heading = useRef<HTMLHeadingElement | null>(null)
+  const [inputs, setInputs] = useState<RescueInputs | null>(null)
+  const [retry, setRetry] = useState(0)
+  const [failed, setFailed] = useState(false)
+  const [error, setError] = useState('')
+  const [kind, setKind] = useState<RescueEvent['kind']>('delay')
+  const [now, setNow] = useState('')
+  const [until, setUntil] = useState('')
+  const [latitude, setLatitude] = useState('')
+  const [longitude, setLongitude] = useState('')
+  const [affected, setAffected] = useState(new Set<string>())
+  const [from, setFrom] = useState('origin')
+  const [to, setTo] = useState('')
+  const [minutes, setMinutes] = useState('')
+  const [result, setResult] = useState<Result | null>(null)
+  const [selected, setSelected] = useState(new Set<string>())
+
+  useEffect(() => {
+    heading.current?.focus()
+  }, [])
+  useEffect(() => {
+    let current = true
+    void readSmartScheduleInputs(db, tripId, day, timeZone).then(
+      (value) => {
+        if (!current) return
+        setInputs(value)
+        const present = new Set(value.original.items.map(({ id }) => id))
+        const choices = [...value.candidates].sort(
+          (a, b) =>
+            Number(b.required) - Number(a.required) ||
+            Number(present.has(b.item.id)) - Number(present.has(a.item.id)),
+        )
+        setSelected(new Set(choices.slice(0, 20).map(({ item }) => item.id)))
+        setNow(formatMinute(value.original.start))
+        setUntil(formatMinute(Math.min(value.original.start + 60, value.original.end)))
+        const origin = value.original.origin?.location
+        setLatitude(origin ? String(origin.lat) : '')
+        setLongitude(origin ? String(origin.lng) : '')
+        setFailed(false)
+      },
+      () => {
+        if (current) setFailed(true)
+      },
+    )
+    return () => {
+      current = false
+    }
+  }, [db, tripId, day, timeZone, retry])
+
+  const stale = inputs && latestRevision !== inputs.dayRevision
+  const scheduled = inputs ? evaluateDay(inputs.original).rows : []
+  const active = scheduled.find(
+    ({ starts, ends, completed }) =>
+      !completed && starts <= parseMinute(now) && ends > parseMinute(now),
+  )
+  const remaining =
+    inputs?.candidates.filter(
+      ({ item }) =>
+        (scheduled.find(({ id }) => id === item.id)?.starts ?? Infinity) >= parseMinute(now),
+    ) ?? []
+  const names = new Map(
+    [...scheduled, ...(inputs?.candidates.map(({ item }) => item) ?? [])].map(({ id, name }) => [
+      id,
+      name,
+    ]),
+  )
+  names.set('origin', '目前位置')
+  names.set('destination', inputs?.original.destination?.name ?? '終點')
+
+  function reload() {
+    setInputs(null)
+    setResult(null)
+    setAffected(new Set())
+    setError('')
+    setFailed(false)
+    setRetry((value) => value + 1)
+  }
+
+  function preview() {
+    if (!inputs || stale || !connected) return
+    try {
+      const location = parsePlaceCoordinates(latitude, longitude)
+      if (!location) throw new Error('請確認目前位置的緯度與經度。')
+      if (inputs.candidates.some(({ required, item }) => required && !selected.has(item.id)))
+        throw new Error('本次候選須包含全部必去景點。')
+      let event: RescueEvent
+      if (kind === 'delay') event = { kind, availableAt: parseMinute(until) }
+      else if (kind === 'early-finish') event = { kind, finishedAt: parseMinute(until) }
+      else if (kind === 'rain')
+        event = { kind, itemIds: [...affected], until: parseMinute(until) }
+      else if (kind === 'traffic')
+        event = { kind, overrides: [{ from, to, minutes: Number(minutes) }] }
+      else event = { kind, itemIds: [...affected] }
+      setResult(
+        rescuePlan(
+          inputs.original,
+          inputs.candidates.filter(({ item }) => selected.has(item.id)),
+          inputs.validVotes,
+          event,
+          {
+            day,
+            timeZone,
+            now: parseMinute(now),
+            location,
+            activeItemId: active?.id,
+          },
+        ),
+      )
+      setError('')
+    } catch (reason) {
+      setResult(null)
+      setError(reason instanceof Error ? reason.message : '目前無法產生救援草稿。')
+    }
+  }
+
+  const limitReached = selected.size > 20
+  return (
+    <section className="smart-schedule" aria-label="行程救援">
+      <div className="smart-schedule-header">
+        <div>
+          <h3 tabIndex={-1} ref={heading}>
+            行程救援
+          </h3>
+          <p>回報事件，重新安排當日剩餘行程。</p>
+        </div>
+        <button className="text-button" type="button" onClick={dismiss}>
+          關閉救援預覽
+        </button>
+      </div>
+      {!inputs && !failed && <p role="status">正在讀取目前行程…</p>}
+      {(failed || stale) && (
+        <div className="notice notice-error">
+          <p role="alert">{failed ? '無法讀取救援輸入。' : '共用行程有新版，請重新讀取。'}</p>
+          <button className="text-button" type="button" disabled={!connected} onClick={reload}>
+            重新讀取救援輸入
+          </button>
+        </div>
+      )}
+      {error && (
+        <p className="notice notice-error" role="alert">
+          {error}
+        </p>
+      )}
+      {inputs && (
+        <fieldset
+          className="smart-schedule-candidates"
+          disabled={!connected || Boolean(stale)}
+          onChange={() => setResult(null)}
+        >
+          <legend className="sr-only">事件資訊</legend>
+          <div className="trip-form-row">
+            <label className="form-field">
+              目前時間
+              <input type="time" value={now} onChange={(e) => setNow(e.target.value)} />
+            </label>
+            <label className="form-field">
+              發生事件
+              <select
+                aria-label="發生事件"
+                value={kind}
+                onChange={(e) => setKind(e.target.value as RescueEvent['kind'])}
+              >
+                {Object.entries(rescueEventNames).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="trip-form-row">
+            <label className="form-field">
+              目前緯度
+              <input
+                type="text"
+                inputMode="decimal"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+              />
+            </label>
+            <label className="form-field">
+              目前經度
+              <input
+                type="text"
+                inputMode="decimal"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
+              />
+            </label>
+          </div>
+          <p>目前進行中活動 · {active?.name ?? '無'}</p>
+          {(kind === 'delay' || kind === 'early-finish' || kind === 'rain') && (
+            <label className="form-field">
+              {kind === 'delay'
+                ? '延誤後可用時間'
+                : kind === 'rain'
+                  ? '雨勢影響至'
+                  : '實際結束時間'}
+              <input type="time" value={until} onChange={(e) => setUntil(e.target.value)} />
+            </label>
+          )}
+          {(kind === 'rain' || kind === 'closure' || kind === 'cancel') && (
+            <fieldset className="smart-schedule-candidates">
+              <legend>受影響景點</legend>
+              <ul className="smart-schedule-list">
+                {remaining.map(({ item }) => (
+                  <li key={item.id}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={affected.has(item.id)}
+                        onChange={(e) => {
+                          const next = new Set(affected)
+                          if (e.target.checked) next.add(item.id)
+                          else next.delete(item.id)
+                          setAffected(next)
+                        }}
+                      />
+                      {item.name}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          )}
+          {kind === 'traffic' && (
+            <div className="trip-form-row">
+              <label className="form-field">
+                延誤路段起點
+                <select
+                  aria-label="延誤路段起點"
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                >
+                  {[...names].map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="form-field">
+                延誤路段終點
+                <select
+                  aria-label="延誤路段終點"
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                >
+                  <option value="">選擇終點</option>
+                  {[...names].map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="form-field">
+                更新後交通分鐘
+                <input
+                  type="number"
+                  min="0"
+                  max="1440"
+                  value={minutes}
+                  onChange={(e) => setMinutes(e.target.value)}
+                />
+              </label>
+            </div>
+          )}
+          {limitReached && (
+            <p role="alert" className="notice notice-error">
+              請先將本次候選調整為 20 個以內。
+            </p>
+          )}
+          {inputs.candidates.length > 20 && (
+            <fieldset className="smart-schedule-candidates">
+              <legend>救援候選 {selected.size}／20</legend>
+              <ul className="smart-schedule-list">
+                {inputs.candidates.map(({ item, required }) => (
+                  <li key={item.id}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={selected.has(item.id)}
+                        disabled={required || (!selected.has(item.id) && selected.size >= 20)}
+                        onChange={(e) => {
+                          const next = new Set(selected)
+                          if (e.target.checked) next.add(item.id)
+                          else next.delete(item.id)
+                          setSelected(next)
+                        }}
+                      />
+                      {item.name}
+                      {required && ' · 必去'}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          )}
+          <button
+            className="button button-primary"
+            type="button"
+            disabled={limitReached}
+            onClick={preview}
+          >
+            預覽救援草稿
+          </button>
+        </fieldset>
+      )}
+      {result && (
+        <div className="smart-schedule-preview">
+          <p role="status">{result.message}</p>
+          <p>
+            重排錨點 {formatMinute(result.anchor)} · 變動成本 {result.difference.cost.toFixed(3)}
+          </p>
+          <p>
+            移動 {result.metrics.before.travel} → {result.metrics.after.travel} 分鐘 · 等待{' '}
+            {result.metrics.before.wait} → {result.metrics.after.wait} 分鐘 · 景點{' '}
+            {result.metrics.before.visits} → {result.metrics.after.visits} 站
+          </p>
+          {result.prefix.length > 0 && (
+            <p>保留已過與進行中活動 · {result.prefix.map(({ name }) => name).join('、')}</p>
+          )}
+          <h4>救援差異</h4>
+          <ul role="list" aria-label="救援差異" className="smart-schedule-list">
+            {result.difference.changes.map((change) => (
+              <li key={change.id}>
+                {change.name} · {changeNames[change.kind]} ·{' '}
+                {change.before === null ? '新增' : formatMinute(change.before)} →{' '}
+                {change.after === null ? '移除' : formatMinute(change.after)}
+                {change.reason && ' · ' + change.reason}
+              </li>
+            ))}
+          </ul>
+          <h4>剩餘行程</h4>
+          <ol role="list" aria-label="剩餘行程" className="smart-schedule-list">
+            {result.plan.evaluation.rows.map((row) => (
+              <li key={row.id}>
+                {formatMinute(row.starts)}–{formatMinute(row.ends)} · {row.name}
+                {row.kind === 'fixed' && ' · 固定活動'} · {travelLegLabel(row.transit)}
+              </li>
+            ))}
+          </ol>
+          {result.plan.evaluation.issues.map((issue, index) => (
+            <p key={index} className="notice" role={issue.hard ? 'alert' : undefined}>
+              {issue.from && names.get(issue.from) + ' → '}
+              {issue.itemId && names.get(issue.itemId) + ' · '}
+              {scheduleIssueText[issue.code]}
+            </p>
+          ))}
+          {result.plan.unplaced.map(({ id, name, reasons }) => (
+            <p key={id}>
+              {name} ·{' '}
+              {reasons
+                .map((reason) =>
+                  reason === 'low-score'
+                    ? '本次分數未達門檻。'
+                    : reason === 'not-selected'
+                      ? '本次搜尋未選入。'
+                      : scheduleIssueText[reason],
+                )
+                .join(' ')}
+            </p>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}

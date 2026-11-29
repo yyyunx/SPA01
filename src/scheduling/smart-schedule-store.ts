@@ -33,6 +33,7 @@ interface SmartScheduleInputs {
   dayRevision: number
   scheduleRevision: number
   base: DayDraft
+  original: DayDraft
   candidates: ScheduleCandidate[]
   validVotes: PlaceVote[]
 }
@@ -163,6 +164,7 @@ export async function readSmartScheduleInputs(
         ({ from, to }) => !relocated.has(from) && !relocated.has(to),
       ),
     },
+    original,
     candidates,
     validVotes,
   }

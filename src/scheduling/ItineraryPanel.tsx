@@ -21,6 +21,7 @@ import { ItineraryMapPanel } from './ItineraryMapPanel'
 import { destinationId, evaluateDay, originId } from './manual-day'
 import type { DayDraft, DayItem } from './manual-day'
 import { SmartSchedulePanel } from './SmartSchedulePanel'
+import { RescuePanel } from './RescuePanel'
 import type { useTripDays } from './use-trip-days'
 import './itinerary.css'
 
@@ -71,6 +72,8 @@ export function ItineraryPanel({
   const [movingItem, setMovingItem] = useState<DayItem | null>(null)
   const [movedNotice, setMovedNotice] = useState('')
   const [smartOpen, setSmartOpen] = useState(false)
+  const [rescueOpen, setRescueOpen] = useState(false)
+  const rescueButton = useRef<HTMLButtonElement | null>(null)
   const [smartApplied, setSmartApplied] = useState(false)
   const smartButton = useRef<HTMLButtonElement | null>(null)
   const [view, setView] = useState<'timeline' | 'map'>('timeline')
@@ -161,7 +164,7 @@ export function ItineraryPanel({
             <button
               className="button button-outlined"
               type="button"
-              disabled={smartOpen || busy}
+              disabled={smartOpen || rescueOpen || busy}
               onClick={() => workspace.open(day)}
             >
               編輯當日行程
@@ -172,7 +175,7 @@ export function ItineraryPanel({
               ref={smartButton}
               aria-expanded={smartOpen}
               aria-controls="smart-schedule"
-              disabled={!fresh || !online || busy || smartOpen}
+              disabled={!fresh || !online || busy || smartOpen || rescueOpen}
               onClick={() => {
                 setSmartApplied(false)
                 setSmartOpen(true)
@@ -180,6 +183,17 @@ export function ItineraryPanel({
             >
               <Sparkles size={17} aria-hidden="true" /> 智慧排程
             </button>
+            {stored && (
+              <button
+                className="button button-outlined"
+                type="button"
+                ref={rescueButton}
+                disabled={!fresh || !online || busy || smartOpen || rescueOpen}
+                onClick={() => setRescueOpen(true)}
+              >
+                行程救援
+              </button>
+            )}
           </div>
         )}
       </header>
@@ -226,6 +240,20 @@ export function ItineraryPanel({
           applied={() => {
             closeSmartSchedule()
             setSmartApplied(true)
+          }}
+        />
+      )}
+      {canEdit && rescueOpen && (
+        <RescuePanel
+          key={timeZone}
+          tripId={tripId}
+          day={day}
+          timeZone={timeZone}
+          latestRevision={stored?.revision ?? 0}
+          connected={fresh && online}
+          dismiss={() => {
+            setRescueOpen(false)
+            requestAnimationFrame(() => rescueButton.current?.focus())
           }}
         />
       )}
@@ -425,6 +453,7 @@ export function ItineraryPanel({
                             !item.completed &&
                             dates.length > 1 &&
                             !smartOpen &&
+                            !rescueOpen &&
                             !movingItem && (
                               <button
                                 className="text-button itinerary-move-link"

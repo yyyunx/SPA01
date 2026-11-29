@@ -23,6 +23,10 @@ interface FairScheduleOptions {
   date?: ScheduleDate
   viewerId?: string
   keepFirstStop?: boolean
+  penalty?: {
+    denominator: bigint
+    numerator: (items: readonly DayItem[], evaluation: DayEvaluation) => bigint
+  }
 }
 
 interface FairPlanSlice {
@@ -83,6 +87,7 @@ function fairObjectives(
     weights = scheduleWeightPresets.balanced.weights,
     viewerId,
     keepFirstStop,
+    penalty,
   }: FairScheduleOptions,
 ) {
   const available = base.end - base.start
@@ -104,6 +109,7 @@ function fairObjectives(
   const fairnessFactor = units.fairness * (denominator / model.ratioScale)
   const travelFactor = units.travel * (denominator / BigInt(available))
   const waitFactor = units.wait * (denominator / BigInt(available))
+  const weightTotal = units.value + units.fairness + units.travel + units.wait
   const cache = new WeakMap<readonly DayItem[], ReturnType<typeof model.measure>>()
 
   function measure(items: readonly DayItem[]) {
@@ -133,22 +139,27 @@ function fairObjectives(
 
   function displayScore(items: readonly DayItem[], evaluation: DayEvaluation) {
     const stats = measure(items).metrics
-    return (
+    const value =
       effective.value * stats.value +
       effective.fairness * (stats.minimum ?? 0) -
       (effective.travel * evaluation.totalTravel) / available -
       (effective.wait * evaluation.totalWait) / available
-    )
+    return penalty
+      ? value - Number(penalty.numerator(items, evaluation)) / Number(penalty.denominator)
+      : value
   }
 
   function score(items: readonly DayItem[], evaluation: DayEvaluation) {
     const { value, minimum, travel, wait } = dimensions({ items, evaluation })
-    return (
+    const ranked =
       valueFactor * value +
       fairnessFactor * (minimum ?? 0n) -
       travelFactor * BigInt(travel) -
       waitFactor * BigInt(wait)
-    )
+    return penalty
+      ? ranked * penalty.denominator -
+          penalty.numerator(items, evaluation) * denominator * weightTotal
+      : ranked
   }
 
   function compareTies(a: FairPlanSlice, b: FairPlanSlice) {
