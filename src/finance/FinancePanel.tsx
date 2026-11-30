@@ -7,6 +7,7 @@ import { currencies, formatMoney, parseMoney } from './money'
 import type { Currency } from './money'
 import './finance.css'
 import { ExpensePanel } from './ExpensePanel'
+import { FinanceDashboard } from './FinanceDashboard'
 
 type Reading =
   | { status: 'loading' }
@@ -131,7 +132,7 @@ export default function FinancePanel({
       )}
       {reading.status === 'ready' && (
         <>
-          <div className="finance-summary">
+          <div className="finance-summary" role="region" aria-label="旅程預算">
             <Coins size={25} aria-hidden="true" />
             <div>
               <p>旅程總預算</p>
@@ -223,6 +224,7 @@ export default function FinancePanel({
           )}
         </>
       )}
+      {settings && <FinanceDashboard tripId={tripId} viewerId={viewerId} settings={settings} />}
       {settings && (
         <ExpensePanel
           tripId={tripId}

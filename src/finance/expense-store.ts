@@ -5,12 +5,14 @@ import {
   documentId,
   doc,
   getDocFromServer,
+  getDocsFromServer,
   limit,
   onSnapshot,
   orderBy,
   query,
   runTransaction,
   serverTimestamp,
+  startAfter,
   Timestamp,
 } from 'firebase/firestore'
 import type { DocumentData, Firestore } from 'firebase/firestore'
@@ -53,6 +55,20 @@ function decodeExpense(id: string, data: DocumentData): Expense {
 export async function readExpense(db: Firestore, tripId: string, id: string) {
   const snapshot = await getDocFromServer(doc(db, 'trips', tripId, 'expenses', id))
   return snapshot.exists() ? decodeExpense(id, snapshot.data()) : null
+}
+
+export async function readExpenseBatch(db: Firestore, tripId: string, afterId: string | null) {
+  const base = collection(db, 'trips', tripId, 'expenses')
+  const constraints = [
+    orderBy(documentId()),
+    ...(afterId ? [startAfter(afterId)] : []),
+    limit(100),
+  ]
+  const snapshot = await getDocsFromServer(query(base, ...constraints))
+  return {
+    records: snapshot.docs.map((entry) => decodeExpense(entry.id, entry.data())),
+    next: snapshot.size === 100 ? snapshot.docs.at(-1)!.id : null,
+  }
 }
 
 export function observeExpenses(
@@ -181,12 +197,11 @@ export async function saveExpense(
       updatedAt: now,
       revision: revision + 1,
     })
-    if (!previous)
-      transaction.update(settingsRef, {
-        expenseCount: settings.expenseCount + 1,
-        revision: settings.revision + 1,
-        lastExpenseId: id,
-        updatedAt: now,
-      })
+    transaction.update(settingsRef, {
+      expenseCount: settings.expenseCount + (previous ? 0 : 1),
+      revision: settings.revision + 1,
+      lastExpenseId: id,
+      updatedAt: now,
+    })
   })
 }

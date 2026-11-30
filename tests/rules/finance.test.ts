@@ -51,6 +51,30 @@ async function accountingFixture() {
 }
 
 describe('私人旅程的財務設定及支出', () => {
+  it('Rules 拒絕未配對帳本版本的支出更正', async () => {
+    const { id, owner, expenseId } = await accountingFixture()
+    await expect(
+      updateDoc(doc(owner, 'trips', id, 'expenses', expenseId), {
+        amountMinor: 150,
+        revision: 2,
+        updatedAt: serverTimestamp(),
+      }),
+    ).rejects.toMatchObject({ code: 'permission-denied' })
+  }, 30000)
+
+  it('每次更正支出均須原子增加帳本版本，不能只改個別支出', async () => {
+    const { id, uid, owner, expenseId, values } = await accountingFixture()
+    await saveExpense(owner, id, uid, expenseId, 1, { ...values, amountMinor: 150 }, 'TWD')
+    expect(await readFinanceSettings(owner, id)).toMatchObject({ revision: 3, expenseCount: 1 })
+    await expect(
+      updateDoc(doc(owner, 'trips', id, 'expenses', expenseId), {
+        amountMinor: 200,
+        revision: 3,
+        updatedAt: serverTimestamp(),
+      }),
+    ).rejects.toMatchObject({ code: 'permission-denied' })
+  }, 30000)
+
   it.each(['editor', 'viewer'])(
     '列入支出名冊的 %s 可自行退出，歷史保留且不可自行恢復資格',
     async (role) => {

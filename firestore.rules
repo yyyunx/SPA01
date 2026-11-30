@@ -869,13 +869,25 @@ service cloud.firestore {
         && after.lastExpenseId == id && after.updatedAt == request.time;
     }
 
+    function expenseEditMatchesLedger(tripId, id) {
+      let before = get(financeSettingsPath(tripId)).data;
+      let after = getAfter(financeSettingsPath(tripId)).data;
+      return after.expenseCount == before.expenseCount && after.revision == before.revision + 1
+        && after.currency == before.currency && after.budgetMinor == before.budgetMinor
+        && after.lastExpenseId == id && after.updatedAt == request.time;
+    }
+
     function financeCounterMatchesExpense(tripId, before, after) {
       let path = expensePath(tripId, after.lastExpenseId);
       let expense = getAfter(path).data;
+      let created = !exists(path);
+      let previous = created ? {} : get(path).data;
       return after.diff(before).affectedKeys().hasOnly(['expenseCount','revision','lastExpenseId','updatedAt'])
-        && newExpenseCounterMatches(tripId,after.lastExpenseId) && !exists(path)
-        && expense.createdBy == request.auth.uid && expense.revision == 1
-        && expense.createdAt == request.time && expense.updatedAt == request.time;
+        && expense.updatedAt == request.time && (created
+          ? newExpenseCounterMatches(tripId,after.lastExpenseId) && expense.createdBy == request.auth.uid
+            && expense.revision == 1 && expense.createdAt == request.time
+          : expenseEditMatchesLedger(tripId,after.lastExpenseId) && expense.revision == previous.revision + 1
+            && expense.createdBy == previous.createdBy && expense.createdAt == previous.createdAt);
     }
 
     match /trips/{tripId} {
@@ -904,7 +916,8 @@ service cloud.firestore {
           && (resource.data.createdBy == request.auth.uid || isTripOwner(tripId))
           && validExpense(tripId,request.resource.data,resource.data.payerId,resource.data.participantIds)
           && request.resource.data.createdBy == resource.data.createdBy && request.resource.data.createdAt == resource.data.createdAt
-          && request.resource.data.revision == resource.data.revision + 1;
+          && request.resource.data.revision == resource.data.revision + 1
+          && expenseEditMatchesLedger(tripId,expenseId);
       }
       allow get: if isActiveTripMember(tripId);
       allow create: if verifiedTraveler()
