@@ -1,0 +1,168 @@
+.finance-panel {
+  display: grid;
+  gap: 1rem;
+}
+.finance-heading h2 {
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  margin: 0.35rem 0;
+}
+.finance-heading p {
+  margin: 0.3rem 0;
+  color: var(--muted);
+}
+.finance-heading .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--teal);
+}
+.finance-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1.1rem, 4vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #eaf4ee;
+}
+.finance-summary p {
+  margin: 0.2rem 0;
+}
+.finance-summary strong {
+  display: block;
+  font-size: clamp(1.5rem, 5vw, 2.4rem);
+  overflow-wrap: anywhere;
+}
+.finance-summary .button {
+  margin-left: auto;
+}
+.finance-form {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.25rem;
+  max-width: 45rem;
+}
+.finance-form h3,
+.finance-form p {
+  margin: 0;
+}
+.finance-form fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.expense-panel {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.expense-heading,
+.expense-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.expense-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.4rem;
+  margin: 0;
+}
+.expense-list {
+  display: grid;
+  gap: 0.8rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.expense-card {
+  padding: 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.expense-card h4 {
+  font-size: 1.2rem;
+  margin: 0.2rem 0;
+  overflow-wrap: anywhere;
+}
+.expense-card p {
+  color: var(--muted);
+  margin: 0.4rem 0;
+}
+.expense-card-heading > strong {
+  font-size: 1.4rem;
+  overflow-wrap: anywhere;
+}
+.expense-card details {
+  margin: 0.8rem 0;
+}
+.expense-card summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  align-content: center;
+  color: var(--teal);
+}
+.finance-form .expense-participants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.expense-participants legend {
+  font-weight: 750;
+  margin-bottom: 0.5rem;
+}
+.expense-participants p {
+  flex-basis: 100%;
+}
+.expense-checkbox {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  background: #edf5f0;
+  border-radius: 0.5rem;
+}
+.expense-checkbox input {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.expense-preview {
+  padding: 1rem;
+  background: #edf5f0;
+  border-radius: 0.75rem;
+}
+.expense-preview h4 {
+  margin: 0 0 0.5rem;
+}
+.expense-preview ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.expense-preview li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+@media (max-width: 48rem) {
+  .finance-summary {
+    flex-wrap: wrap;
+  }
+  .finance-summary .button {
+    margin-left: 0;
+  }
+  .finance-form fieldset {
+    grid-template-columns: 1fr;
+  }
+}

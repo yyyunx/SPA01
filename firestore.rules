@@ -394,6 +394,7 @@ service cloud.firestore {
       let operation = version.mutation.operation;
       return canChangeMember(tripId, uid, operation)
         && membershipTransition(before, after, operation)
+        && financeRosterTracksWithdrawal(tripId, uid, after)
         && scheduleInputBump(get(path).data, version, {
           'kind': 'membership', 'sourceId': uid, 'operation': operation
         });
@@ -789,7 +790,122 @@ service cloud.firestore {
           && noItemsOnOtherDay(tripId, data.day, newItems, start + 6, last)));
     }
 
+    function validCurrency(currency) {
+      return currency in ['TWD','USD','JPY','EUR','HKD','SGD'];
+    }
+
+    function validMinorAmount(amount) {
+      return amount is int && amount >= 0 && amount <= 9007199254740991;
+    }
+
+    function validFinanceSettings(data) {
+      return data.keys().hasOnly(['currency','budgetMinor','revision','expenseCount','updatedAt','lastExpenseId'])
+        && (!data.keys().hasAny(['lastExpenseId']) || validPlaceId(data.lastExpenseId))
+        && validCurrency(data.currency) && (data.budgetMinor == null || validMinorAmount(data.budgetMinor))
+        && data.revision is int && data.revision > 0 && data.expenseCount is int && data.expenseCount >= 0
+        && data.updatedAt == request.time;
+    }
+
+    function financeRosterPath(tripId) {
+      return /databases/$(database)/documents/trips/$(tripId)/meta/financeRoster;
+    }
+
+    function expensePath(tripId, id) {
+      return /databases/$(database)/documents/trips/$(tripId)/expenses/$(id);
+    }
+
+    function financeSettingsPath(tripId) {
+      return /databases/$(database)/documents/trips/$(tripId)/finance/settings;
+    }
+
+    function canWriteFinance(tripId) {
+      let member = getAfter(tripMemberPath(tripId,request.auth.uid)).data;
+      return canEditTrip(tripId) && member.status == 'active' && member.role in ['owner','editor']
+        && getAfter(tripPath(tripId)).data.status == 'active';
+    }
+
+    function financeRosterTracksWithdrawal(tripId, uid, after) {
+      let path = financeRosterPath(tripId);
+      return after.status == 'active' || !exists(path) || !(uid in getAfter(path).data.activeIds);
+    }
+
+    function validFinanceRoster(tripId, data) {
+      let path = financeRosterPath(tripId);
+      let before = exists(path) ? get(path).data : {'names': {}, 'activeIds': []};
+      let uid = data.sourceId;
+      let member = getAfter(tripMemberPath(tripId,uid)).data;
+      let active = member.status == 'active';
+      return data.keys().hasOnly(['names','activeIds','sourceId','updatedAt']) && validPlaceId(uid)
+        && data.names is map && data.activeIds is list && data.activeIds.size() == data.activeIds.toSet().size()
+        && data.names.diff(before.names).affectedKeys().hasOnly([uid]) && data.names[uid] == member.displayName
+        && data.activeIds.toSet() == (active ? before.activeIds.toSet().union([uid].toSet()) : before.activeIds.toSet().difference([uid].toSet()))
+        && data.updatedAt == request.time && tripWritable(tripId)
+        && (isTripPlanner(tripId) || (request.auth.uid == uid && get(tripMemberPath(tripId,uid)).data.status == 'active' && member.status == 'left'));
+    }
+
+    function validExpense(tripId, data, oldPayer, oldParticipants) {
+      let roster = getAfter(financeRosterPath(tripId)).data;
+      let party = data.participantIds.toSet().union([data.payerId].toSet());
+      return data.keys().hasOnly(['title','amountMinor','category','currency','payerId','participantIds','spentDay','memberNames','createdBy','createdAt','updatedAt','revision'])
+        && validLabel(data.title,100) && validMinorAmount(data.amountMinor) && data.amountMinor > 0
+        && data.category in ['food','transport','stay','activity','shopping','other']
+        && data.currency == getAfter(financeSettingsPath(tripId)).data.currency
+        && data.participantIds is list && data.participantIds.size() > 0
+        && data.participantIds.size() == data.participantIds.toSet().size()
+        && data.participantIds.toSet().difference(roster.activeIds.toSet()).hasOnly(oldParticipants)
+        && (data.payerId in roster.activeIds || data.payerId == oldPayer)
+        && data.memberNames is map && data.memberNames.keys().toSet() == party
+        && data.memberNames.diff(roster.names).addedKeys().size() == 0
+        && data.memberNames.diff(roster.names).changedKeys().size() == 0
+        && data.spentDay is int && data.spentDay >= -719162 && data.spentDay <= 2932896
+        && data.revision is int && data.revision > 0 && data.updatedAt == request.time;
+    }
+
+    function newExpenseCounterMatches(tripId, id) {
+      let before = get(financeSettingsPath(tripId)).data;
+      let after = getAfter(financeSettingsPath(tripId)).data;
+      return after.expenseCount == before.expenseCount + 1 && after.revision == before.revision + 1
+        && after.currency == before.currency && after.budgetMinor == before.budgetMinor
+        && after.lastExpenseId == id && after.updatedAt == request.time;
+    }
+
+    function financeCounterMatchesExpense(tripId, before, after) {
+      let path = expensePath(tripId, after.lastExpenseId);
+      let expense = getAfter(path).data;
+      return after.diff(before).affectedKeys().hasOnly(['expenseCount','revision','lastExpenseId','updatedAt'])
+        && newExpenseCounterMatches(tripId,after.lastExpenseId) && !exists(path)
+        && expense.createdBy == request.auth.uid && expense.revision == 1
+        && expense.createdAt == request.time && expense.updatedAt == request.time;
+    }
+
     match /trips/{tripId} {
+      match /finance/settings {
+        allow read: if isTripPlanner(tripId);
+        allow create: if isTripOwner(tripId) && tripWritable(tripId) && validFinanceSettings(request.resource.data)
+          && request.resource.data.revision == 1 && request.resource.data.expenseCount == 0;
+        allow update: if canWriteFinance(tripId) && validFinanceSettings(request.resource.data) && (
+          (isTripOwner(tripId)
+          && request.resource.data.revision == resource.data.revision + 1
+          && request.resource.data.expenseCount == resource.data.expenseCount
+          && (resource.data.expenseCount == 0 || request.resource.data.currency == resource.data.currency))
+          || financeCounterMatchesExpense(tripId,resource.data,request.resource.data));
+      }
+      match /meta/financeRoster {
+        allow get: if isActiveTripMember(tripId);
+        allow create, update: if verifiedTraveler() && validFinanceRoster(tripId,request.resource.data);
+      }
+      match /expenses/{expenseId} {
+        allow read: if isTripPlanner(tripId);
+        allow create: if canWriteFinance(tripId) && validPlaceId(expenseId)
+          && validExpense(tripId,request.resource.data,'',[])
+          && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+          && request.resource.data.revision == 1 && newExpenseCounterMatches(tripId,expenseId);
+        allow update: if canWriteFinance(tripId)
+          && (resource.data.createdBy == request.auth.uid || isTripOwner(tripId))
+          && validExpense(tripId,request.resource.data,resource.data.payerId,resource.data.participantIds)
+          && request.resource.data.createdBy == resource.data.createdBy && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.revision == resource.data.revision + 1;
+      }
       allow get: if isActiveTripMember(tripId);
       allow create: if verifiedTraveler()
         && request.resource.data.ownerId == request.auth.uid

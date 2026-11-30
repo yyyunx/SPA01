@@ -1,5 +1,6 @@
 import {
   collection,
+  arrayRemove,
   doc,
   increment,
   onSnapshot,
@@ -114,6 +115,10 @@ export async function changeMember(
     if (!snapshot.exists()) throw new Error('找不到旅伴。')
     const member = parseMember(uid, snapshot.data())
     if (member.status !== 'active') throw new Error('這位旅伴已離開。')
+    const financeRoster =
+      change.operation === 'role'
+        ? null
+        : await transaction.get(doc(root, 'meta', 'financeRoster'))
 
     const now = serverTimestamp()
     if (change.operation === 'role') {
@@ -124,6 +129,12 @@ export async function changeMember(
         status: change.operation === 'leave' ? 'left' : 'removed',
         updatedAt: now,
       })
+      if (financeRoster?.exists() && financeRoster.data().activeIds.includes(uid))
+        transaction.set(
+          financeRoster.ref,
+          { activeIds: arrayRemove(uid), sourceId: uid, updatedAt: now },
+          { merge: true },
+        )
     }
 
     transaction.update(doc(root, 'meta', 'scheduleInputs'), {

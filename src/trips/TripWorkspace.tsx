@@ -21,6 +21,7 @@ import type { Trip } from './trip-store'
 import './trips.css'
 
 const PlacesPanel = lazy(() => import('../places/PlacesPanel'))
+const FinancePanel = lazy(() => import('../finance/FinancePanel'))
 
 type Resource<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: T }
 
@@ -230,7 +231,7 @@ function TripContent({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState('')
-  const [view, setView] = useState<'itinerary' | 'places'>('itinerary')
+  const [view, setView] = useState<'itinerary' | 'places' | 'finance'>('itinerary')
   const [saved, setSaved] = useState(false)
   const archived = trip.status === 'archived'
   const isOwner = member.role === 'owner'
@@ -424,6 +425,16 @@ function TripContent({
           >
             景點收藏
           </button>
+          {member.role !== 'viewer' && (
+            <button
+              className="button button-outlined"
+              type="button"
+              aria-pressed={view === 'finance'}
+              onClick={() => setView('finance')}
+            >
+              旅費分帳
+            </button>
+          )}
         </nav>
       )}
       {draft ? (
@@ -447,6 +458,21 @@ function TripContent({
             setSaved(true)
           }}
         />
+      ) : view === 'finance' ? (
+        member.role === 'viewer' ? (
+          <p className="notice">目前無權查看帳務。</p>
+        ) : (
+          <Suspense fallback={<p role="status">正在開啟旅費分帳…</p>}>
+            <FinancePanel
+              key={trip.id}
+              tripId={trip.id}
+              viewerId={member.uid}
+              timeZone={trip.timeZone}
+              isOwner={isOwner}
+              canWrite={fresh && !archived}
+            />
+          </Suspense>
+        )
       ) : view === 'places' ? (
         <Suspense fallback={<p role="status">正在開啟景點收藏…</p>}>
           <PlacesPanel
