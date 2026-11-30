@@ -1,4 +1,5 @@
 import { createItineraryTimeZoneCheck } from './itinerary-timezone'
+import { preservesRescuePrefix } from './rescue-anchors'
 import { createDayEvaluator, destinationId, originId, resolveTravel } from './manual-day'
 import type {
   DayDraft,
@@ -134,7 +135,9 @@ function orderedTravel(day: DayDraft, candidates: readonly ScheduleCandidate[]):
     ]),
   )
   return (from, to, fromId, toId) =>
-    matrix.get(fromId)?.get(toId) ?? resolve(from, to, fromId, toId)
+    day.resume && fromId === originId
+      ? resolve(from, to, fromId, toId)
+      : (matrix.get(fromId)?.get(toId) ?? resolve(from, to, fromId, toId))
 }
 
 export function createScheduleEvaluator(
@@ -160,6 +163,12 @@ export function createScheduleEvaluator(
   return (items: DayItem[]): DayEvaluation => {
     const draft = { ...base, items }
     const result = evaluate(items)
+    if (!preservesRescuePrefix(base, items))
+      return {
+        ...result,
+        canSave: false,
+        issues: [...result.issues, { code: 'invalid-day', hard: true }],
+      }
     if (result.canSave && fitsCalendar && !fitsCalendar(draft, result)) {
       return {
         ...result,

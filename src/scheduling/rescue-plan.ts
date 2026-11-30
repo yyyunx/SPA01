@@ -5,6 +5,7 @@ import { destinationId, evaluateDay, originId, resolveTravel } from './manual-da
 import { sameScheduleValue } from './rebase-day'
 import type { DayDraft, DayItem, ItineraryPoint, TravelOverride } from './manual-day'
 import { rescueChanges } from './rescue-changes'
+import { currentActivity } from './rescue-anchors'
 
 export type RescueEvent =
   | { kind: 'delay'; availableAt: number }
@@ -50,9 +51,9 @@ export function rescuePlan(
       item.id === context.activeItemId ||
       rows.get(item.id)!.starts <= context.now,
   )
-  const current = before.rows.find((row) => row.starts <= context.now && row.ends > context.now)
+  const current = currentActivity(original, before, context.now)
   if (current && current.id !== context.activeItemId) throw new Error('請確認目前進行中的活動。')
-  const active = context.activeItemId ? rows.get(context.activeItemId) : undefined
+  const active = context.activeItemId && current?.id === context.activeItemId ? current : undefined
   if (
     context.activeItemId &&
     (!active || active.starts > context.now || active.ends <= context.now)
@@ -139,8 +140,10 @@ export function rescuePlan(
       })
     }
   }
+  const { resume: previousResume, ...daySettings } = original
+  void previousResume
   const base: DayDraft = {
-    ...original,
+    ...daySettings,
     start: anchor,
     origin: { name: '救援錨點', location: context.location },
     items: fixed,

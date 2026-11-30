@@ -292,6 +292,7 @@ export async function updateTrip(db: Firestore, trip: Trip, value: TripValues) {
           revision: plan.revision,
           updatedAt: serverTimestamp(),
           move: deleteField(),
+          rescue: deleteField(),
         })
       }
       transaction.set(revision, {

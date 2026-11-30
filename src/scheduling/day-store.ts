@@ -12,8 +12,15 @@ import type { OpeningInterval } from '../places/place'
 import { decodePlace } from '../places/place-store'
 import { itineraryFitsTimeZone } from './itinerary-timezone'
 import { evaluateDay } from './manual-day'
-import type { DayDraft, DayItem, ItineraryPoint, TravelOverride } from './manual-day'
+import type {
+  DayDraft,
+  DayItem,
+  ItineraryPoint,
+  ResumeAnchor,
+  TravelOverride,
+} from './manual-day'
 import { sameScheduleValue } from './rebase-day'
+import { preservesRescuePrefix, rescuePrefixIds } from './rescue-anchors'
 
 export interface SavedDay {
   day: number
@@ -59,7 +66,7 @@ export function newDay(): DayDraft {
   }
 }
 
-function encodeItem(item: DayItem) {
+export function encodeItem(item: DayItem) {
   return {
     name: item.name,
     location: item.location,
@@ -167,6 +174,27 @@ export function decodeSavedDay(raw: DocumentData, key: string): SavedDay {
     throw new Error('每日編排設定有誤。')
   }
   const seen = new Set<string>()
+  let resume: DayDraft['resume']
+  if (config.resume !== undefined) {
+    function parseResume(value: unknown): ResumeAnchor {
+      if (
+        !isRecord(value) ||
+        !validMinute(value.at) ||
+        (value.afterId !== null && typeof value.afterId !== 'string') ||
+        !isRecord(value.point)
+      )
+        throw new Error('救援錨點資料格式有誤。')
+      return { afterId: value.afterId, at: value.at, point: parsePoint(value.point) }
+    }
+    const current = parseResume(config.resume)
+    if (!isRecord(config.resume)) throw new Error('救援錨點資料格式有誤。')
+    if (config.resume.previous !== undefined && !Array.isArray(config.resume.previous))
+      throw new Error('救援錨點資料格式有誤。')
+    resume = {
+      ...current,
+      ...(config.resume.previous ? { previous: config.resume.previous.map(parseResume) } : {}),
+    }
+  }
   const items: DayItem[] = order.map((id: unknown) => {
     if (typeof id !== 'string' || seen.has(id)) throw new Error('行程項目順序有誤。')
     seen.add(id)
@@ -217,6 +245,7 @@ export function decodeSavedDay(raw: DocumentData, key: string): SavedDay {
       origin: config.origin === null ? null : parsePoint(config.origin),
       destination: config.destination === null ? null : parsePoint(config.destination),
       overrides: parseOverrides(config.overrides),
+      ...(resume ? { resume } : {}),
     },
   }
 }
@@ -283,6 +312,14 @@ export async function saveDay(
       day > trip.data()?.endDay
     )
       throw new DayChangedError()
+    const prefix = current.exists()
+      ? rescuePrefixIds(decodeSavedDay(current.data(), String(day)).draft)
+      : new Set<string>()
+    if (
+      current.exists() &&
+      !preservesRescuePrefix(decodeSavedDay(current.data(), String(day)).draft, draft.items)
+    )
+      throw new DayReviewError('救援保留的已過活動須保留原始資料與順序。')
     if (scheduleRevision !== undefined) {
       const inputs = await transaction.get(doc(root, 'meta', 'scheduleInputs'))
       if (inputs.data()?.revision !== scheduleRevision) throw new ScheduleInputsChangedError()
@@ -290,7 +327,9 @@ export async function saveDay(
     const candidateIds = [
       ...new Set(
         items.flatMap((item) =>
-          item.kind === 'visit' && !item.completed && item.placeId ? [item.placeId] : [],
+          item.kind === 'visit' && !item.completed && item.placeId && !prefix.has(item.id)
+            ? [item.placeId]
+            : [],
         ),
       ),
     ]
@@ -305,7 +344,8 @@ export async function saveDay(
     const changes = new Set<string>()
     const relocated = new Set<string>()
     const refreshed = items.map((item) => {
-      if (item.kind !== 'visit' || !item.placeId || item.completed) return item
+      if (item.kind !== 'visit' || !item.placeId || item.completed || prefix.has(item.id))
+        return item
       const place = candidates.get(item.placeId)
       if (!place)
         throw new DayReviewError('景點「' + item.name + '」已從收藏移除。請先調整該站。')

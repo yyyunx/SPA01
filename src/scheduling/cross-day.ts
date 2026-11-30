@@ -2,6 +2,7 @@ import type { OpeningDay } from '../places/place'
 import { itineraryFitsTimeZone } from './itinerary-timezone'
 import { evaluateDay } from './manual-day'
 import type { DayDraft } from './manual-day'
+import { rescuePrefixIds } from './rescue-anchors'
 
 export function planCrossDayMove(
   source: DayDraft,
@@ -11,7 +12,12 @@ export function planCrossDayMove(
   destinationDate?: { day: number; timeZone: string },
 ) {
   const item = source.items.find((current) => current.id === itemId)
-  if (!item || item.completed || destination.items.some((current) => current.id === itemId))
+  if (
+    !item ||
+    item.completed ||
+    rescuePrefixIds(source).has(itemId) ||
+    destination.items.some((current) => current.id === itemId)
+  )
     return null
 
   const moving = {
@@ -34,7 +40,8 @@ export function planCrossDayMove(
     value.issues.filter((issue) => issue.hard).length
   for (
     let position = destination.items.length - 1;
-    position >= 0 && !canPlace(destinationDraft, destinationEvaluation);
+    position >= rescuePrefixIds(destination).size &&
+    !canPlace(destinationDraft, destinationEvaluation);
     position--
   ) {
     const items = [...destination.items]

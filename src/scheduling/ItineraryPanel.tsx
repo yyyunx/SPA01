@@ -22,6 +22,8 @@ import { destinationId, evaluateDay, originId } from './manual-day'
 import type { DayDraft, DayItem } from './manual-day'
 import { SmartSchedulePanel } from './SmartSchedulePanel'
 import { RescuePanel } from './RescuePanel'
+import { RescueHistory } from './RescueHistory'
+import { rescuePrefixIds } from './rescue-anchors'
 import type { useTripDays } from './use-trip-days'
 import './itinerary.css'
 
@@ -73,6 +75,9 @@ export function ItineraryPanel({
   const [movedNotice, setMovedNotice] = useState('')
   const [smartOpen, setSmartOpen] = useState(false)
   const [rescueOpen, setRescueOpen] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const [rescueApplied, setRescueApplied] = useState(false)
+  const historyButton = useRef<HTMLButtonElement | null>(null)
   const rescueButton = useRef<HTMLButtonElement | null>(null)
   const [smartApplied, setSmartApplied] = useState(false)
   const smartButton = useRef<HTMLButtonElement | null>(null)
@@ -99,6 +104,7 @@ export function ItineraryPanel({
     }
   }, [selection])
   const evaluation = evaluateDay(model)
+  const protectedPrefix = rescuePrefixIds(model)
   const rows = new Map(evaluation.rows.map((row) => [row.itemId, row]))
   const stale = active && (active.stale || (stored?.revision ?? 0) !== active.baseRevision)
   const busy = workspace.busyDay !== null
@@ -126,6 +132,7 @@ export function ItineraryPanel({
   }
 
   function updateItem(item: DayItem) {
+    if (protectedPrefix.has(item.id)) return
     change({
       ...model,
       items: model.items.map((current) => (current.id === item.id ? item : current)),
@@ -133,6 +140,7 @@ export function ItineraryPanel({
   }
 
   function removeItem(id: string) {
+    if (protectedPrefix.has(id)) return
     change({
       ...model,
       items: model.items.filter((item) => item.id !== id),
@@ -143,7 +151,14 @@ export function ItineraryPanel({
   function reorder(index: number, offset: -1 | 1) {
     const items = [...model.items]
     const other = index + offset
-    if (other < 0 || other >= items.length || items[index].completed || items[other].completed)
+    if (
+      other < 0 ||
+      other >= items.length ||
+      items[index].completed ||
+      items[other].completed ||
+      protectedPrefix.has(items[index].id) ||
+      protectedPrefix.has(items[other].id)
+    )
       return
     const [moving] = items.splice(index, 1)
     items.splice(other, 0, moving)
@@ -189,7 +204,10 @@ export function ItineraryPanel({
                 type="button"
                 ref={rescueButton}
                 disabled={!fresh || !online || busy || smartOpen || rescueOpen}
-                onClick={() => setRescueOpen(true)}
+                onClick={() => {
+                  setRescueApplied(false)
+                  setRescueOpen(true)
+                }}
               >
                 行程救援
               </button>
@@ -197,6 +215,30 @@ export function ItineraryPanel({
           </div>
         )}
       </header>
+      <button
+        className="text-button"
+        type="button"
+        ref={historyButton}
+        aria-expanded={historyOpen}
+        onClick={() => setHistoryOpen((open) => !open)}
+      >
+        救援歷史
+      </button>
+      {historyOpen && (
+        <RescueHistory
+          key={stored?.revision ?? 0}
+          tripId={tripId}
+          dismiss={() => {
+            setHistoryOpen(false)
+            requestAnimationFrame(() => historyButton.current?.focus())
+          }}
+        />
+      )}
+      {rescueApplied && (
+        <p role="status" className="notice notice-success">
+          已套用救援行程。
+        </p>
+      )}
       {invalid && (
         <p className="notice notice-error" role="alert">
           這天的行程資料有誤，其他日期仍可查看。
@@ -247,10 +289,16 @@ export function ItineraryPanel({
         <RescuePanel
           key={timeZone}
           tripId={tripId}
+          viewerId={viewerId}
           day={day}
           timeZone={timeZone}
           latestRevision={stored?.revision ?? 0}
           connected={fresh && online}
+          applied={() => {
+            setRescueOpen(false)
+            setRescueApplied(true)
+            requestAnimationFrame(() => rescueButton.current?.focus())
+          }}
           dismiss={() => {
             setRescueOpen(false)
             requestAnimationFrame(() => rescueButton.current?.focus())
@@ -423,6 +471,7 @@ export function ItineraryPanel({
                               {item.name}
                             </h3>
                             {item.kind === 'fixed' && <span>固定活動</span>}
+                            {protectedPrefix.has(item.id) && <span>救援保留的已過活動</span>}
                           </div>
                           {item.location ? (
                             <button
@@ -451,6 +500,7 @@ export function ItineraryPanel({
                             !active &&
                             stored &&
                             !item.completed &&
+                            !protectedPrefix.has(item.id) &&
                             dates.length > 1 &&
                             !smartOpen &&
                             !rescueOpen &&
@@ -467,7 +517,7 @@ export function ItineraryPanel({
                                 移至其他日期
                               </button>
                             )}
-                          {active && !item.completed && (
+                          {active && !item.completed && !protectedPrefix.has(item.id) && (
                             <div className="itinerary-row-actions">
                               <label className="form-field">
                                 {item.name}的開始時間
@@ -509,7 +559,10 @@ export function ItineraryPanel({
                                   type="button"
                                   aria-label={'上移' + item.name}
                                   disabled={
-                                    !editable || index === 0 || model.items[index - 1]?.completed
+                                    !editable ||
+                                    index === 0 ||
+                                    model.items[index - 1]?.completed ||
+                                    protectedPrefix.has(model.items[index - 1]?.id)
                                   }
                                   onClick={() => reorder(index, -1)}
                                 >

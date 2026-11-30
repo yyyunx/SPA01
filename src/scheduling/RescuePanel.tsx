@@ -6,6 +6,8 @@ import { evaluateDay } from './manual-day'
 import { rescueEventNames, rescuePlan } from './rescue-plan'
 import type { RescueEvent } from './rescue-plan'
 import { readSmartScheduleInputs } from './smart-schedule-store'
+import { applyRescue, persistRescuePreview } from './rescue-store'
+import { currentActivity } from './rescue-anchors'
 import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
 import './smart-schedule.css'
 
@@ -15,18 +17,22 @@ const changeNames = { retained: '保留', shifted: '移時', removed: '移除', 
 
 export function RescuePanel({
   tripId,
+  viewerId,
   day,
   timeZone,
   latestRevision,
   connected,
   dismiss,
+  applied,
 }: {
   tripId: string
+  viewerId: string
   day: number
   timeZone: string
   latestRevision: number
   connected: boolean
   dismiss: () => void
+  applied: () => void
 }) {
   const db = getTripFirestore()
   const heading = useRef<HTMLHeadingElement | null>(null)
@@ -45,6 +51,17 @@ export function RescuePanel({
   const [minutes, setMinutes] = useState('')
   const [result, setResult] = useState<Result | null>(null)
   const [selected, setSelected] = useState(new Set<string>())
+  const [operationId, setOperationId] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const alive = useRef(true)
+  const initialized = useRef(false)
+
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
 
   useEffect(() => {
     heading.current?.focus()
@@ -62,11 +79,15 @@ export function RescuePanel({
             Number(present.has(b.item.id)) - Number(present.has(a.item.id)),
         )
         setSelected(new Set(choices.slice(0, 20).map(({ item }) => item.id)))
-        setNow(formatMinute(value.original.start))
-        setUntil(formatMinute(Math.min(value.original.start + 60, value.original.end)))
-        const origin = value.original.origin?.location
-        setLatitude(origin ? String(origin.lat) : '')
-        setLongitude(origin ? String(origin.lng) : '')
+        if (!initialized.current) {
+          const start = value.original.resume?.at ?? value.original.start
+          setNow(formatMinute(start))
+          setUntil(formatMinute(Math.min(start + 60, value.original.end)))
+          const origin = value.original.resume?.point.location ?? value.original.origin?.location
+          setLatitude(origin ? String(origin.lat) : '')
+          setLongitude(origin ? String(origin.lng) : '')
+          initialized.current = true
+        }
         setFailed(false)
       },
       () => {
@@ -80,10 +101,9 @@ export function RescuePanel({
 
   const stale = inputs && latestRevision !== inputs.dayRevision
   const scheduled = inputs ? evaluateDay(inputs.original).rows : []
-  const active = scheduled.find(
-    ({ starts, ends, completed }) =>
-      !completed && starts <= parseMinute(now) && ends > parseMinute(now),
-  )
+  const active = inputs
+    ? currentActivity(inputs.original, evaluateDay(inputs.original), parseMinute(now))
+    : undefined
   const remaining =
     inputs?.candidates.filter(
       ({ item }) =>
@@ -101,14 +121,17 @@ export function RescuePanel({
   function reload() {
     setInputs(null)
     setResult(null)
+    setOperationId(null)
     setAffected(new Set())
     setError('')
     setFailed(false)
     setRetry((value) => value + 1)
   }
 
-  function preview() {
+  async function preview() {
     if (!inputs || stale || !connected) return
+    setBusy(true)
+    setOperationId(null)
     try {
       const location = parsePlaceCoordinates(latitude, longitude)
       if (!location) throw new Error('請確認目前位置的緯度與經度。')
@@ -122,25 +145,42 @@ export function RescuePanel({
       else if (kind === 'traffic')
         event = { kind, overrides: [{ from, to, minutes: Number(minutes) }] }
       else event = { kind, itemIds: [...affected] }
-      setResult(
-        rescuePlan(
-          inputs.original,
-          inputs.candidates.filter(({ item }) => selected.has(item.id)),
-          inputs.validVotes,
-          event,
-          {
-            day,
-            timeZone,
-            now: parseMinute(now),
-            location,
-            activeItemId: active?.id,
-          },
-        ),
+      const context = { day, timeZone, now: parseMinute(now), location, activeItemId: active?.id }
+      const localResult = rescuePlan(
+        inputs.original,
+        inputs.candidates.filter(({ item }) => selected.has(item.id)),
+        inputs.validVotes,
+        event,
+        context,
       )
+      if (localResult.canApply) {
+        const saved = await persistRescuePreview(db, tripId, viewerId, event, context, selected)
+        if (!alive.current) return
+        setResult(saved.result)
+        setOperationId(saved.id)
+      } else setResult(localResult)
       setError('')
     } catch (reason) {
+      if (!alive.current) return
       setResult(null)
       setError(reason instanceof Error ? reason.message : '目前無法產生救援草稿。')
+    } finally {
+      if (alive.current) setBusy(false)
+    }
+  }
+
+  async function apply() {
+    if (!operationId || busy || stale || !connected) return
+    setBusy(true)
+    setError('')
+    try {
+      await applyRescue(db, tripId, viewerId, day, operationId)
+      if (alive.current) applied()
+    } catch (reason) {
+      if (alive.current)
+        setError(reason instanceof Error ? reason.message : '救援未套用，請重新讀取並預覽。')
+    } finally {
+      if (alive.current) setBusy(false)
     }
   }
 
@@ -154,15 +194,22 @@ export function RescuePanel({
           </h3>
           <p>回報事件，重新安排當日剩餘行程。</p>
         </div>
-        <button className="text-button" type="button" onClick={dismiss}>
+        <button className="text-button" type="button" disabled={busy} onClick={dismiss}>
           關閉救援預覽
         </button>
       </div>
       {!inputs && !failed && <p role="status">正在讀取目前行程…</p>}
-      {(failed || stale) && (
+      {(failed || stale || error) && (
         <div className="notice notice-error">
-          <p role="alert">{failed ? '無法讀取救援輸入。' : '共用行程有新版，請重新讀取。'}</p>
-          <button className="text-button" type="button" disabled={!connected} onClick={reload}>
+          {(failed || stale) && (
+            <p role="alert">{failed ? '無法讀取救援輸入。' : '共用行程有新版，請重新讀取。'}</p>
+          )}
+          <button
+            className="text-button"
+            type="button"
+            disabled={!connected || busy}
+            onClick={reload}
+          >
             重新讀取救援輸入
           </button>
         </div>
@@ -175,8 +222,11 @@ export function RescuePanel({
       {inputs && (
         <fieldset
           className="smart-schedule-candidates"
-          disabled={!connected || Boolean(stale)}
-          onChange={() => setResult(null)}
+          disabled={!connected || Boolean(stale) || busy}
+          onChange={() => {
+            setResult(null)
+            setOperationId(null)
+          }}
         >
           <legend className="sr-only">事件資訊</legend>
           <div className="trip-form-row">
@@ -332,12 +382,13 @@ export function RescuePanel({
             className="button button-primary"
             type="button"
             disabled={limitReached}
-            onClick={preview}
+            onClick={() => void preview()}
           >
             預覽救援草稿
           </button>
         </fieldset>
       )}
+      {busy && <p role="status">正在確認救援資料…</p>}
       {result && (
         <div className="smart-schedule-preview">
           <p role="status">{result.message}</p>
@@ -353,6 +404,9 @@ export function RescuePanel({
             <p>保留已過與進行中活動 · {result.prefix.map(({ name }) => name).join('、')}</p>
           )}
           <h4>救援差異</h4>
+          {result.difference.changes.length === 0 && (
+            <p>剩餘項目的順序與開始時間未改變，將保存本次事件與新錨點。</p>
+          )}
           <ul role="list" aria-label="救援差異" className="smart-schedule-list">
             {result.difference.changes.map((change) => (
               <li key={change.id}>
@@ -393,6 +447,19 @@ export function RescuePanel({
                 .join(' ')}
             </p>
           ))}
+          {operationId && (
+            <div className="trip-actions">
+              <p>確認後將更新共用行程，並保存本次事件與差異紀錄。</p>
+              <button
+                className="button button-primary"
+                type="button"
+                disabled={busy || Boolean(stale) || !connected}
+                onClick={() => void apply()}
+              >
+                確認套用救援
+              </button>
+            </div>
+          )}
         </div>
       )}
     </section>

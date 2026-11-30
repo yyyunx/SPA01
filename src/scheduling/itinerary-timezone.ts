@@ -1,5 +1,6 @@
 import { evaluateDay } from './manual-day'
 import type { DayDraft, DayEvaluation } from './manual-day'
+import { resumePoints } from './rescue-anchors'
 
 const dayMillis = 86400000
 const minuteMillis = 60000
@@ -69,10 +70,15 @@ export function createItineraryTimeZoneCheck(day: number, timeZone: string) {
   return (draft: DayDraft, evaluation: DayEvaluation) => {
     if (!evaluation.canSave || at(draft.start) === null || at(draft.end) === null) return false
     let lastEnd = draft.start
+    let previousId: string | null = null
+    const anchors = new Map(resumePoints(draft).map((point) => [point.afterId, point.at]))
     for (const row of evaluation.rows) {
+      if (anchors.has(previousId)) lastEnd = anchors.get(previousId)!
       if (!fits(lastEnd, row.arrives) || !fits(row.starts, row.ends)) return false
       lastEnd = row.ends
+      previousId = row.itemId
     }
+    if (anchors.has(previousId)) lastEnd = anchors.get(previousId)!
     return !draft.destination || fits(lastEnd, evaluation.finish)
   }
 }

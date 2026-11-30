@@ -1,5 +1,6 @@
 import { distanceMeters } from '../places/place'
 import type { OpeningDay, PlaceLocation } from '../places/place'
+import { resumePoints } from './rescue-anchors'
 
 export type TravelMode = 'walking' | 'driving'
 
@@ -27,7 +28,14 @@ export interface TravelOverride {
   toRouteRevision?: number
 }
 
+export interface ResumeAnchor {
+  afterId: string | null
+  at: number
+  point: ItineraryPoint
+}
+
 export interface DayDraft {
+  resume?: ResumeAnchor & { previous?: ResumeAnchor[] }
   start: number
   end: number
   mode: TravelMode
@@ -174,8 +182,21 @@ function evaluateItems(
   let previousId = originId
   let overlapFrom = originId
   let previousPoint = draft.origin
+  const anchors = new Map(resumePoints(draft).map((point) => [point.afterId ?? originId, point]))
+  const resumed = new Set<string>()
+
+  function resumeIfNeeded() {
+    const anchor = anchors.get(previousId)
+    if (!anchor || resumed.has(previousId)) return
+    resumed.add(previousId)
+    previousEnd = anchor.at
+    previousPoint = anchor.point
+    previousId = originId
+    overlapFrom = originId
+  }
 
   for (const item of items) {
+    resumeIfNeeded()
     if (
       !item.id ||
       seenItems.has(item.id) ||
@@ -230,6 +251,14 @@ function evaluateItems(
     previousId = item.id
   }
 
+  resumeIfNeeded()
+  if (
+    resumed.size !== anchors.size ||
+    resumePoints(draft).some(
+      (point) => !isMinute(point.at) || point.at < draft.start || point.at > draft.end,
+    )
+  )
+    issues.push({ code: 'invalid-day', hard: true })
   const finalLeg = travel(previousPoint, draft.destination, previousId, destinationId)
   if (finalLeg.minutes === null)
     issues.push({ code: 'travel-missing', itemId: destinationId, from: previousId, hard: true })

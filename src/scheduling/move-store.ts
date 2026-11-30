@@ -1,4 +1,10 @@
-import { doc, getDocFromServer, runTransaction, serverTimestamp } from 'firebase/firestore'
+import {
+  deleteField,
+  doc,
+  getDocFromServer,
+  runTransaction,
+  serverTimestamp,
+} from 'firebase/firestore'
 import type { DocumentData, Firestore } from 'firebase/firestore'
 import type { OpeningDay } from '../places/place'
 import { decodePlace } from '../places/place-store'
@@ -8,6 +14,7 @@ import type { SavedDay } from './day-store'
 import { itineraryFitsTimeZone } from './itinerary-timezone'
 import type { DayItem } from './manual-day'
 import { sameScheduleValue } from './rebase-day'
+import { rescuePrefixIds } from './rescue-anchors'
 
 export class MoveVersionError extends Error {
   constructor() {
@@ -63,6 +70,8 @@ export async function previewMove(
   if (source.day === to) throw new DayReviewError('請選擇不同的目的日期。')
   const item = source.draft.items.find((value) => value.id === itemId)
   if (!item || item.completed) throw new DayReviewError('這個項目已移除或完成，無法跨日移動。')
+  if (rescuePrefixIds(source.draft).has(itemId))
+    throw new DayReviewError('救援保留的已過或進行中活動不能跨日移動。')
   let opening: OpeningDay | undefined
   if (item.kind === 'visit' && item.placeId) {
     const place = await getDocFromServer(doc(db, 'trips', tripId, 'places', item.placeId))
@@ -151,6 +160,7 @@ export async function applyMove(db: Firestore, tripId: string, preview: CrossDay
       revision: fromRevision + 1,
       updatedAt: now,
       move: operation,
+      rescue: deleteField(),
     })
     const targetPatch = {
       [bucket]: { ...destination?.[bucket], [itemId]: moved },
@@ -159,7 +169,7 @@ export async function applyMove(db: Firestore, tripId: string, preview: CrossDay
       updatedAt: now,
       move: operation,
     }
-    if (destination) transaction.update(targetRef, targetPatch)
+    if (destination) transaction.update(targetRef, { ...targetPatch, rescue: deleteField() })
     else {
       const { items, ...config } = toDraft
       void items

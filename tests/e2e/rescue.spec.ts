@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { createVerifiedAccount, loginAs } from './verified-account'
 
-test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async ({ page, request }) => {
+test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async ({
+  browser,
+  page,
+  request,
+}, testInfo) => {
   test.setTimeout(65000)
   const account = await createVerifiedAccount(request)
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
@@ -132,4 +136,69 @@ test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async
   await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
   await expect(rescue.getByText(/重排錨點 10:05/u)).toBeVisible()
   await expect(rescue.getByText(/保留已過與進行中活動 · 戶外公園/u)).toBeVisible()
+  const otherBrowser = await browser.newContext({ viewport: page.viewportSize() ?? undefined })
+  try {
+    const peer = await otherBrowser.newPage()
+    await peer.route('https://tiles.openfreemap.org/**', (route) => route.abort())
+    await peer.goto(page.url())
+    await loginAs(peer, account)
+    await peer.getByRole('button', { name: '景點收藏', exact: true }).click()
+    await peer
+      .getByRole('list', { name: '已收藏景點' })
+      .getByRole('button', { name: '投一票', exact: true })
+      .click()
+    await expect(peer.getByRole('button', { name: '撤回投票', exact: true })).toBeVisible()
+    await rescue.getByRole('button', { name: '確認套用救援', exact: true }).click()
+    await expect(rescue.getByText(/排程輸入有新版/u)).toBeVisible()
+    await peer.getByRole('button', { name: '每日行程', exact: true }).click()
+    await expect(
+      peer
+        .getByRole('list', { name: '當日時間軸' })
+        .getByRole('listitem')
+        .filter({ hasText: '戶外公園' }),
+    ).toContainText('10:00')
+    await rescue.getByRole('button', { name: '重新讀取救援輸入', exact: true }).click()
+    await rescue.getByLabel('目前時間', { exact: true }).fill('10:10')
+    await rescue.getByLabel('實際結束時間', { exact: true }).fill('10:05')
+    await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
+    await expect(rescue.getByText(/重排錨點 10:05/u)).toBeVisible()
+    await rescue
+      .getByRole('button', { name: '確認套用救援', exact: true })
+      .click({ timeout: 8000 })
+    await expect(page.getByText('已套用救援行程。', { exact: true })).toBeVisible()
+    await expect(
+      page
+        .getByRole('list', { name: '當日時間軸' })
+        .getByRole('listitem')
+        .filter({ hasText: '已訂餐廳' }),
+    ).toContainText('12:00')
+    await page.getByRole('button', { name: '救援歷史', exact: true }).click()
+    await expect(
+      page.getByRole('list', { name: '救援歷史紀錄' }).getByText('提前結束', { exact: true }),
+    ).toBeVisible()
+    await peer.getByRole('button', { name: '救援歷史', exact: true }).click()
+    await expect(
+      peer.getByRole('list', { name: '救援歷史紀錄' }).getByText('提前結束', { exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('list', { name: '救援歷史紀錄' }).getByRole('heading'),
+    ).toHaveCount(1)
+    await page.getByRole('button', { name: '行程救援', exact: true }).click()
+    await rescue.getByLabel('目前時間', { exact: true }).fill('10:10')
+    await expect(rescue.getByText('目前進行中活動 · 無', { exact: true })).toBeVisible()
+    await rescue.getByLabel('延誤後可用時間', { exact: true }).fill('10:20')
+    await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
+    await expect(rescue.getByText(/重排錨點 10:20/u)).toBeVisible()
+    await page.screenshot({
+      path: '.scratch/t20-' + testInfo.project.name + '.png',
+      fullPage: true,
+    })
+    await rescue.getByRole('button', { name: '確認套用救援', exact: true }).click()
+    await expect(page.getByText('已套用救援行程。', { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('list', { name: '救援歷史紀錄' }).getByRole('heading'),
+    ).toHaveCount(2)
+  } finally {
+    await otherBrowser.close()
+  }
 })

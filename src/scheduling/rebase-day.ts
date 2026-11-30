@@ -103,6 +103,9 @@ export function rebaseDayDraft(base: DayDraft, local: DayDraft, remote: DayDraft
     () => '交通覆寫',
   )
   const draft: DayDraft = {
+    ...(local.resume || remote.resume
+      ? { resume: merge(base.resume, local.resume, remote.resume, '救援錨點') }
+      : {}),
     start: merge(base.start, local.start, remote.start, '可用時間開始'),
     end: merge(base.end, local.end, remote.end, '可用時間結束'),
     mode: merge(base.mode, local.mode, remote.mode, '交通模式'),

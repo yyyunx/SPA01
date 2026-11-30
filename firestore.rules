@@ -585,10 +585,16 @@ service cloud.firestore {
     }
 
     function validDayConfiguration(data) {
-      return data is map && data.keys().hasOnly(['start', 'end', 'mode', 'origin', 'destination', 'overrides'])
+      return data is map && data.keys().hasOnly(['start', 'end', 'mode', 'origin', 'destination', 'overrides', 'resume'])
         && data.start is int && data.end is int && data.start >= 0 && data.end <= 1440 && data.start < data.end
         && data.mode in ['walking', 'driving'] && validOptionalDayPoint(data.origin)
-        && validOptionalDayPoint(data.destination) && data.overrides is list;
+        && validOptionalDayPoint(data.destination) && data.overrides is list
+        && (!data.keys().hasAny(['resume']) || (data.resume is map
+          && data.resume.keys().hasOnly(['afterId','at','point','previous'])
+          && (!data.resume.keys().hasAny(['previous']) || data.resume.previous is list)
+          && (data.resume.afterId == null || validPlaceId(data.resume.afterId))
+          && data.resume.at is int && data.resume.at >= data.start && data.resume.at <= data.end
+          && validOptionalDayPoint(data.resume.point) && data.resume.point != null));
     }
 
     function validDayOrder(data) {
@@ -600,7 +606,7 @@ service cloud.firestore {
 
     function validDayDocument(tripId, dayKey, data) {
       let trip = getAfter(tripPath(tripId)).data;
-      return data.keys().hasOnly(['day', 'timeZone', 'revision', 'config', 'visits', 'fixed', 'completed', 'order', 'updatedAt', 'move'])
+      return data.keys().hasOnly(['day', 'timeZone', 'revision', 'config', 'visits', 'fixed', 'completed', 'order', 'updatedAt', 'move', 'rescue'])
         && data.day is int && dayKey == string(data.day) && data.day >= trip.startDay && data.day <= trip.endDay
         && data.timeZone == trip.timeZone && data.revision is int && data.revision > 0
         && data.updatedAt == request.time && validDayConfiguration(data.config) && validDayOrder(data);
@@ -705,9 +711,82 @@ service cloud.firestore {
     }
 
     function allowedDayMutation(tripId, data, previousOrder) {
-      return !data.keys().hasAny(['move']) ? normalDayItemsUnique(tripId, data, previousOrder) : (validDayMove(data.move)
+      return data.keys().hasAny(['rescue']) ? rescueDayMatches(tripId, data) : !data.keys().hasAny(['move']) ? normalDayItemsUnique(tripId, data, previousOrder) : (validDayMove(data.move)
         && data.day in [data.move.from, data.move.to]
         && matchesMoveSource(tripId, data.move) && matchesMoveDestination(tripId, data.move));
+    }
+
+    function rescueDraftPath(tripId, uid, day) {
+      return /databases/$(database)/documents/trips/$(tripId)/rescueDrafts/$(uid)/days/$(day);
+    }
+
+    function rescueHistoryPath(tripId, id) {
+      return /databases/$(database)/documents/trips/$(tripId)/rescueHistory/$(id);
+    }
+
+    function rescueTargetMatches(data, target) {
+      return data.diff(target).affectedKeys().hasOnly(['updatedAt', 'rescue'])
+        && data.updatedAt == request.time;
+    }
+
+    function rescueHistoryMatches(history, draft) {
+      return history.diff(draft).affectedKeys().hasOnly(['appliedAt']) && history.appliedAt == request.time;
+    }
+
+    function rescueDayMatches(tripId, data) {
+      let marker = data.rescue;
+      let draft = get(rescueDraftPath(tripId, request.auth.uid, string(data.day))).data;
+      let before = get(tripDayPath(tripId, string(data.day))).data;
+      let history = rescueHistoryPath(tripId, marker.id);
+      return marker.keys().hasOnly(['id', 'authorId']) && marker.authorId == request.auth.uid
+        && draft.id == marker.id && draft.authorId == request.auth.uid
+        && draft.dayRevision == before.revision && data.revision == before.revision + 1
+        && draft.scheduleRevision == getAfter(scheduleInputPath(tripId)).data.revision
+        && data.completed == before.completed && data.fixed == before.fixed
+        && (data.order.toSet().difference(before.order.toSet()).size() == 0
+          || getAfter(dayAdditionPath(tripId)).data == {'day': data.day, 'updatedAt': request.time})
+        && !exists(history) && rescueHistoryMatches(getAfter(history).data, draft)
+        && rescueTargetMatches(data, draft.target);
+    }
+
+    function validRescueDraft(tripId, dayKey, data) {
+      let previous = get(tripDayPath(tripId, dayKey)).data;
+      let trip = getAfter(tripPath(tripId)).data;
+      let target = data.target;
+      return data.keys().hasOnly(['id', 'authorId', 'authorName', 'day', 'timeZone', 'dayRevision', 'scheduleRevision', 'baseOrder', 'event', 'context', 'target', 'differences', 'cost', 'createdAt'])
+        && validPlaceId(data.id) && data.authorId == request.auth.uid
+        && data.authorName == get(tripMemberPath(tripId, request.auth.uid)).data.displayName
+        && dayKey == string(data.day) && data.day >= trip.startDay && data.day <= trip.endDay
+        && data.timeZone == trip.timeZone && data.createdAt == request.time
+        && data.dayRevision == previous.revision && data.baseOrder == previous.order
+        && data.scheduleRevision == getAfter(scheduleInputPath(tripId)).data.revision
+        && data.event.kind in ['delay', 'early-finish', 'closure', 'cancel', 'rain', 'traffic']
+        && data.context.day == data.day && data.context.timeZone == data.timeZone
+        && data.differences is list && data.cost is number && data.cost >= 0 && data.cost <= 1
+        && target.keys().hasOnly(['day', 'timeZone', 'revision', 'config', 'visits', 'fixed', 'completed', 'order'])
+        && target.day == data.day && target.timeZone == data.timeZone && target.revision == previous.revision + 1
+        && validDayConfiguration(target.config) && validDayOrder(target)
+        && target.fixed == previous.fixed && target.completed == previous.completed;
+    }
+
+    function validRescueHistory(tripId, id, data) {
+      let draft = get(rescueDraftPath(tripId, request.auth.uid, string(data.day))).data;
+      let after = getAfter(tripDayPath(tripId, string(data.day))).data;
+      let newItems = draft.target.order.toSet().difference(draft.baseOrder.toSet());
+      let trip = getAfter(tripPath(tripId)).data;
+      let start = trip.startDay;
+      let last = trip.endDay;
+      return trip.status == 'active' && id == draft.id && data.authorId == request.auth.uid
+        && rescueHistoryMatches(data, draft) && rescueTargetMatches(after, draft.target)
+        && after.rescue == {'id': id, 'authorId': request.auth.uid}
+        && (newItems.size() == 0 || (
+          noItemsOnOtherDay(tripId, data.day, newItems, start, last)
+          && noItemsOnOtherDay(tripId, data.day, newItems, start + 1, last)
+          && noItemsOnOtherDay(tripId, data.day, newItems, start + 2, last)
+          && noItemsOnOtherDay(tripId, data.day, newItems, start + 3, last)
+          && noItemsOnOtherDay(tripId, data.day, newItems, start + 4, last)
+          && noItemsOnOtherDay(tripId, data.day, newItems, start + 5, last)
+          && noItemsOnOtherDay(tripId, data.day, newItems, start + 6, last)));
     }
 
     match /trips/{tripId} {
@@ -830,6 +909,18 @@ service cloud.firestore {
           && request.resource.data.revision == resource.data.revision + 1
           && request.resource.data.completed == resource.data.completed
           && allowedDayMutation(tripId, request.resource.data, resource.data.order);
+      }
+
+      match /rescueDrafts/{uid}/days/{dayKey} {
+        allow get: if request.auth != null && request.auth.uid == uid && isTripPlanner(tripId);
+        allow create, update: if request.auth != null && request.auth.uid == uid && canEditTrip(tripId)
+          && validRescueDraft(tripId, dayKey, request.resource.data);
+      }
+
+      match /rescueHistory/{operationId} {
+        allow read: if isActiveTripMember(tripId);
+        allow create: if isTripPlanner(tripId) && validPlaceId(operationId)
+          && validRescueHistory(tripId, operationId, request.resource.data);
       }
 
       match /meta/dayAdditions {

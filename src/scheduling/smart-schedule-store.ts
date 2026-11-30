@@ -25,6 +25,7 @@ import type { ScheduleCandidate } from './greedy-schedule'
 import { greedyWithLocalSearch } from './local-search'
 import type { DayDraft } from './manual-day'
 import { sameScheduleValue } from './rebase-day'
+import { rescuePrefixIds } from './rescue-anchors'
 import type { PreferenceMetrics, ScheduleWeights } from './schedule-preferences'
 
 interface SmartScheduleInputs {
@@ -92,7 +93,10 @@ export async function readSmartScheduleInputs(
   const saved = current.exists() ? decodeSavedDay(current.data(), String(day)) : undefined
   const dayRevision = saved?.revision ?? 0
   const original = saved?.draft ?? newDay()
-  const anchors = original.items.filter((item) => item.kind === 'fixed' || item.completed)
+  const prefix = rescuePrefixIds(original)
+  const anchors = original.items.filter(
+    (item) => item.kind === 'fixed' || item.completed || prefix.has(item.id),
+  )
   const lockedPlaces = new Set(anchors.flatMap((item) => item.placeId ?? []))
   const choices = places.docs
     .filter((snap) => !lockedPlaces.has(snap.id))
