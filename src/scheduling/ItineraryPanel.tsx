@@ -18,6 +18,7 @@ import { newDay } from './day-store'
 import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
 import { formatMinute, ItineraryEditor, parseMinute } from './ItineraryEditor'
 import { ItineraryMapPanel } from './ItineraryMapPanel'
+import { ItineraryOrderHandle } from './ItineraryOrderHandle'
 import { destinationId, evaluateDay, originId } from './manual-day'
 import type { DayDraft, DayItem } from './manual-day'
 import { SmartSchedulePanel } from './SmartSchedulePanel'
@@ -84,6 +85,8 @@ export function ItineraryPanel({
   const [view, setView] = useState<'timeline' | 'map'>('timeline')
   const [mapOpened, setMapOpened] = useState(false)
   const [selection, setSelection] = useState<PlaceRouteSelection | null>(null)
+  const [orderTarget, setOrderTarget] = useState<string | null>(null)
+  const [orderNotice, setOrderNotice] = useState('')
   const invalid = workspace.invalidDays.has(day)
   const active = canEdit && !invalid ? workspace.editors.get(day) : undefined
   const stored = workspace.saved?.get(day)
@@ -148,21 +151,25 @@ export function ItineraryPanel({
     })
   }
 
-  function reorder(index: number, offset: -1 | 1) {
+  function moveTo(index: number, other: number) {
     const items = [...model.items]
-    const other = index + offset
+    if (other < 0 || other >= items.length || index === other) return
     if (
-      other < 0 ||
-      other >= items.length ||
-      items[index].completed ||
-      items[other].completed ||
-      protectedPrefix.has(items[index].id) ||
-      protectedPrefix.has(items[other].id)
-    )
+      items
+        .slice(Math.min(index, other), Math.max(index, other) + 1)
+        .some((item) => item.completed || protectedPrefix.has(item.id))
+    ) {
+      setOrderNotice('已完成與救援保留的活動不能移動或被跨越。')
       return
+    }
     const [moving] = items.splice(index, 1)
     items.splice(other, 0, moving)
     change({ ...model, items })
+    setOrderNotice(moving.name + '已移至第 ' + String(other + 1) + ' 站，尚未發布。')
+  }
+
+  function reorder(index: number, offset: -1 | 1) {
+    moveTo(index, index + offset)
   }
 
   return (
@@ -324,6 +331,13 @@ export function ItineraryPanel({
       )}
       {active && (
         <div className="itinerary-edit-status">
+          <p id="itinerary-order-help">
+            拖曳排序把手可調整順序，靠近畫面邊緣會捲動。也可用把手的方向鍵或上移、下移按鈕，按 Esc
+            取消拖曳。
+          </p>
+          <p role="status" aria-live="polite" className="itinerary-order-status">
+            {orderNotice}
+          </p>
           <p role="status" className="itinerary-draft-status">
             {!online || !fresh
               ? '目前離線或尚未確認伺服器權限，草稿留在目前工作區。'
@@ -457,6 +471,8 @@ export function ItineraryPanel({
                         className="itinerary-row"
                         key={item.id}
                         data-selected={selection?.id === item.id}
+                        data-order-item={item.id}
+                        data-order-target={orderTarget === item.id}
                       >
                         <div className="itinerary-row-time">
                           {row ? formatMinute(row.starts) : '—'}
@@ -519,6 +535,18 @@ export function ItineraryPanel({
                             )}
                           {active && !item.completed && !protectedPrefix.has(item.id) && (
                             <div className="itinerary-row-actions">
+                              <ItineraryOrderHandle
+                                name={item.name}
+                                disabled={!editable}
+                                highlight={setOrderTarget}
+                                nudge={(direction) => reorder(index, direction)}
+                                drop={(target) =>
+                                  moveTo(
+                                    index,
+                                    model.items.findIndex(({ id }) => id === target),
+                                  )
+                                }
+                              />
                               <label className="form-field">
                                 {item.name}的開始時間
                                 <input

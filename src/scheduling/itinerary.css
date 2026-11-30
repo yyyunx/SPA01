@@ -237,6 +237,24 @@
   gap: 0.2rem;
   min-height: 2.8rem;
 }
+.itinerary-order-handle {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border: 1px dashed #608d80;
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.75rem;
+}
+.itinerary-order-handle:active {
+  cursor: grabbing;
+}
+.itinerary-row[data-order-target='true'] {
+  outline: 3px solid #12766a;
+  background: #e9f6f0;
+}
+.itinerary-order-status:empty {
+  display: none;
+}
 .itinerary-issues .notice {
   margin: 0;
 }

@@ -1,0 +1,150 @@
+import { expect, test } from '@playwright/test'
+import { createVerifiedAccount, loginAs } from './verified-account'
+
+test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復', async ({
+  page,
+  request,
+  isMobile,
+}, testInfo) => {
+  test.setTimeout(60000)
+  const account = await createVerifiedAccount(request)
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
+  await page.goto('/trips')
+  await loginAs(page, account)
+  await page.getByRole('button', { name: '建立旅程', exact: true }).click()
+  await page.getByLabel('旅程名稱', { exact: true }).fill('拖曳編排驗收')
+  await page.getByLabel('目的地', { exact: true }).fill('台南')
+  await page.getByLabel('開始日期', { exact: true }).fill('2026-12-04')
+  await page.getByLabel('結束日期', { exact: true }).fill('2026-12-04')
+  await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '拖曳編排驗收' })).toBeVisible({
+    timeout: 15000,
+  })
+  await page.evaluate(async () => {
+    const firestorePath = '/src/lib/firestore.ts'
+    const firebasePath = '/src/lib/firebase.ts'
+    const dayPath = '/src/scheduling/day-store.ts'
+    const placePath = '/src/places/place-store.ts'
+    const { getTripFirestore } = (await import(
+      firestorePath
+    )) as typeof import('../../src/lib/firestore')
+    const { getFirebaseServices } = (await import(
+      firebasePath
+    )) as typeof import('../../src/lib/firebase')
+    const { newDay, saveDay } = (await import(
+      dayPath
+    )) as typeof import('../../src/scheduling/day-store')
+    const { savePlace } = (await import(
+      placePath
+    )) as typeof import('../../src/places/place-store')
+    const db = getTripFirestore()
+    const uid = getFirebaseServices().auth.currentUser!.uid
+    const id = new URL(location.href).pathname.split('/').at(-1)!
+    const items = []
+    for (const [placeId, name] of [
+      ['a', '公園散步'],
+      ['b', '街區展館'],
+    ]) {
+      const location = { lat: 23, lng: 120 }
+      await savePlace(db, id, uid, placeId, {
+        name,
+        location,
+        category: 'culture',
+        stayMinutes: 30,
+        notes: '',
+        sourceUrl: '',
+        hours: { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null },
+      })
+      items.push({
+        id: placeId,
+        placeId,
+        name,
+        location,
+        kind: 'visit' as const,
+        minutes: 30,
+        start: null,
+        opening: null,
+      })
+    }
+    await saveDay(db, id, Math.floor(Date.UTC(2026, 11, 4) / 86400000), 'Asia/Taipei', 0, {
+      ...newDay(),
+      items,
+    })
+  })
+  await page.getByRole('button', { name: '每日行程', exact: true }).click()
+  await page.getByRole('button', { name: '編輯當日行程', exact: true }).click()
+  const timeline = page.getByRole('list', { name: '當日時間軸' })
+  const handle = page.getByRole('button', { name: '拖曳排序公園散步', exact: true })
+  await expect(handle).toBeVisible({ timeout: 6000 })
+  const target = timeline.getByRole('listitem').filter({ hasText: '街區展館' })
+  const names = timeline.getByRole('heading', { level: 3 })
+  async function gesture(cancel: boolean) {
+    await handle.scrollIntoViewIfNeeded()
+    const start = (await handle.boundingBox())!
+    if (isMobile) {
+      const session = await page.context().newCDPSession(page)
+      const x = start.x + start.width / 2
+      const y = start.y + start.height / 2
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x, y }],
+      })
+      let targetVisible = false
+      for (let step = 1; step <= 32; step++) {
+        const box = (await target.boundingBox())!
+        const endY = Math.min(
+          page.viewportSize()!.height - 18,
+          box.y + Math.min(35, box.height / 2),
+        )
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x, y: Math.max(y + 10, endY) }],
+        })
+        if (box.y < page.viewportSize()!.height - 55) {
+          targetVisible = true
+          break
+        }
+        await page.waitForTimeout(60)
+      }
+      expect(targetVisible).toBe(true)
+      await session.send('Input.dispatchTouchEvent', {
+        type: cancel ? 'touchCancel' : 'touchEnd',
+        touchPoints: [],
+      })
+      await session.detach()
+    } else {
+      await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
+      await page.mouse.down()
+      await target.scrollIntoViewIfNeeded()
+      const end = (await target.boundingBox())!
+      await page.mouse.move(end.x + end.width / 2, end.y + 30, { steps: 12 })
+      if (cancel) await page.keyboard.press('Escape')
+      await page.mouse.up()
+    }
+  }
+  await gesture(true)
+  await expect(names).toHaveText(['公園散步', '街區展館'])
+  await gesture(false)
+  await expect(names).toHaveText(['街區展館', '公園散步'])
+  await page.getByRole('button', { name: '上移公園散步', exact: true }).click()
+  await expect(names).toHaveText(['公園散步', '街區展館'])
+  await handle.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(names).toHaveText(['街區展館', '公園散步'])
+  await expect(handle).toBeFocused()
+  await page.screenshot({
+    path: '.scratch/t12-' + testInfo.project.name + '-editing.png',
+    fullPage: true,
+  })
+  await page.getByRole('button', { name: '儲存共用行程', exact: true }).click()
+  await expect(page.getByText('已儲存共用行程。', { exact: true })).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: '每日行程', exact: true }).click()
+  await expect(
+    page.getByRole('list', { name: '當日時間軸' }).getByRole('heading', { level: 3 }),
+  ).toHaveText(['街區展館', '公園散步'])
+  await page.screenshot({
+    path: '.scratch/t12-' + testInfo.project.name + '.png',
+    fullPage: true,
+  })
+})
