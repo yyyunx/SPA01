@@ -1,0 +1,25 @@
+
+ RUN  v5.1.2 C:/Users/User/Desktop/大三上/AI/SPA01
+
+ ❯ tests/rules/transfer-share.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rules/transfer-share.test.ts [ tests/rules/transfer-share.test.ts ]
+Error: Cannot find module '../../src/sharing/transfer-share-store' imported from C:/Users/User/Desktop/大三上/AI/SPA01/tests/rules/transfer-share.test.ts
+ ❯ tests/rules/transfer-share.test.ts:7:1
+      5| import { saveExpense } from '../../src/finance/expense-store'
+      6| import { writeRepayment } from '../../src/finance/repayment-store'
+      7| import { readTransferShare,confirmTransferShare } from '../../src/shar…
+       | ^
+      8|
+      9| it('只分享當事人的最新剩餘建議，拒絕第三人、偽造文字、舊預覽與檢視者',async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  00:12:28
+   Duration  1.06s (worker 94%, environment 6%)
+

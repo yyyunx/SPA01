@@ -1,0 +1,12 @@
+{
+  "status": "success",
+  "result": {
+    "sites": [
+      {
+        "name": "projects/spa01-4f7cbdfb02/sites/spa01-4f7cbdfb02",
+        "defaultUrl": "https://spa01-4f7cbdfb02.web.app",
+        "type": "DEFAULT_SITE"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 C:/Users/User/Desktop/大三上/AI/SPA01
+
+
+ Test Files  28 passed (28)
+      Tests  122 passed (122)
+   Start at  00:19:15
+   Duration  5.54s (transform 50%, import 27%, tests 20%, worker 3%)
+
+    Isolate  28 workers spawned · ~965ms startup each (spawn + environment, per file)
+             at least ~457ms faster with isolate: false — reuses workers across files instead of one per file
+

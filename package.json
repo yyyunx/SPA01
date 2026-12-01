@@ -13,7 +13,8 @@
     "test:emulators": "firebase emulators:exec --only auth,firestore --project demo-tripsync \"npm run test:integration\"",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-tripsync",
     "build": "node scripts/build.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "release:check": "node scripts/release-preflight.mjs"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,61 @@
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2503 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) C:/Users/User/Desktop/大三上/AI/SPA01/src/sharing/itinerary-ics.ts is dynamically imported by C:/Users/User/Desktop/大三上/AI/SPA01/src/sharing/ItinerarySharePanel.tsx but also statically imported by C:/Users/User/Desktop/大三上/AI/SPA01/src/sharing/itinerary-share-store.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+.scratch/build-Izii9z/next/index.html                                    0.46 kB │ gzip:   0.33 kB
+.scratch/build-Izii9z/next/assets/maplibre-gl-worker-DEG_NRx-.js       553.25 kB
+.scratch/build-Izii9z/next/assets/GuestImportWorkspace-BWUo7sNF.css      0.96 kB │ gzip:   0.42 kB
+.scratch/build-Izii9z/next/assets/PlaceImportPanel-N-opH0ee.css          1.29 kB │ gzip:   0.51 kB
+.scratch/build-Izii9z/next/assets/ItinerarySharePanel-AOicGmtb.css       1.38 kB │ gzip:   0.61 kB
+.scratch/build-Izii9z/next/assets/places-wk5JWJVH.css                    2.93 kB │ gzip:   1.01 kB
+.scratch/build-Izii9z/next/assets/demo-zG7NQ2iR.css                      3.54 kB │ gzip:   1.14 kB
+.scratch/build-Izii9z/next/assets/trips-Ded_CiCa.css                     4.81 kB │ gzip:   1.50 kB
+.scratch/build-Izii9z/next/assets/finance-kuL-pQ-Y.css                   5.15 kB │ gzip:   1.31 kB
+.scratch/build-Izii9z/next/assets/itinerary-DCYP_Xbq.css                 9.63 kB │ gzip:   2.36 kB
+.scratch/build-Izii9z/next/assets/index-8gM4y6JN.css                    17.49 kB │ gzip:   4.96 kB
+.scratch/build-Izii9z/next/assets/PlacesMap--S9olhOP.css                71.51 kB │ gzip:  10.18 kB
+.scratch/build-Izii9z/next/assets/secure-image-BWNLh8ZO.js               0.20 kB │ gzip:   0.19 kB
+.scratch/build-Izii9z/next/assets/auth-session-YOSzSTB7.js               0.31 kB │ gzip:   0.23 kB
+.scratch/build-Izii9z/next/assets/save-txv_dX-I.js                       0.36 kB │ gzip:   0.25 kB
+.scratch/build-Izii9z/next/assets/SessionLinks-YcRqzL5u.js               0.62 kB │ gzip:   0.42 kB
+.scratch/build-Izii9z/next/assets/profile-store-BO8r8DhZ.js              0.71 kB │ gzip:   0.43 kB
+.scratch/build-Izii9z/next/assets/sparkles-qLjd5dlJ.js                   0.78 kB │ gzip:   0.42 kB
+.scratch/build-Izii9z/next/assets/AccountFrame-B0ODG1-C.js               0.87 kB │ gzip:   0.45 kB
+.scratch/build-Izii9z/next/assets/demo-places-CZ_S02F4.js                0.98 kB │ gzip:   0.56 kB
+.scratch/build-Izii9z/next/assets/InviteAccess-B9qKjZ5y.js               2.61 kB │ gzip:   1.25 kB
+.scratch/build-Izii9z/next/assets/invite-store-D0CkZFZl.js               3.05 kB │ gzip:   1.53 kB
+.scratch/build-Izii9z/next/assets/PlaceEditor-Cfbc3QpL.js                3.66 kB │ gzip:   1.82 kB
+.scratch/build-Izii9z/next/assets/trip-store-C5WSzTaU.js                 4.10 kB │ gzip:   2.07 kB
+.scratch/build-Izii9z/next/assets/ProfilePage-CiTkHdJN.js                4.31 kB │ gzip:   2.05 kB
+.scratch/build-Izii9z/next/assets/rescue-day-6y3x8VrR.js                 6.09 kB │ gzip:   2.87 kB
+.scratch/build-Izii9z/next/assets/GuestWorkspace-CiH9tNb-.js             7.57 kB │ gzip:   3.37 kB
+.scratch/build-Izii9z/next/assets/LocalSchedule-CiCRxhJM.js              7.76 kB │ gzip:   3.25 kB
+.scratch/build-Izii9z/next/assets/Account-vHciNBOU.js                    7.86 kB │ gzip:   3.34 kB
+.scratch/build-Izii9z/next/assets/PlacesPanel-Bd78TSgB.js               11.79 kB │ gzip:   4.51 kB
+.scratch/build-Izii9z/next/assets/finance-DIjDeN_r.js                   12.04 kB │ gzip:   4.79 kB
+.scratch/build-Izii9z/next/assets/guest-store-X0KpMqnX.js               12.28 kB │ gzip:   4.77 kB
+.scratch/build-Izii9z/next/assets/trips-DzxpXXDo.js                     12.97 kB │ gzip:   5.71 kB
+.scratch/build-Izii9z/next/assets/TripForm-C9VBZuTn.js                  13.35 kB │ gzip:   4.91 kB
+.scratch/build-Izii9z/next/assets/ItinerarySharePanel-BxkEsxKa.js       14.41 kB │ gzip:   6.26 kB
+.scratch/build-Izii9z/next/assets/PlaceImportPanel-BB8nBXps.js          15.63 kB │ gzip:   6.45 kB
+.scratch/build-Izii9z/next/assets/GuestImportWorkspace-CzU0cBoB.js      16.05 kB │ gzip:   5.60 kB
+.scratch/build-Izii9z/next/assets/DemoWorkspace-WgP9Flur.js             17.37 kB │ gzip:   7.03 kB
+.scratch/build-Izii9z/next/assets/day-store-cQRztyCO.js                 20.19 kB │ gzip:   8.01 kB
+.scratch/build-Izii9z/next/assets/itinerary-CKiDla_d.js                 24.93 kB │ gzip:   9.71 kB
+.scratch/build-Izii9z/next/assets/FinancePanel-DM1Gki0P.js              40.02 kB │ gzip:  13.05 kB
+.scratch/build-Izii9z/next/assets/TripWorkspace-FZsIsJKU.js             59.67 kB │ gzip:  19.26 kB
+.scratch/build-Izii9z/next/assets/firebase-D_IE7BrN.js                 110.09 kB │ gzip:  33.35 kB
+.scratch/build-Izii9z/next/assets/index-D0PEBn8W.js                    274.90 kB │ gzip:  88.59 kB
+.scratch/build-Izii9z/next/assets/firestore-BarmOKXH.js                472.11 kB │ gzip: 142.59 kB
+.scratch/build-Izii9z/next/assets/PlacesMap-ByM3fgQx.js              1,093.18 kB │ gzip: 303.69 kB
+.scratch/build-Izii9z/next/assets/itinerary-pdf-BbQz8h3z.js          1,148.23 kB │ gzip: 509.02 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 22.39s

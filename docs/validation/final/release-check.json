@@ -1,0 +1,8 @@
+{
+  "project": "spa01-4f7cbdfb02",
+  "hostingSite": "spa01-4f7cbdfb02",
+  "rules": "firestore.rules",
+  "rulesSha256": "e53aed056cbe52548a5e9b44a5d402b8dc272047300607f3498498cf5fc3af22",
+  "checks": "正式設定、SPA 路由、PDF 字型、產物無私鑰／測試專案",
+  "deployed": false
+}
