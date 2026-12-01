@@ -38,9 +38,11 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
     "firebase": "^13.4.0",
     "lucide-react": "^1.81.0",
     "maplibre-gl": "6.20.0",
+    "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
@@ -48,7 +50,8 @@
   "overrides": {
     "@firebase/firestore": {
       "@grpc/grpc-js": "1.14.7"
-    }
+    },
+    "cross-spawn": "^7.1.0"
   },
   "type": "module",
   "private": true,

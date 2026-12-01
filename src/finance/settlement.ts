@@ -15,11 +15,22 @@ export interface SuggestedTransfer {
   to: string
   amount: bigint
 }
+export interface SettlementPayment {
+  id: string
+  fromId: string
+  toId: string
+  amountMinor: number
+  currency: Currency
+  status: string
+  reversesId: string | null
+  memberNames: Record<string, string>
+}
 
 export function summarizeExpenses(
   records: readonly ExpenseRecord[],
   currency: Currency,
   budgetMinor: number | null = null,
+  repayments: readonly SettlementPayment[] = [],
 ) {
   if (budgetMinor !== null && (!Number.isSafeInteger(budgetMinor) || budgetMinor < 0))
     throw new Error('總預算須為非負的最小單位整數。')
@@ -45,10 +56,55 @@ export function summarizeExpenses(
     for (const [uid, share] of Object.entries(shares))
       member(uid, record.memberNames).owed += BigInt(share)
   }
+  const adjustments = new Map<string, bigint>(),
+    seen = new Set<string>(),
+    reversed = new Set<string>()
+  const paymentMap = new Map(repayments.map((entry) => [entry.id, entry]))
+  for (const payment of repayments) {
+    if (seen.has(payment.id)) throw new Error('還款紀錄重複，請重新核對帳本。')
+    seen.add(payment.id)
+    if (
+      !payment.id ||
+      payment.fromId === payment.toId ||
+      !payment.fromId ||
+      !payment.toId ||
+      payment.currency !== currency ||
+      !Number.isSafeInteger(payment.amountMinor) ||
+      payment.amountMinor <= 0 ||
+      !['pending', 'confirmed', 'rejected', 'withdrawn', 'voided'].includes(payment.status)
+    )
+      throw new Error('還款金額或資料有誤。')
+    if (payment.status !== 'confirmed') continue
+    if (payment.reversesId !== null) {
+      const original = paymentMap.get(payment.reversesId)
+      if (
+        !original ||
+        original.reversesId !== null ||
+        original.status !== 'confirmed' ||
+        original.amountMinor !== payment.amountMinor ||
+        original.fromId !== payment.toId ||
+        original.toId !== payment.fromId ||
+        reversed.has(original.id)
+      )
+        throw new Error('反向更正與原款項不一致。')
+      reversed.add(original.id)
+    }
+    member(payment.fromId, payment.memberNames)
+    member(payment.toId, payment.memberNames)
+    adjustments.set(
+      payment.fromId,
+      (adjustments.get(payment.fromId) ?? 0n) + BigInt(payment.amountMinor),
+    )
+    adjustments.set(
+      payment.toId,
+      (adjustments.get(payment.toId) ?? 0n) - BigInt(payment.amountMinor),
+    )
+  }
   const balances = [...members.values()].sort((left, right) =>
     left.uid < right.uid ? -1 : left.uid > right.uid ? 1 : 0,
   )
-  for (const entry of balances) entry.balance = entry.paid - entry.owed
+  for (const entry of balances)
+    entry.balance = entry.paid - entry.owed + (adjustments.get(entry.uid) ?? 0n)
   if (balances.reduce((sum, entry) => sum + entry.balance, 0n) !== 0n)
     throw new Error('帳務餘額不符合零和，請重新核對來源。')
   const debtors = balances

@@ -12,6 +12,7 @@ import {
 import type { ItinerarySharePreview } from './itinerary-share-store'
 import { itinerarySummaryText } from './itinerary-summary'
 import { lineShareUrl } from './share-targets'
+import { downloadFile } from './download-file'
 import './sharing.css'
 
 export default function ItinerarySharePanel({
@@ -32,7 +33,7 @@ export default function ItinerarySharePanel({
   const [chosen, setChosen] = useState<number[] | null>(null)
   const [preview, setPreview] = useState<ItinerarySharePreview | null>(null)
   const [confirmed, setConfirmed] = useState(false)
-  const [busy, setBusy] = useState<'preview' | 'copy' | 'line' | null>(null)
+  const [busy, setBusy] = useState<'preview' | 'copy' | 'line' | 'pdf' | 'ics' | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [manualCopy, setManualCopy] = useState(false)
@@ -110,7 +111,7 @@ export default function ItinerarySharePanel({
     }
   }
 
-  async function send(target: 'copy' | 'line') {
+  async function send(target: 'copy' | 'line' | 'pdf' | 'ics') {
     if (!preview || !confirmed || !fresh || stale || busy) return
     setBusy(target)
     setError('')
@@ -121,7 +122,24 @@ export default function ItinerarySharePanel({
       if (!alive.current) return
       if (!navigator.onLine) throw new Error('目前離線，內容尚未送出。連線後請重新確認。')
       const message = itinerarySummaryText(actual)
-      if (target === 'line') {
+      if (target === 'pdf') {
+        const { downloadItineraryPdf } = await import('./itinerary-pdf')
+        if (!alive.current) return
+        const downloaded = await downloadItineraryPdf(
+          actual,
+          () => alive.current && navigator.onLine,
+        )
+        if (alive.current && downloaded) setNotice('已產生 PDF 檔案。')
+      } else if (target === 'ics') {
+        const { createItineraryIcs } = await import('./itinerary-ics')
+        if (!alive.current) return
+        const value = createItineraryIcs(actual, preview.source.calendarKeys ?? {})
+        downloadFile(
+          new Blob([value], { type: 'text/calendar;charset=utf-8' }),
+          'TripSync-itinerary.ics',
+        )
+        setNotice('已產生 ICS 檔案。')
+      } else if (target === 'line') {
         window.location.assign(lineShareUrl(message))
       } else {
         try {
@@ -285,6 +303,22 @@ export default function ItinerarySharePanel({
                 我已核對預覽，了解副本可以被轉傳
               </label>
               <div className="trip-actions">
+                <button
+                  className="button button-outlined"
+                  type="button"
+                  disabled={!confirmed || stale || busy !== null}
+                  onClick={() => void send('ics')}
+                >
+                  下載 ICS
+                </button>
+                <button
+                  className="button button-outlined"
+                  type="button"
+                  disabled={!confirmed || stale || busy !== null}
+                  onClick={() => void send('pdf')}
+                >
+                  {busy === 'pdf' ? '正在產生 PDF…' : '下載 PDF'}
+                </button>
                 <button
                   className="button button-primary"
                   type="button"

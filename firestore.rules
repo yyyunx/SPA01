@@ -1013,6 +1013,74 @@ service cloud.firestore {
         && getAfter(tripPath(tripId)).data.status == 'active';
     }
 
+    function repaymentPath(tripId, id) { return /databases/$(database)/documents/trips/$(tripId)/repayments/$(id); }
+    function repaymentStatePath(tripId) { return /databases/$(database)/documents/trips/$(tripId)/finance/repaymentState; }
+    function repaymentOpPath(tripId, id) { return /databases/$(database)/documents/trips/$(tripId)/repaymentOps/$(id); }
+    function repaymentParty(tripId, uid) {
+      let member = getAfter(tripMemberPath(tripId,uid)).data;
+      return member.status == 'active' && member.role in ['owner','editor'];
+    }
+    function repaymentParties(tripId, data) { return repaymentParty(tripId,data.fromId) && repaymentParty(tripId,data.toId); }
+    function repaymentResponder(data) { return data.reversesId == null ? request.auth.uid == data.toId : request.auth.uid in [data.fromId,data.toId] && request.auth.uid != data.requestedBy; }
+    function validRepayment(tripId, data) {
+      return data.keys().hasOnly(['fromId','toId','currency','amountMinor','paidDay','memberNames','reversesId','createdBy','createdAt','requestedBy','status','revision','updatedAt','reason','lastOperationId','lastAction'])
+        && data.fromId is string && data.toId is string && data.fromId != data.toId
+        && validCurrency(data.currency) && data.currency == getAfter(financeSettingsPath(tripId)).data.currency
+        && validMinorAmount(data.amountMinor) && data.amountMinor > 0
+        && data.paidDay is int && data.paidDay >= -719162 && data.paidDay <= 2932896
+        && data.memberNames is map && data.memberNames.keys().hasOnly([data.fromId,data.toId])
+        && validLabel(data.memberNames[data.fromId],48) && validLabel(data.memberNames[data.toId],48)
+        && data.status in ['pending','confirmed','rejected','withdrawn','voided']
+        && data.revision is int && data.revision > 0 && data.updatedAt == request.time
+        && data.reason is string && (data.reason == '' || validLabel(data.reason,300))
+        && validPlaceId(data.lastOperationId);
+    }
+    function repaymentPaired(tripId, id, data) {
+      let operation = repaymentOpPath(tripId,data.lastOperationId);
+      let counter = getAfter(repaymentStatePath(tripId)).data;
+      let op = getAfter(operation).data;
+      return !exists(operation) && counter.recordId == id && counter.operationId == data.lastOperationId && counter.updatedAt == request.time
+        && op.recordId == id && op.actorId == request.auth.uid && op.action == data.lastAction && op.revision == data.revision && op.at == request.time;
+    }
+    function validReverse(tripId, id, data) {
+      let original = get(repaymentPath(tripId,data.reversesId)).data;
+      return validPlaceId(data.reversesId) && id == 'reverse-' + data.reversesId
+        && original.status == 'confirmed' && original.reversesId == null
+        && data.fromId == original.toId && data.toId == original.fromId
+        && data.amountMinor == original.amountMinor && data.currency == original.currency && data.paidDay == original.paidDay
+        && data.memberNames == original.memberNames && request.auth.uid in [original.fromId,original.toId]
+        && data.reason != '' && repaymentParties(tripId,data);
+    }
+    function repaymentCreate(tripId, id, data) {
+      return validPlaceId(id) && validRepayment(tripId,data) && data.revision == 1 && data.status == 'pending'
+        && data.createdBy == request.auth.uid && data.requestedBy == request.auth.uid && data.createdAt == request.time
+        && repaymentPaired(tripId,id,data)
+        && (data.reversesId == null
+          ? data.lastAction == 'register' && !id.matches('^reverse-.*') && id.size() <= 120 && data.fromId == request.auth.uid && repaymentParties(tripId,data)
+            && data.memberNames[data.fromId] == get(tripMemberPath(tripId,data.fromId)).data.displayName && data.memberNames[data.toId] == get(tripMemberPath(tripId,data.toId)).data.displayName
+          : data.lastAction == 'reverse' && validReverse(tripId,id,data));
+    }
+    function repaymentUpdate(tripId, id, before, after) {
+      return validRepayment(tripId,after) && after.revision == before.revision + 1
+        && after.diff(before).affectedKeys().hasOnly(['status','revision','updatedAt','reason','lastOperationId','lastAction','requestedBy'])
+        && repaymentPaired(tripId,id,after)
+        && (before.status == 'pending' ? after.requestedBy == before.requestedBy && (
+          (after.lastAction == 'confirm' && after.status == 'confirmed' && repaymentResponder(before) && repaymentParties(tripId,before))
+          || (after.lastAction == 'reject' && after.status == 'rejected' && repaymentResponder(before))
+          || (after.lastAction == 'withdraw' && after.status == 'withdrawn' && before.requestedBy == request.auth.uid)
+          || (after.lastAction == 'void' && after.status == 'voided' && isTripOwner(tripId) && after.reason != '')
+        ) : before.status in ['rejected','withdrawn','voided'] && before.reversesId != null && after.lastAction == 'reverse' && after.status == 'pending' && after.requestedBy == request.auth.uid && validReverse(tripId,id,after));
+    }
+    function repaymentStateChange(tripId, beforeRevision, beforeCount, data) {
+      let path = repaymentPath(tripId,data.recordId);
+      let next = getAfter(path).data;
+      return data.keys().hasOnly(['revision','count','recordId','operationId','updatedAt'])
+        && data.revision is int && data.revision == beforeRevision + 1
+        && data.count is int && data.count == beforeCount + (exists(path) ? 0 : 1)
+        && next.revision == (exists(path) ? get(path).data.revision + 1 : 1)
+        && next.updatedAt == request.time && data.updatedAt == request.time && next.lastOperationId == data.operationId;
+    }
+
     function financeRosterTracksWithdrawal(tripId, uid, after) {
       let path = financeRosterPath(tripId);
       return after.status == 'active' || !exists(path) || !(uid in getAfter(path).data.activeIds);
@@ -1088,7 +1156,7 @@ service cloud.firestore {
           (isTripOwner(tripId)
           && request.resource.data.revision == resource.data.revision + 1
           && request.resource.data.expenseCount == resource.data.expenseCount
-          && (resource.data.expenseCount == 0 || request.resource.data.currency == resource.data.currency))
+          && ((resource.data.expenseCount == 0 && (!exists(repaymentStatePath(tripId)) || get(repaymentStatePath(tripId)).data.count == 0)) || request.resource.data.currency == resource.data.currency))
           || financeCounterMatchesExpense(tripId,resource.data,request.resource.data));
       }
       match /meta/financeRoster {
@@ -1101,6 +1169,28 @@ service cloud.firestore {
           && validPersonalBudget(tripId, request.resource.data, 0);
         allow update: if request.auth != null && request.auth.uid == uid && canWriteFinance(tripId)
           && validPersonalBudget(tripId, request.resource.data, resource.data.revision);
+      }
+      match /repayments/{id} {
+        allow read: if isTripPlanner(tripId);
+        allow create: if canWriteFinance(tripId) && repaymentCreate(tripId,id,request.resource.data);
+        allow update: if canWriteFinance(tripId) && repaymentUpdate(tripId,id,resource.data,request.resource.data);
+      }
+      match /repaymentOps/{id} {
+        allow read: if isTripPlanner(tripId);
+        allow create: if request.auth != null && validPlaceId(id)
+          && request.resource.data.keys().hasOnly(['recordId','actorId','action','request','reason','revision','at'])
+          && request.resource.data.actorId == request.auth.uid && request.resource.data.request is string && request.resource.data.request.size() <= 2048
+          && request.resource.data.at == request.time
+          && getAfter(repaymentPath(tripId,request.resource.data.recordId)).data.lastOperationId == id
+          && getAfter(repaymentPath(tripId,request.resource.data.recordId)).data.lastAction == request.resource.data.action
+          && getAfter(repaymentPath(tripId,request.resource.data.recordId)).data.reason == request.resource.data.reason
+          && getAfter(repaymentPath(tripId,request.resource.data.recordId)).data.revision == request.resource.data.revision
+          && getAfter(repaymentPath(tripId,request.resource.data.recordId)).data.updatedAt == request.time;
+      }
+      match /finance/repaymentState {
+        allow get: if isTripPlanner(tripId);
+        allow create: if request.auth != null && repaymentStateChange(tripId,0,0,request.resource.data);
+        allow update: if request.auth != null && repaymentStateChange(tripId,resource.data.revision,resource.data.count,request.resource.data);
       }
       match /expenses/{expenseId} {
         allow read: if isTripPlanner(tripId);

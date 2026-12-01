@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { ChartNoAxesCombined, RefreshCw } from 'lucide-react'
 import { getTripFirestore } from '../lib/firestore'
-import { readLedger } from './ledger-store'
+import { observeRepaymentRevision, readSettlementLedger } from './repayment-store'
+import type { Repayment } from './repayment-store'
+import { RepaymentPanel } from './RepaymentPanel'
 import type { Ledger } from './ledger-store'
 import { summarizeExpenses } from './settlement'
 import type { FinanceSettings } from './finance-store'
@@ -11,7 +13,7 @@ import { PersonalBudgetPanel } from './PersonalBudgetPanel'
 type Summary = ReturnType<typeof summarizeExpenses>
 type Reading =
   | { key: string; status: 'error' }
-  | { key: string; status: 'ready'; ledger: Ledger; summary: Summary }
+  | { key: string; status: 'ready'; ledger: Ledger; summary: Summary; repayments: Repayment[] }
 
 export function FinanceDashboard({
   tripId,
@@ -27,17 +29,27 @@ export function FinanceDashboard({
   const db = getTripFirestore()
   const [reading, setReading] = useState<Reading | null>(null)
   const [retry, setRetry] = useState(0)
-  const key = tripId + ':' + settings.revision + ':' + retry
+  const [repaymentRevision, setRepaymentRevision] = useState<number | null>(null)
+  useEffect(
+    () =>
+      observeRepaymentRevision(db, tripId, setRepaymentRevision, () =>
+        setRepaymentRevision(null),
+      ),
+    [db, tripId, retry],
+  )
+  const key = tripId + ':' + settings.revision + ':' + repaymentRevision + ':' + retry
   useEffect(() => {
     let current = true
-    void readLedger(db, tripId)
-      .then((ledger) => {
+    void readSettlementLedger(db, tripId)
+      .then(({ ledger, repayments }) => {
         const summary = summarizeExpenses(
           ledger.expenses,
           ledger.settings.currency,
           ledger.settings.budgetMinor,
+          repayments.records,
         )
-        if (current) setReading({ key, status: 'ready', ledger, summary })
+        if (current)
+          setReading({ key, status: 'ready', ledger, summary, repayments: repayments.records })
       })
       .catch(() => {
         if (current) setReading({ key, status: 'error' })
@@ -89,12 +101,23 @@ export function FinanceDashboard({
         />
       )}
       <PersonalBudgetPanel
-        key={`${tripId}:${viewerId}:${currency}`}
+        key={`budget:${tripId}:${viewerId}:${currency}`}
         tripId={tripId}
         uid={viewerId}
         currency={currency}
         owed={summary ? (summary.members.find(({ uid }) => uid === viewerId)?.owed ?? 0n) : null}
         canWrite={canWrite}
+      />
+      <RepaymentPanel
+        key={`repayment:${tripId}:${viewerId}:${currency}`}
+        tripId={tripId}
+        uid={viewerId}
+        currency={currency}
+        records={ready?.repayments ?? null}
+        balance={
+          summary ? (summary.members.find((m) => m.uid === viewerId)?.balance ?? 0n) : null
+        }
+        canWrite={canWrite && repaymentRevision !== null}
       />
     </section>
   )

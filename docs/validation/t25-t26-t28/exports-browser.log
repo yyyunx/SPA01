@@ -1,0 +1,13 @@
+[WebServer] (node:40048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:45708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [桌面 Chromium] › tests\e2e\itinerary-export.spec.ts:6:1 › 預覽確認後才下載實際繁中 PDF，私人資料不加入摘要 (8.7s)
+(node:42596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [手機 Chromium] › tests\e2e\itinerary-export.spec.ts:6:1 › 預覽確認後才下載實際繁中 PDF，私人資料不加入摘要 (7.8s)
+
+  2 passed (23.9s)

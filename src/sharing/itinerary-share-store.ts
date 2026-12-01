@@ -4,6 +4,8 @@ import { decodeTrip } from '../trips/trip-store'
 import { decodeSavedDay } from '../scheduling/day-store'
 import { createItinerarySummary, selectedShareDates } from './itinerary-summary'
 import type { ItinerarySummary } from './itinerary-summary'
+import { calendarUid } from './itinerary-ics'
+import type { CalendarKeys } from './itinerary-ics'
 
 export interface ItinerarySharePreview {
   source: {
@@ -11,6 +13,7 @@ export interface ItinerarySharePreview {
     uid: string
     tripUpdatedAt: Timestamp
     days: { day: number; revision: number }[]
+    calendarKeys?: CalendarKeys
   }
   summary: ItinerarySummary
 }
@@ -47,14 +50,29 @@ export async function readItineraryShare(
       if (!snapshot.exists()) throw new Error('所選日期尚未儲存共用行程，請重新選取。')
       return decodeSavedDay(snapshot.data(), snapshot.id)
     })
+    const summary = createItinerarySummary(trip, days, dates)
+    const calendarKeys = Object.fromEntries(
+      await Promise.all(
+        days.map(async (record, index) => [
+          summary.days[index].date,
+          await Promise.all(
+            record.draft.items.map(async (item) => ({
+              uid: await calendarUid(tripId, item.id),
+              revision: record.revision,
+            })),
+          ),
+        ]),
+      ),
+    )
     return {
       source: {
         tripId,
         uid,
         tripUpdatedAt: trip.updatedAt,
         days: days.map(({ day, revision }) => ({ day, revision })),
+        calendarKeys,
       },
-      summary: createItinerarySummary(trip, days, dates),
+      summary,
     }
   })
 }
@@ -73,6 +91,7 @@ export async function confirmItineraryShare(
   if (
     !actual.source.tripUpdatedAt.isEqual(source.tripUpdatedAt) ||
     JSON.stringify(actual.source.days) !== JSON.stringify(source.days) ||
+    JSON.stringify(actual.source.calendarKeys) !== JSON.stringify(source.calendarKeys) ||
     JSON.stringify(actual.summary) !== JSON.stringify(preview.summary)
   )
     throw new ItineraryShareChangedError()

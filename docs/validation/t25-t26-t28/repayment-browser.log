@@ -1,0 +1,13 @@
+[WebServer] (node:50876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:44908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [桌面 Chromium] › tests\e2e\repayment.spec.ts:4:1 › 真實雙人還款：待確認不入帳、部分及全額結清、反向更正與歷史保留 (16.0s)
+(node:40544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [手機 Chromium] › tests\e2e\repayment.spec.ts:4:1 › 真實雙人還款：待確認不入帳、部分及全額結清、反向更正與歷史保留 (15.1s)
+
+  2 passed (36.9s)

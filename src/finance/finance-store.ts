@@ -90,6 +90,13 @@ export async function saveFinanceSettings(
       throw new Error('財務設定已有新版，請重新讀取後核對。')
     if (current?.expenseCount && current.currency !== value.currency)
       throw new Error('已有支出，不能更改旅程幣別。')
+    if (
+      current &&
+      current.currency !== value.currency &&
+      (await transaction.get(doc(db, 'trips', tripId, 'finance', 'repaymentState'))).data()
+        ?.count > 0
+    )
+      throw new Error('已有還款，不能更改旅程幣別。')
     transaction.set(ref, {
       ...value,
       expenseCount: current?.expenseCount ?? 0,
