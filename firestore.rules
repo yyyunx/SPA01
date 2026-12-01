@@ -988,6 +988,13 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function validPersonalBudget(tripId, data, revision) {
+      return data.keys().hasOnly(['currency','amountMinor','revision','updatedAt'])
+        && validCurrency(data.currency) && data.currency == getAfter(financeSettingsPath(tripId)).data.currency
+        && (data.amountMinor == null || validMinorAmount(data.amountMinor))
+        && data.revision is int && data.revision == revision + 1 && data.updatedAt == request.time;
+    }
+
     function financeRosterPath(tripId) {
       return /databases/$(database)/documents/trips/$(tripId)/meta/financeRoster;
     }
@@ -1087,6 +1094,13 @@ service cloud.firestore {
       match /meta/financeRoster {
         allow get: if isActiveTripMember(tripId);
         allow create, update: if verifiedTraveler() && validFinanceRoster(tripId,request.resource.data);
+      }
+      match /personalBudgets/{uid} {
+        allow get: if request.auth != null && request.auth.uid == uid && isTripPlanner(tripId);
+        allow create: if request.auth != null && request.auth.uid == uid && canWriteFinance(tripId)
+          && validPersonalBudget(tripId, request.resource.data, 0);
+        allow update: if request.auth != null && request.auth.uid == uid && canWriteFinance(tripId)
+          && validPersonalBudget(tripId, request.resource.data, resource.data.revision);
       }
       match /expenses/{expenseId} {
         allow read: if isTripPlanner(tripId);

@@ -6,6 +6,7 @@ import type { Ledger } from './ledger-store'
 import { summarizeExpenses } from './settlement'
 import type { FinanceSettings } from './finance-store'
 import { FinanceSummary } from './FinanceSummary'
+import { PersonalBudgetPanel } from './PersonalBudgetPanel'
 
 type Summary = ReturnType<typeof summarizeExpenses>
 type Reading =
@@ -16,10 +17,12 @@ export function FinanceDashboard({
   tripId,
   viewerId,
   settings,
+  canWrite,
 }: {
   tripId: string
   viewerId: string
   settings: FinanceSettings
+  canWrite: boolean
 }) {
   const db = getTripFirestore()
   const [reading, setReading] = useState<Reading | null>(null)
@@ -85,6 +88,14 @@ export function FinanceDashboard({
           viewerId={viewerId}
         />
       )}
+      <PersonalBudgetPanel
+        key={`${tripId}:${viewerId}:${currency}`}
+        tripId={tripId}
+        uid={viewerId}
+        currency={currency}
+        owed={summary ? (summary.members.find(({ uid }) => uid === viewerId)?.owed ?? 0n) : null}
+        canWrite={canWrite}
+      />
     </section>
   )
 }

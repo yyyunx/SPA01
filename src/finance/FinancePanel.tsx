@@ -224,7 +224,14 @@ export default function FinancePanel({
           )}
         </>
       )}
-      {settings && <FinanceDashboard tripId={tripId} viewerId={viewerId} settings={settings} />}
+      {settings && (
+        <FinanceDashboard
+          tripId={tripId}
+          viewerId={viewerId}
+          settings={settings}
+          canWrite={writable}
+        />
+      )}
       {settings && (
         <ExpensePanel
           tripId={tripId}
