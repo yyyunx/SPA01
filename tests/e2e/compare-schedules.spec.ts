@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { mkdir } from 'node:fs/promises'
 import { createVerifiedAccount, loginAs } from './verified-account'
 
 test('可比較並切換多目標方案，切到少移動後仍會拒絕過期套用', async ({
@@ -6,7 +7,7 @@ test('可比較並切換多目標方案，切到少移動後仍會拒絕過期�
   page,
   request,
   isMobile,
-}) => {
+}, info) => {
   test.setTimeout(65000)
   const account = await createVerifiedAccount(request)
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
@@ -92,6 +93,10 @@ test('可比較並切換多目標方案，切到少移動後仍會拒絕過期�
   await expect(balanced).toBeChecked()
   const preview = page.getByRole('list', { name: '智慧草稿時間軸' })
   await expect(preview.getByText('長程展館', { exact: true })).toBeVisible()
+  const beforeAfter = page.getByRole('region', { name: '行程前後比較' })
+  await expect(beforeAfter.getByRole('img', { name: '原序與草稿路線示意' })).toBeVisible()
+  await mkdir('.scratch', { recursive: true })
+  await beforeAfter.screenshot({ path: `.scratch/t15-${info.project.name}-route.png` })
   if (isMobile) {
     await lessTravel.tap()
   } else {

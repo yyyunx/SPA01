@@ -1,6 +1,8 @@
 import { Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { getTripFirestore } from '../lib/firestore'
+import { BaselineComparison, BeforeAfterComparison } from './BeforeAfterComparison'
+import type { BaselinePlan } from './baseline-comparison'
 import { DayChangedError, DayReviewError, ScheduleInputsChangedError } from './day-store'
 import { scheduleCandidateLimit } from './greedy-schedule'
 import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
@@ -11,6 +13,7 @@ import { PreferenceSummary } from './PreferenceSummary'
 import { ScheduleComparison } from './ScheduleComparison'
 import {
   createSmartComparisons,
+  createBaselineComparisons,
   createSmartDraft,
   defaultScheduleSelection,
   publishSmartDraft,
@@ -193,6 +196,7 @@ export function SmartSchedulePanel({
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [fairness, setFairness] = useState(true)
   const [comparison, setComparison] = useState<SmartScheduleOption[] | null>(null)
+  const [baselines, setBaselines] = useState<BaselinePlan[] | null>(null)
   const [proposal, setProposal] = useState<SmartDraft | null>(null)
   const [error, setError] = useState('')
   const [expired, setExpired] = useState(false)
@@ -229,6 +233,7 @@ export function SmartSchedulePanel({
   function reload() {
     setProposal(null)
     setComparison(null)
+    setBaselines(null)
     setReading({ status: 'loading' })
     setError('')
     setExpired(false)
@@ -239,6 +244,7 @@ export function SmartSchedulePanel({
     if (!inputs || staleDay || expired) return
     setError('')
     try {
+      setBaselines(createBaselineComparisons(inputs, selected))
       if (fairness) {
         const outcomes = createSmartComparisons(inputs, selected, viewerId)
         setComparison(outcomes.plans)
@@ -248,6 +254,7 @@ export function SmartSchedulePanel({
         setProposal(createSmartDraft(inputs, selected))
       }
     } catch (reason) {
+      setBaselines(null)
       setComparison(null)
       setProposal(null)
       setError(reason instanceof Error ? reason.message : '目前無法產生智慧草稿。')
@@ -328,6 +335,7 @@ export function SmartSchedulePanel({
                 setFairness(event.target.checked)
                 setProposal(null)
                 setComparison(null)
+                setBaselines(null)
               }}
             />
             納入團體公平性
@@ -358,6 +366,7 @@ export function SmartSchedulePanel({
                           setSelected(next)
                           setProposal(null)
                           setComparison(null)
+                          setBaselines(null)
                         }}
                       />
                       <span>{item.name}</span>
@@ -394,6 +403,19 @@ export function SmartSchedulePanel({
       )}
       {proposal && (
         <>
+          {baselines && inputs && (
+            <>
+              <BeforeAfterComparison
+                before={inputs.original}
+                after={proposal.result}
+                candidates={inputs.candidates}
+              />
+              <details className="baseline-details">
+                <summary>四法比較與方法說明</summary>
+                <BaselineComparison plans={baselines} />
+              </details>
+            </>
+          )}
           <SmartScheduleSummary proposal={proposal} />
           <button
             className="button button-primary"

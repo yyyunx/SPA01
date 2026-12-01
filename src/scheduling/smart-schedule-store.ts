@@ -10,6 +10,7 @@ import type { Firestore } from 'firebase/firestore'
 import { decodePlace } from '../places/place-store'
 import { readPlaceVotes } from '../places/vote-store'
 import type { PlaceVote } from '../places/vote-store'
+import { compareBaselineSchedules } from './baseline-comparison'
 import { compareFairSchedules } from './compare-schedules'
 import type { SchedulePreset } from './compare-schedules'
 import {
@@ -212,6 +213,18 @@ export function createSmartDraft(
     return { ...versions, result, preferences }
   }
   return { ...versions, result: greedyWithLocalSearch(base, chosen, date) }
+}
+
+export function createBaselineComparisons(
+  inputs: SmartScheduleInputs,
+  selected: ReadonlySet<string>,
+) {
+  return compareBaselineSchedules(
+    inputs.base,
+    selectedScheduleCandidates(inputs.candidates, selected),
+    inputs.original,
+    { day: inputs.day, timeZone: inputs.timeZone },
+  )
 }
 
 export function createSmartComparisons(

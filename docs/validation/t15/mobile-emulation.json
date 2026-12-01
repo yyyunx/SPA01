@@ -1,0 +1,4699 @@
+{
+  "input": {
+    "base": {
+      "start": 540,
+      "end": 1140,
+      "mode": "walking",
+      "origin": null,
+      "destination": null,
+      "items": [
+        {
+          "id": "fixed-0",
+          "kind": "fixed",
+          "placeId": null,
+          "name": "測試固定活動 1",
+          "start": 600,
+          "minutes": 20,
+          "opening": null,
+          "location": {
+            "lat": 22.99,
+            "lng": 120.2
+          }
+        },
+        {
+          "id": "fixed-1",
+          "kind": "fixed",
+          "placeId": null,
+          "name": "測試固定活動 2",
+          "start": 720,
+          "minutes": 20,
+          "opening": null,
+          "location": {
+            "lat": 22.991999999999997,
+            "lng": 120.2
+          }
+        },
+        {
+          "id": "fixed-2",
+          "kind": "fixed",
+          "placeId": null,
+          "name": "測試固定活動 3",
+          "start": 900,
+          "minutes": 20,
+          "opening": null,
+          "location": {
+            "lat": 22.994,
+            "lng": 120.2
+          }
+        },
+        {
+          "id": "fixed-3",
+          "kind": "fixed",
+          "placeId": null,
+          "name": "測試固定活動 4",
+          "start": 1050,
+          "minutes": 20,
+          "opening": null,
+          "location": {
+            "lat": 22.996,
+            "lng": 120.2
+          }
+        }
+      ],
+      "overrides": []
+    },
+    "candidates": [
+      {
+        "item": {
+          "id": "test-1",
+          "placeId": "test-1",
+          "kind": "visit",
+          "name": "測試收藏 1",
+          "start": null,
+          "minutes": 10,
+          "opening": [
+            [
+              540,
+              1130
+            ]
+          ],
+          "location": {
+            "lat": 22.988,
+            "lng": 120.197
+          }
+        },
+        "votes": 0,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-2",
+          "placeId": "test-2",
+          "kind": "visit",
+          "name": "測試收藏 2",
+          "start": null,
+          "minutes": 15,
+          "opening": [
+            [
+              570,
+              1115
+            ]
+          ],
+          "location": {
+            "lat": 22.99,
+            "lng": 120.199
+          }
+        },
+        "votes": 1,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-3",
+          "placeId": "test-3",
+          "kind": "visit",
+          "name": "測試收藏 3",
+          "start": null,
+          "minutes": 20,
+          "opening": [
+            [
+              600,
+              1100
+            ]
+          ],
+          "location": {
+            "lat": 22.992,
+            "lng": 120.20100000000001
+          }
+        },
+        "votes": 2,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-4",
+          "placeId": "test-4",
+          "kind": "visit",
+          "name": "測試收藏 4",
+          "start": null,
+          "minutes": 25,
+          "opening": [
+            [
+              540,
+              1085
+            ]
+          ],
+          "location": {
+            "lat": 22.994,
+            "lng": 120.203
+          }
+        },
+        "votes": 3,
+        "required": true
+      },
+      {
+        "item": {
+          "id": "test-5",
+          "placeId": "test-5",
+          "kind": "visit",
+          "name": "測試收藏 5",
+          "start": null,
+          "minutes": 10,
+          "opening": [
+            [
+              570,
+              1130
+            ]
+          ],
+          "location": {
+            "lat": 22.996,
+            "lng": 120.197
+          }
+        },
+        "votes": 0,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-6",
+          "placeId": "test-6",
+          "kind": "visit",
+          "name": "測試收藏 6",
+          "start": null,
+          "minutes": 15,
+          "opening": [
+            [
+              600,
+              1115
+            ]
+          ],
+          "location": {
+            "lat": 22.988,
+            "lng": 120.199
+          }
+        },
+        "votes": 1,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-7",
+          "placeId": "test-7",
+          "kind": "visit",
+          "name": "測試收藏 7",
+          "start": null,
+          "minutes": 20,
+          "opening": [
+            [
+              540,
+              1100
+            ]
+          ],
+          "location": {
+            "lat": 22.99,
+            "lng": 120.20100000000001
+          }
+        },
+        "votes": 2,
+        "required": true
+      },
+      {
+        "item": {
+          "id": "test-8",
+          "placeId": "test-8",
+          "kind": "visit",
+          "name": "測試收藏 8",
+          "start": null,
+          "minutes": 25,
+          "opening": [
+            [
+              570,
+              1085
+            ]
+          ],
+          "location": {
+            "lat": 22.992,
+            "lng": 120.203
+          }
+        },
+        "votes": 3,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-9",
+          "placeId": "test-9",
+          "kind": "visit",
+          "name": "測試收藏 9",
+          "start": null,
+          "minutes": 10,
+          "opening": [
+            [
+              600,
+              1130
+            ]
+          ],
+          "location": {
+            "lat": 22.994,
+            "lng": 120.197
+          }
+        },
+        "votes": 0,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-10",
+          "placeId": "test-10",
+          "kind": "visit",
+          "name": "測試收藏 10",
+          "start": null,
+          "minutes": 15,
+          "opening": [
+            [
+              540,
+              1115
+            ]
+          ],
+          "location": {
+            "lat": 22.996,
+            "lng": 120.199
+          }
+        },
+        "votes": 1,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-11",
+          "placeId": "test-11",
+          "kind": "visit",
+          "name": "測試收藏 11",
+          "start": null,
+          "minutes": 20,
+          "opening": [
+            [
+              570,
+              1100
+            ]
+          ],
+          "location": {
+            "lat": 22.988,
+            "lng": 120.20100000000001
+          }
+        },
+        "votes": 2,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-12",
+          "placeId": "test-12",
+          "kind": "visit",
+          "name": "測試收藏 12",
+          "start": null,
+          "minutes": 25,
+          "opening": [
+            [
+              600,
+              1085
+            ]
+          ],
+          "location": {
+            "lat": 22.99,
+            "lng": 120.203
+          }
+        },
+        "votes": 3,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-13",
+          "placeId": "test-13",
+          "kind": "visit",
+          "name": "測試收藏 13",
+          "start": null,
+          "minutes": 10,
+          "opening": [
+            [
+              540,
+              1130
+            ]
+          ],
+          "location": {
+            "lat": 22.992,
+            "lng": 120.197
+          }
+        },
+        "votes": 0,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-14",
+          "placeId": "test-14",
+          "kind": "visit",
+          "name": "測試收藏 14",
+          "start": null,
+          "minutes": 15,
+          "opening": [
+            [
+              570,
+              1115
+            ]
+          ],
+          "location": {
+            "lat": 22.994,
+            "lng": 120.199
+          }
+        },
+        "votes": 1,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-15",
+          "placeId": "test-15",
+          "kind": "visit",
+          "name": "測試收藏 15",
+          "start": null,
+          "minutes": 20,
+          "opening": [
+            [
+              600,
+              1100
+            ]
+          ],
+          "location": {
+            "lat": 22.996,
+            "lng": 120.20100000000001
+          }
+        },
+        "votes": 2,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-16",
+          "placeId": "test-16",
+          "kind": "visit",
+          "name": "測試收藏 16",
+          "start": null,
+          "minutes": 25,
+          "opening": [
+            [
+              540,
+              1085
+            ]
+          ],
+          "location": {
+            "lat": 22.988,
+            "lng": 120.203
+          }
+        },
+        "votes": 3,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-17",
+          "placeId": "test-17",
+          "kind": "visit",
+          "name": "測試收藏 17",
+          "start": null,
+          "minutes": 10,
+          "opening": [
+            [
+              570,
+              1130
+            ]
+          ],
+          "location": {
+            "lat": 22.99,
+            "lng": 120.197
+          }
+        },
+        "votes": 0,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-18",
+          "placeId": "test-18",
+          "kind": "visit",
+          "name": "測試收藏 18",
+          "start": null,
+          "minutes": 15,
+          "opening": [
+            [
+              600,
+              1115
+            ]
+          ],
+          "location": {
+            "lat": 22.992,
+            "lng": 120.199
+          }
+        },
+        "votes": 1,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-19",
+          "placeId": "test-19",
+          "kind": "visit",
+          "name": "測試收藏 19",
+          "start": null,
+          "minutes": 20,
+          "opening": [
+            [
+              540,
+              1100
+            ]
+          ],
+          "location": {
+            "lat": 22.994,
+            "lng": 120.20100000000001
+          }
+        },
+        "votes": 2,
+        "required": false
+      },
+      {
+        "item": {
+          "id": "test-20",
+          "placeId": "test-20",
+          "kind": "visit",
+          "name": "測試收藏 20",
+          "start": null,
+          "minutes": 25,
+          "opening": [
+            [
+              570,
+              1085
+            ]
+          ],
+          "location": {
+            "lat": 22.996,
+            "lng": 120.203
+          }
+        },
+        "votes": 3,
+        "required": false
+      }
+    ],
+    "original": {
+      "start": 540,
+      "end": 1140,
+      "mode": "walking",
+      "origin": null,
+      "destination": null,
+      "items": [
+        {
+          "id": "test-1",
+          "placeId": "test-1",
+          "kind": "visit",
+          "name": "測試收藏 1",
+          "start": null,
+          "minutes": 10,
+          "opening": [
+            [
+              540,
+              1130
+            ]
+          ],
+          "location": {
+            "lat": 22.988,
+            "lng": 120.197
+          }
+        },
+        {
+          "id": "test-2",
+          "placeId": "test-2",
+          "kind": "visit",
+          "name": "測試收藏 2",
+          "start": null,
+          "minutes": 15,
+          "opening": [
+            [
+              570,
+              1115
+            ]
+          ],
+          "location": {
+            "lat": 22.99,
+            "lng": 120.199
+          }
+        },
+        {
+          "id": "test-3",
+          "placeId": "test-3",
+          "kind": "visit",
+          "name": "測試收藏 3",
+          "start": null,
+          "minutes": 20,
+          "opening": [
+            [
+              600,
+              1100
+            ]
+          ],
+          "location": {
+            "lat": 22.992,
+            "lng": 120.20100000000001
+          }
+        },
+        {
+          "id": "test-4",
+          "placeId": "test-4",
+          "kind": "visit",
+          "name": "測試收藏 4",
+          "start": null,
+          "minutes": 25,
+          "opening": [
+            [
+              540,
+              1085
+            ]
+          ],
+          "location": {
+            "lat": 22.994,
+            "lng": 120.203
+          }
+        },
+        {
+          "id": "fixed-0",
+          "kind": "fixed",
+          "placeId": null,
+          "name": "測試固定活動 1",
+          "start": 600,
+          "minutes": 20,
+          "opening": null,
+          "location": {
+            "lat": 22.99,
+            "lng": 120.2
+          }
+        },
+        {
+          "id": "fixed-1",
+          "kind": "fixed",
+          "placeId": null,
+          "name": "測試固定活動 2",
+          "start": 720,
+          "minutes": 20,
+          "opening": null,
+          "location": {
+            "lat": 22.991999999999997,
+            "lng": 120.2
+          }
+        },
+        {
+          "id": "fixed-2",
+          "kind": "fixed",
+          "placeId": null,
+          "name": "測試固定活動 3",
+          "start": 900,
+          "minutes": 20,
+          "opening": null,
+          "location": {
+            "lat": 22.994,
+            "lng": 120.2
+          }
+        },
+        {
+          "id": "fixed-3",
+          "kind": "fixed",
+          "placeId": null,
+          "name": "測試固定活動 4",
+          "start": 1050,
+          "minutes": 20,
+          "opening": null,
+          "location": {
+            "lat": 22.996,
+            "lng": 120.2
+          }
+        }
+      ],
+      "overrides": []
+    },
+    "date": {
+      "day": 20791,
+      "timeZone": "Asia/Taipei"
+    }
+  },
+  "output": [
+    {
+      "method": "manual",
+      "draft": {
+        "start": 540,
+        "end": 1140,
+        "mode": "walking",
+        "origin": null,
+        "destination": null,
+        "items": [
+          {
+            "id": "test-1",
+            "placeId": "test-1",
+            "kind": "visit",
+            "name": "測試收藏 1",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.197
+            }
+          },
+          {
+            "id": "test-2",
+            "placeId": "test-2",
+            "kind": "visit",
+            "name": "測試收藏 2",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-3",
+            "placeId": "test-3",
+            "kind": "visit",
+            "name": "測試收藏 3",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "test-4",
+            "placeId": "test-4",
+            "kind": "visit",
+            "name": "測試收藏 4",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "fixed-0",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 1",
+            "start": 600,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.99,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "fixed-1",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 2",
+            "start": 720,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.991999999999997,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "fixed-2",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 3",
+            "start": 900,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.994,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "fixed-3",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 4",
+            "start": 1050,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.996,
+              "lng": 120.2
+            }
+          }
+        ],
+        "overrides": []
+      },
+      "evaluation": {
+        "rows": [
+          {
+            "id": "test-1",
+            "placeId": "test-1",
+            "kind": "visit",
+            "name": "測試收藏 1",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.197
+            },
+            "itemId": "test-1",
+            "arrives": 540,
+            "starts": 540,
+            "ends": 550,
+            "travelMinutes": 0,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 0,
+              "meters": null,
+              "source": "omitted"
+            }
+          },
+          {
+            "id": "test-2",
+            "placeId": "test-2",
+            "kind": "visit",
+            "name": "測試收藏 2",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.199
+            },
+            "itemId": "test-2",
+            "arrives": 560,
+            "starts": 570,
+            "ends": 585,
+            "travelMinutes": 10,
+            "waitMinutes": 10,
+            "transit": {
+              "minutes": 10,
+              "meters": 302.27619302427775,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-3",
+            "placeId": "test-3",
+            "kind": "visit",
+            "name": "測試收藏 3",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-3",
+            "arrives": 595,
+            "starts": 600,
+            "ends": 620,
+            "travelMinutes": 10,
+            "waitMinutes": 5,
+            "transit": {
+              "minutes": 10,
+              "meters": 302.27413953041855,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-4",
+            "placeId": "test-4",
+            "kind": "visit",
+            "name": "測試收藏 4",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.203
+            },
+            "itemId": "test-4",
+            "arrives": 630,
+            "starts": 630,
+            "ends": 655,
+            "travelMinutes": 10,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 10,
+              "meters": 302.27208588152183,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-0",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 1",
+            "start": 600,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.99,
+              "lng": 120.2
+            },
+            "itemId": "fixed-0",
+            "arrives": 669,
+            "starts": 600,
+            "ends": 620,
+            "travelMinutes": 14,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 14,
+              "meters": 540.491210893237,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-1",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 2",
+            "start": 720,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.991999999999997,
+              "lng": 120.2
+            },
+            "itemId": "fixed-1",
+            "arrives": 664,
+            "starts": 720,
+            "ends": 740,
+            "travelMinutes": 9,
+            "waitMinutes": 56,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-2",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 3",
+            "start": 900,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.994,
+              "lng": 120.2
+            },
+            "itemId": "fixed-2",
+            "arrives": 749,
+            "starts": 900,
+            "ends": 920,
+            "travelMinutes": 9,
+            "waitMinutes": 151,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046733758,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-3",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 4",
+            "start": 1050,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.996,
+              "lng": 120.2
+            },
+            "itemId": "fixed-3",
+            "arrives": 929,
+            "starts": 1050,
+            "ends": 1070,
+            "travelMinutes": 9,
+            "waitMinutes": 121,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          }
+        ],
+        "issues": [
+          {
+            "code": "overlap",
+            "itemId": "fixed-0",
+            "from": "test-4",
+            "hard": true
+          }
+        ],
+        "totalTravel": 71,
+        "totalWait": 343,
+        "finish": 1070,
+        "finalLeg": {
+          "minutes": 0,
+          "meters": null,
+          "source": "omitted"
+        },
+        "canSave": false
+      },
+      "unplaced": [
+        {
+          "id": "test-10",
+          "name": "測試收藏 10",
+          "required": false,
+          "reasons": [
+            "overlap"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-11",
+          "name": "測試收藏 11",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "closed"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-11",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-12",
+          "name": "測試收藏 12",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-1",
+              "from": "fixed-0",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-12",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-13",
+          "name": "測試收藏 13",
+          "required": false,
+          "reasons": [
+            "overlap"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-14",
+          "name": "測試收藏 14",
+          "required": false,
+          "reasons": [
+            "overlap"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-15",
+          "name": "測試收藏 15",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-1",
+              "from": "fixed-0",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-16",
+          "name": "測試收藏 16",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "closed"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-16",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-17",
+          "name": "測試收藏 17",
+          "required": false,
+          "reasons": [
+            "overlap"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-18",
+          "name": "測試收藏 18",
+          "required": false,
+          "reasons": [
+            "overlap"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-19",
+          "name": "測試收藏 19",
+          "required": false,
+          "reasons": [
+            "overlap"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-20",
+          "name": "測試收藏 20",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-1",
+              "from": "fixed-0",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-20",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-5",
+          "name": "測試收藏 5",
+          "required": false,
+          "reasons": [
+            "overlap"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-6",
+          "name": "測試收藏 6",
+          "required": false,
+          "reasons": [
+            "overlap"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-7",
+          "name": "測試收藏 7",
+          "required": true,
+          "reasons": [
+            "overlap",
+            "closed"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-7",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-8",
+          "name": "測試收藏 8",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-1",
+              "from": "fixed-0",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-8",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-9",
+          "name": "測試收藏 9",
+          "required": false,
+          "reasons": [
+            "overlap"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "travel": 71,
+        "wait": 343,
+        "visits": 4,
+        "activities": 8,
+        "required": 1,
+        "votes": 6,
+        "highVotes": 2,
+        "conflicts": 1
+      },
+      "delta": {
+        "travel": 0,
+        "wait": 0,
+        "visits": 0,
+        "activities": 0,
+        "required": 0,
+        "votes": 0,
+        "highVotes": 0,
+        "conflicts": 0
+      },
+      "canApply": false
+    },
+    {
+      "method": "nearest",
+      "draft": {
+        "start": 540,
+        "end": 1140,
+        "mode": "walking",
+        "origin": null,
+        "destination": null,
+        "items": [
+          {
+            "id": "test-4",
+            "placeId": "test-4",
+            "kind": "visit",
+            "name": "測試收藏 4",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "fixed-0",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 1",
+            "start": 600,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.99,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-7",
+            "placeId": "test-7",
+            "kind": "visit",
+            "name": "測試收藏 7",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "test-11",
+            "placeId": "test-11",
+            "kind": "visit",
+            "name": "測試收藏 11",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                570,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "test-6",
+            "placeId": "test-6",
+            "kind": "visit",
+            "name": "測試收藏 6",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                600,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "fixed-1",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 2",
+            "start": 720,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.991999999999997,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-18",
+            "placeId": "test-18",
+            "kind": "visit",
+            "name": "測試收藏 18",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                600,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-13",
+            "placeId": "test-13",
+            "kind": "visit",
+            "name": "測試收藏 13",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.197
+            }
+          },
+          {
+            "id": "test-17",
+            "placeId": "test-17",
+            "kind": "visit",
+            "name": "測試收藏 17",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                570,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.197
+            }
+          },
+          {
+            "id": "test-1",
+            "placeId": "test-1",
+            "kind": "visit",
+            "name": "測試收藏 1",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.197
+            }
+          },
+          {
+            "id": "test-2",
+            "placeId": "test-2",
+            "kind": "visit",
+            "name": "測試收藏 2",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-3",
+            "placeId": "test-3",
+            "kind": "visit",
+            "name": "測試收藏 3",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "fixed-2",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 3",
+            "start": 900,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.994,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-14",
+            "placeId": "test-14",
+            "kind": "visit",
+            "name": "測試收藏 14",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-10",
+            "placeId": "test-10",
+            "kind": "visit",
+            "name": "測試收藏 10",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                540,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-15",
+            "placeId": "test-15",
+            "kind": "visit",
+            "name": "測試收藏 15",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "test-19",
+            "placeId": "test-19",
+            "kind": "visit",
+            "name": "測試收藏 19",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "fixed-3",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 4",
+            "start": 1050,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.996,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-5",
+            "placeId": "test-5",
+            "kind": "visit",
+            "name": "測試收藏 5",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                570,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.197
+            }
+          },
+          {
+            "id": "test-9",
+            "placeId": "test-9",
+            "kind": "visit",
+            "name": "測試收藏 9",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                600,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.197
+            }
+          }
+        ],
+        "overrides": []
+      },
+      "evaluation": {
+        "rows": [
+          {
+            "id": "test-4",
+            "placeId": "test-4",
+            "kind": "visit",
+            "name": "測試收藏 4",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.203
+            },
+            "itemId": "test-4",
+            "arrives": 540,
+            "starts": 540,
+            "ends": 565,
+            "travelMinutes": 0,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 0,
+              "meters": null,
+              "source": "omitted"
+            }
+          },
+          {
+            "id": "fixed-0",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 1",
+            "start": 600,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.99,
+              "lng": 120.2
+            },
+            "itemId": "fixed-0",
+            "arrives": 579,
+            "starts": 600,
+            "ends": 620,
+            "travelMinutes": 14,
+            "waitMinutes": 21,
+            "transit": {
+              "minutes": 14,
+              "meters": 540.491210893237,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-7",
+            "placeId": "test-7",
+            "kind": "visit",
+            "name": "測試收藏 7",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-7",
+            "arrives": 627,
+            "starts": 627,
+            "ends": 647,
+            "travelMinutes": 7,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36319247446845,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-11",
+            "placeId": "test-11",
+            "kind": "visit",
+            "name": "測試收藏 11",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                570,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-11",
+            "arrives": 656,
+            "starts": 656,
+            "ends": 676,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-6",
+            "placeId": "test-6",
+            "kind": "visit",
+            "name": "測試收藏 6",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                600,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.199
+            },
+            "itemId": "test-6",
+            "arrives": 685,
+            "starts": 685,
+            "ends": 700,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.729416775075,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-1",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 2",
+            "start": 720,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.991999999999997,
+              "lng": 120.2
+            },
+            "itemId": "fixed-1",
+            "arrives": 712,
+            "starts": 720,
+            "ends": 740,
+            "travelMinutes": 12,
+            "waitMinutes": 8,
+            "transit": {
+              "minutes": 12,
+              "meters": 456.4074463207858,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-18",
+            "placeId": "test-18",
+            "kind": "visit",
+            "name": "測試收藏 18",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                600,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.199
+            },
+            "itemId": "test-18",
+            "arrives": 747,
+            "starts": 747,
+            "ends": 762,
+            "travelMinutes": 7,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36167643607843,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-13",
+            "placeId": "test-13",
+            "kind": "visit",
+            "name": "測試收藏 13",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.197
+            },
+            "itemId": "test-13",
+            "arrives": 771,
+            "starts": 771,
+            "ends": 781,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.7233528695129,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-17",
+            "placeId": "test-17",
+            "kind": "visit",
+            "name": "測試收藏 17",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                570,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.197
+            },
+            "itemId": "test-17",
+            "arrives": 790,
+            "starts": 790,
+            "ends": 800,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046733758,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-1",
+            "placeId": "test-1",
+            "kind": "visit",
+            "name": "測試收藏 1",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.197
+            },
+            "itemId": "test-1",
+            "arrives": 809,
+            "starts": 809,
+            "ends": 819,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-2",
+            "placeId": "test-2",
+            "kind": "visit",
+            "name": "測試收藏 2",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.199
+            },
+            "itemId": "test-2",
+            "arrives": 829,
+            "starts": 829,
+            "ends": 844,
+            "travelMinutes": 10,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 10,
+              "meters": 302.27619302427775,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-3",
+            "placeId": "test-3",
+            "kind": "visit",
+            "name": "測試收藏 3",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-3",
+            "arrives": 854,
+            "starts": 854,
+            "ends": 874,
+            "travelMinutes": 10,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 10,
+              "meters": 302.27413953041855,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-2",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 3",
+            "start": 900,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.994,
+              "lng": 120.2
+            },
+            "itemId": "fixed-2",
+            "arrives": 883,
+            "starts": 900,
+            "ends": 920,
+            "travelMinutes": 9,
+            "waitMinutes": 17,
+            "transit": {
+              "minutes": 9,
+              "meters": 244.81654576528635,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-14",
+            "placeId": "test-14",
+            "kind": "visit",
+            "name": "測試收藏 14",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.199
+            },
+            "itemId": "test-14",
+            "arrives": 927,
+            "starts": 927,
+            "ends": 942,
+            "travelMinutes": 7,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36016027296384,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-10",
+            "placeId": "test-10",
+            "kind": "visit",
+            "name": "測試收藏 10",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                540,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.199
+            },
+            "itemId": "test-10",
+            "arrives": 951,
+            "starts": 951,
+            "ends": 966,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-15",
+            "placeId": "test-15",
+            "kind": "visit",
+            "name": "測試收藏 15",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-15",
+            "arrives": 975,
+            "starts": 975,
+            "ends": 995,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.71728796906328,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-19",
+            "placeId": "test-19",
+            "kind": "visit",
+            "name": "測試收藏 19",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-19",
+            "arrives": 1004,
+            "starts": 1004,
+            "ends": 1024,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-3",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 4",
+            "start": 1050,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.996,
+              "lng": 120.2
+            },
+            "itemId": "fixed-3",
+            "arrives": 1033,
+            "starts": 1050,
+            "ends": 1070,
+            "travelMinutes": 9,
+            "waitMinutes": 17,
+            "transit": {
+              "minutes": 9,
+              "meters": 244.81591181596224,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-5",
+            "placeId": "test-5",
+            "kind": "visit",
+            "name": "測試收藏 5",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                570,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.197
+            },
+            "itemId": "test-5",
+            "arrives": 1080,
+            "starts": 1080,
+            "ends": 1090,
+            "travelMinutes": 10,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 10,
+              "meters": 307.07593194916615,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-9",
+            "placeId": "test-9",
+            "kind": "visit",
+            "name": "測試收藏 9",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                600,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.197
+            },
+            "itemId": "test-9",
+            "arrives": 1099,
+            "starts": 1099,
+            "ends": 1109,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          }
+        ],
+        "issues": [],
+        "totalTravel": 176,
+        "totalWait": 63,
+        "finish": 1109,
+        "finalLeg": {
+          "minutes": 0,
+          "meters": null,
+          "source": "omitted"
+        },
+        "canSave": true
+      },
+      "unplaced": [
+        {
+          "id": "test-12",
+          "name": "測試收藏 12",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-12",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-5",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-16",
+          "name": "測試收藏 16",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-16",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-5",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-20",
+          "name": "測試收藏 20",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-1",
+              "from": "test-6",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-20",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-9",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-8",
+          "name": "測試收藏 8",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-4",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-1",
+              "from": "test-6",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-8",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-9",
+              "hard": true
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "travel": 176,
+        "wait": 63,
+        "visits": 16,
+        "activities": 20,
+        "required": 2,
+        "votes": 18,
+        "highVotes": 6,
+        "conflicts": 0
+      },
+      "delta": {
+        "travel": 105,
+        "wait": -280,
+        "visits": 12,
+        "activities": 12,
+        "required": 1,
+        "votes": 12,
+        "highVotes": 4,
+        "conflicts": -1
+      },
+      "canApply": true
+    },
+    {
+      "method": "greedy",
+      "draft": {
+        "start": 540,
+        "end": 1140,
+        "mode": "walking",
+        "origin": null,
+        "destination": null,
+        "items": [
+          {
+            "id": "test-7",
+            "placeId": "test-7",
+            "kind": "visit",
+            "name": "測試收藏 7",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "test-11",
+            "placeId": "test-11",
+            "kind": "visit",
+            "name": "測試收藏 11",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                570,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "fixed-0",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 1",
+            "start": 600,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.99,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-2",
+            "placeId": "test-2",
+            "kind": "visit",
+            "name": "測試收藏 2",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-16",
+            "placeId": "test-16",
+            "kind": "visit",
+            "name": "測試收藏 16",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "test-3",
+            "placeId": "test-3",
+            "kind": "visit",
+            "name": "測試收藏 3",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "fixed-1",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 2",
+            "start": 720,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.991999999999997,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-12",
+            "placeId": "test-12",
+            "kind": "visit",
+            "name": "測試收藏 12",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                600,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "test-8",
+            "placeId": "test-8",
+            "kind": "visit",
+            "name": "測試收藏 8",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                570,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "test-4",
+            "placeId": "test-4",
+            "kind": "visit",
+            "name": "測試收藏 4",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "test-20",
+            "placeId": "test-20",
+            "kind": "visit",
+            "name": "測試收藏 20",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                570,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "fixed-2",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 3",
+            "start": 900,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.994,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-14",
+            "placeId": "test-14",
+            "kind": "visit",
+            "name": "測試收藏 14",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-19",
+            "placeId": "test-19",
+            "kind": "visit",
+            "name": "測試收藏 19",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "test-15",
+            "placeId": "test-15",
+            "kind": "visit",
+            "name": "測試收藏 15",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "test-10",
+            "placeId": "test-10",
+            "kind": "visit",
+            "name": "測試收藏 10",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                540,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "fixed-3",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 4",
+            "start": 1050,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.996,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-18",
+            "placeId": "test-18",
+            "kind": "visit",
+            "name": "測試收藏 18",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                600,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-13",
+            "placeId": "test-13",
+            "kind": "visit",
+            "name": "測試收藏 13",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.197
+            }
+          }
+        ],
+        "overrides": []
+      },
+      "evaluation": {
+        "rows": [
+          {
+            "id": "test-7",
+            "placeId": "test-7",
+            "kind": "visit",
+            "name": "測試收藏 7",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-7",
+            "arrives": 540,
+            "starts": 540,
+            "ends": 560,
+            "travelMinutes": 0,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 0,
+              "meters": null,
+              "source": "omitted"
+            }
+          },
+          {
+            "id": "test-11",
+            "placeId": "test-11",
+            "kind": "visit",
+            "name": "測試收藏 11",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                570,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-11",
+            "arrives": 569,
+            "starts": 570,
+            "ends": 590,
+            "travelMinutes": 9,
+            "waitMinutes": 1,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-0",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 1",
+            "start": 600,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.99,
+              "lng": 120.2
+            },
+            "itemId": "fixed-0",
+            "arrives": 599,
+            "starts": 600,
+            "ends": 620,
+            "travelMinutes": 9,
+            "waitMinutes": 1,
+            "transit": {
+              "minutes": 9,
+              "meters": 244.81781353073063,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-2",
+            "placeId": "test-2",
+            "kind": "visit",
+            "name": "測試收藏 2",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.199
+            },
+            "itemId": "test-2",
+            "arrives": 627,
+            "starts": 627,
+            "ends": 642,
+            "travelMinutes": 7,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36319247446845,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-16",
+            "placeId": "test-16",
+            "kind": "visit",
+            "name": "測試收藏 16",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.203
+            },
+            "itemId": "test-16",
+            "arrives": 654,
+            "starts": 654,
+            "ends": 679,
+            "travelMinutes": 12,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 12,
+              "meters": 465.95218322577443,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-3",
+            "placeId": "test-3",
+            "kind": "visit",
+            "name": "測試收藏 3",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-3",
+            "arrives": 692,
+            "starts": 692,
+            "ends": 712,
+            "travelMinutes": 13,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 13,
+              "meters": 489.634993191217,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-1",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 2",
+            "start": 720,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.991999999999997,
+              "lng": 120.2
+            },
+            "itemId": "fixed-1",
+            "arrives": 719,
+            "starts": 720,
+            "ends": 740,
+            "travelMinutes": 7,
+            "waitMinutes": 1,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36167643607843,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-12",
+            "placeId": "test-12",
+            "kind": "visit",
+            "name": "測試收藏 12",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                600,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.203
+            },
+            "itemId": "test-12",
+            "arrives": 751,
+            "starts": 751,
+            "ends": 776,
+            "travelMinutes": 11,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 11,
+              "meters": 379.15695347859344,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-8",
+            "placeId": "test-8",
+            "kind": "visit",
+            "name": "測試收藏 8",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                570,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.203
+            },
+            "itemId": "test-8",
+            "arrives": 785,
+            "starts": 785,
+            "ends": 810,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046733758,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-4",
+            "placeId": "test-4",
+            "kind": "visit",
+            "name": "測試收藏 4",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.203
+            },
+            "itemId": "test-4",
+            "arrives": 819,
+            "starts": 819,
+            "ends": 844,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-20",
+            "placeId": "test-20",
+            "kind": "visit",
+            "name": "測試收藏 20",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                570,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.203
+            },
+            "itemId": "test-20",
+            "arrives": 853,
+            "starts": 853,
+            "ends": 878,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-2",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 3",
+            "start": 900,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.994,
+              "lng": 120.2
+            },
+            "itemId": "fixed-2",
+            "arrives": 889,
+            "starts": 900,
+            "ends": 920,
+            "travelMinutes": 11,
+            "waitMinutes": 11,
+            "transit": {
+              "minutes": 11,
+              "meters": 379.1495856790741,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-14",
+            "placeId": "test-14",
+            "kind": "visit",
+            "name": "測試收藏 14",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.199
+            },
+            "itemId": "test-14",
+            "arrives": 927,
+            "starts": 927,
+            "ends": 942,
+            "travelMinutes": 7,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36016027296384,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-19",
+            "placeId": "test-19",
+            "kind": "visit",
+            "name": "測試收藏 19",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-19",
+            "arrives": 951,
+            "starts": 951,
+            "ends": 971,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.72032054473817,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-15",
+            "placeId": "test-15",
+            "kind": "visit",
+            "name": "測試收藏 15",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-15",
+            "arrives": 980,
+            "starts": 980,
+            "ends": 1000,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-10",
+            "placeId": "test-10",
+            "kind": "visit",
+            "name": "測試收藏 10",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                540,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.199
+            },
+            "itemId": "test-10",
+            "arrives": 1009,
+            "starts": 1009,
+            "ends": 1024,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.71728796906328,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-3",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 4",
+            "start": 1050,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.996,
+              "lng": 120.2
+            },
+            "itemId": "fixed-3",
+            "arrives": 1031,
+            "starts": 1050,
+            "ends": 1070,
+            "travelMinutes": 7,
+            "waitMinutes": 19,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.3586439851265,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-18",
+            "placeId": "test-18",
+            "kind": "visit",
+            "name": "測試收藏 18",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                600,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.199
+            },
+            "itemId": "test-18",
+            "arrives": 1082,
+            "starts": 1082,
+            "ends": 1097,
+            "travelMinutes": 12,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 12,
+              "meters": 456.40676626733114,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-13",
+            "placeId": "test-13",
+            "kind": "visit",
+            "name": "測試收藏 13",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.197
+            },
+            "itemId": "test-13",
+            "arrives": 1106,
+            "starts": 1106,
+            "ends": 1116,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.7233528695129,
+              "source": "estimate"
+            }
+          }
+        ],
+        "issues": [],
+        "totalTravel": 168,
+        "totalWait": 33,
+        "finish": 1116,
+        "finalLeg": {
+          "minutes": 0,
+          "meters": null,
+          "source": "omitted"
+        },
+        "canSave": true
+      },
+      "unplaced": [
+        {
+          "id": "test-1",
+          "name": "測試收藏 1",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-13",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-17",
+          "name": "測試收藏 17",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-3",
+              "from": "test-17",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-13",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-5",
+          "name": "測試收藏 5",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-1",
+              "from": "test-3",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-13",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-6",
+          "name": "測試收藏 6",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-13",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-9",
+          "name": "測試收藏 9",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-3",
+              "from": "test-10",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "travel": 168,
+        "wait": 33,
+        "visits": 15,
+        "activities": 19,
+        "required": 2,
+        "votes": 29,
+        "highVotes": 10,
+        "conflicts": 0
+      },
+      "delta": {
+        "travel": 97,
+        "wait": -310,
+        "visits": 11,
+        "activities": 11,
+        "required": 1,
+        "votes": 23,
+        "highVotes": 8,
+        "conflicts": -1
+      },
+      "canApply": true
+    },
+    {
+      "method": "local",
+      "draft": {
+        "start": 540,
+        "end": 1140,
+        "mode": "walking",
+        "origin": null,
+        "destination": null,
+        "items": [
+          {
+            "id": "test-7",
+            "placeId": "test-7",
+            "kind": "visit",
+            "name": "測試收藏 7",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "test-11",
+            "placeId": "test-11",
+            "kind": "visit",
+            "name": "測試收藏 11",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                570,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "fixed-0",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 1",
+            "start": 600,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.99,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-2",
+            "placeId": "test-2",
+            "kind": "visit",
+            "name": "測試收藏 2",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-16",
+            "placeId": "test-16",
+            "kind": "visit",
+            "name": "測試收藏 16",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "test-3",
+            "placeId": "test-3",
+            "kind": "visit",
+            "name": "測試收藏 3",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "fixed-1",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 2",
+            "start": 720,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.991999999999997,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-12",
+            "placeId": "test-12",
+            "kind": "visit",
+            "name": "測試收藏 12",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                600,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "test-8",
+            "placeId": "test-8",
+            "kind": "visit",
+            "name": "測試收藏 8",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                570,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "test-4",
+            "placeId": "test-4",
+            "kind": "visit",
+            "name": "測試收藏 4",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "test-19",
+            "placeId": "test-19",
+            "kind": "visit",
+            "name": "測試收藏 19",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "fixed-2",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 3",
+            "start": 900,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.994,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-14",
+            "placeId": "test-14",
+            "kind": "visit",
+            "name": "測試收藏 14",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-20",
+            "placeId": "test-20",
+            "kind": "visit",
+            "name": "測試收藏 20",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                570,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.203
+            }
+          },
+          {
+            "id": "test-15",
+            "placeId": "test-15",
+            "kind": "visit",
+            "name": "測試收藏 15",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.20100000000001
+            }
+          },
+          {
+            "id": "test-10",
+            "placeId": "test-10",
+            "kind": "visit",
+            "name": "測試收藏 10",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                540,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "fixed-3",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 4",
+            "start": 1050,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.996,
+              "lng": 120.2
+            }
+          },
+          {
+            "id": "test-18",
+            "placeId": "test-18",
+            "kind": "visit",
+            "name": "測試收藏 18",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                600,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.199
+            }
+          },
+          {
+            "id": "test-13",
+            "placeId": "test-13",
+            "kind": "visit",
+            "name": "測試收藏 13",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.197
+            }
+          }
+        ],
+        "overrides": []
+      },
+      "evaluation": {
+        "rows": [
+          {
+            "id": "test-7",
+            "placeId": "test-7",
+            "kind": "visit",
+            "name": "測試收藏 7",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-7",
+            "arrives": 540,
+            "starts": 540,
+            "ends": 560,
+            "travelMinutes": 0,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 0,
+              "meters": null,
+              "source": "omitted"
+            }
+          },
+          {
+            "id": "test-11",
+            "placeId": "test-11",
+            "kind": "visit",
+            "name": "測試收藏 11",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                570,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-11",
+            "arrives": 569,
+            "starts": 570,
+            "ends": 590,
+            "travelMinutes": 9,
+            "waitMinutes": 1,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-0",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 1",
+            "start": 600,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.99,
+              "lng": 120.2
+            },
+            "itemId": "fixed-0",
+            "arrives": 599,
+            "starts": 600,
+            "ends": 620,
+            "travelMinutes": 9,
+            "waitMinutes": 1,
+            "transit": {
+              "minutes": 9,
+              "meters": 244.81781353073063,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-2",
+            "placeId": "test-2",
+            "kind": "visit",
+            "name": "測試收藏 2",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.199
+            },
+            "itemId": "test-2",
+            "arrives": 627,
+            "starts": 627,
+            "ends": 642,
+            "travelMinutes": 7,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36319247446845,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-16",
+            "placeId": "test-16",
+            "kind": "visit",
+            "name": "測試收藏 16",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.988,
+              "lng": 120.203
+            },
+            "itemId": "test-16",
+            "arrives": 654,
+            "starts": 654,
+            "ends": 679,
+            "travelMinutes": 12,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 12,
+              "meters": 465.95218322577443,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-3",
+            "placeId": "test-3",
+            "kind": "visit",
+            "name": "測試收藏 3",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-3",
+            "arrives": 692,
+            "starts": 692,
+            "ends": 712,
+            "travelMinutes": 13,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 13,
+              "meters": 489.634993191217,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-1",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 2",
+            "start": 720,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.991999999999997,
+              "lng": 120.2
+            },
+            "itemId": "fixed-1",
+            "arrives": 719,
+            "starts": 720,
+            "ends": 740,
+            "travelMinutes": 7,
+            "waitMinutes": 1,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36167643607843,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-12",
+            "placeId": "test-12",
+            "kind": "visit",
+            "name": "測試收藏 12",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                600,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.99,
+              "lng": 120.203
+            },
+            "itemId": "test-12",
+            "arrives": 751,
+            "starts": 751,
+            "ends": 776,
+            "travelMinutes": 11,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 11,
+              "meters": 379.15695347859344,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-8",
+            "placeId": "test-8",
+            "kind": "visit",
+            "name": "測試收藏 8",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                570,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.203
+            },
+            "itemId": "test-8",
+            "arrives": 785,
+            "starts": 785,
+            "ends": 810,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046733758,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-4",
+            "placeId": "test-4",
+            "kind": "visit",
+            "name": "測試收藏 4",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                540,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.203
+            },
+            "itemId": "test-4",
+            "arrives": 819,
+            "starts": 819,
+            "ends": 844,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 222.39016046694258,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-19",
+            "placeId": "test-19",
+            "kind": "visit",
+            "name": "測試收藏 19",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                540,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-19",
+            "arrives": 853,
+            "starts": 853,
+            "ends": 873,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.7203205432835,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-2",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 3",
+            "start": 900,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.994,
+              "lng": 120.2
+            },
+            "itemId": "fixed-2",
+            "arrives": 880,
+            "starts": 900,
+            "ends": 920,
+            "travelMinutes": 7,
+            "waitMinutes": 20,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36016027296384,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-14",
+            "placeId": "test-14",
+            "kind": "visit",
+            "name": "測試收藏 14",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                570,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.994,
+              "lng": 120.199
+            },
+            "itemId": "test-14",
+            "arrives": 927,
+            "starts": 927,
+            "ends": 942,
+            "travelMinutes": 7,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.36016027296384,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-20",
+            "placeId": "test-20",
+            "kind": "visit",
+            "name": "測試收藏 20",
+            "start": null,
+            "minutes": 25,
+            "opening": [
+              [
+                570,
+                1085
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.203
+            },
+            "itemId": "test-20",
+            "arrives": 954,
+            "starts": 954,
+            "ends": 979,
+            "travelMinutes": 12,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 12,
+              "meters": 465.936196011725,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-15",
+            "placeId": "test-15",
+            "kind": "visit",
+            "name": "測試收藏 15",
+            "start": null,
+            "minutes": 20,
+            "opening": [
+              [
+                600,
+                1100
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.20100000000001
+            },
+            "itemId": "test-15",
+            "arrives": 988,
+            "starts": 988,
+            "ends": 1008,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.7172879676087,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-10",
+            "placeId": "test-10",
+            "kind": "visit",
+            "name": "測試收藏 10",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                540,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.996,
+              "lng": 120.199
+            },
+            "itemId": "test-10",
+            "arrives": 1017,
+            "starts": 1017,
+            "ends": 1032,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.71728796906328,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "fixed-3",
+            "kind": "fixed",
+            "placeId": null,
+            "name": "測試固定活動 4",
+            "start": 1050,
+            "minutes": 20,
+            "opening": null,
+            "location": {
+              "lat": 22.996,
+              "lng": 120.2
+            },
+            "itemId": "fixed-3",
+            "arrives": 1039,
+            "starts": 1050,
+            "ends": 1070,
+            "travelMinutes": 7,
+            "waitMinutes": 11,
+            "transit": {
+              "minutes": 7,
+              "meters": 102.3586439851265,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-18",
+            "placeId": "test-18",
+            "kind": "visit",
+            "name": "測試收藏 18",
+            "start": null,
+            "minutes": 15,
+            "opening": [
+              [
+                600,
+                1115
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.199
+            },
+            "itemId": "test-18",
+            "arrives": 1082,
+            "starts": 1082,
+            "ends": 1097,
+            "travelMinutes": 12,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 12,
+              "meters": 456.40676626733114,
+              "source": "estimate"
+            }
+          },
+          {
+            "id": "test-13",
+            "placeId": "test-13",
+            "kind": "visit",
+            "name": "測試收藏 13",
+            "start": null,
+            "minutes": 10,
+            "opening": [
+              [
+                540,
+                1130
+              ]
+            ],
+            "location": {
+              "lat": 22.992,
+              "lng": 120.197
+            },
+            "itemId": "test-13",
+            "arrives": 1106,
+            "starts": 1106,
+            "ends": 1116,
+            "travelMinutes": 9,
+            "waitMinutes": 0,
+            "transit": {
+              "minutes": 9,
+              "meters": 204.7233528695129,
+              "source": "estimate"
+            }
+          }
+        ],
+        "issues": [],
+        "totalTravel": 167,
+        "totalWait": 34,
+        "finish": 1116,
+        "finalLeg": {
+          "minutes": 0,
+          "meters": null,
+          "source": "omitted"
+        },
+        "canSave": true
+      },
+      "unplaced": [
+        {
+          "id": "test-1",
+          "name": "測試收藏 1",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-2",
+              "from": "test-1",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-13",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-17",
+          "name": "測試收藏 17",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-2",
+              "from": "test-19",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-13",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-5",
+          "name": "測試收藏 5",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-1",
+              "from": "test-3",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-13",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-6",
+          "name": "測試收藏 6",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed",
+            "day-overflow"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-2",
+              "from": "test-19",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            },
+            {
+              "code": "day-overflow",
+              "itemId": "test-13",
+              "hard": true
+            }
+          ]
+        },
+        {
+          "id": "test-9",
+          "name": "測試收藏 9",
+          "required": false,
+          "reasons": [
+            "overlap",
+            "travel-short",
+            "closed"
+          ],
+          "details": [
+            {
+              "code": "overlap",
+              "itemId": "fixed-0",
+              "from": "test-11",
+              "hard": true
+            },
+            {
+              "code": "travel-short",
+              "itemId": "fixed-2",
+              "from": "test-19",
+              "hard": true
+            },
+            {
+              "code": "closed",
+              "itemId": "test-18",
+              "hard": true
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "travel": 167,
+        "wait": 34,
+        "visits": 15,
+        "activities": 19,
+        "required": 2,
+        "votes": 29,
+        "highVotes": 10,
+        "conflicts": 0
+      },
+      "delta": {
+        "travel": 96,
+        "wait": -309,
+        "visits": 11,
+        "activities": 11,
+        "required": 1,
+        "votes": 23,
+        "highVotes": 8,
+        "conflicts": -1
+      },
+      "canApply": true
+    }
+  ],
+  "comparison": {
+    "samples": [
+      131.10000000149012,
+      46,
+      64.20000000298023,
+      29.399999998509884,
+      28.200000002980232,
+      27.30000000447035,
+      29.30000000447035,
+      27.700000002980232,
+      29.5,
+      29.600000001490116,
+      32.099999994039536,
+      41.79999999701977,
+      29.100000001490116,
+      31.400000005960464,
+      32.5,
+      31,
+      29.399999998509884,
+      30.5,
+      29.700000002980232,
+      30.5,
+      34.79999999701977,
+      28.700000002980232,
+      30.5,
+      32.399999998509884,
+      29.299999997019768,
+      33.100000001490116,
+      27.900000005960464,
+      29.80000000447035,
+      26.899999998509884,
+      27.5,
+      24.19999999552965,
+      29.599999994039536,
+      27.900000005960464,
+      28.69999999552965,
+      39,
+      31.19999999552965,
+      29.899999998509884,
+      29.899999998509884,
+      28.600000001490116,
+      28.399999998509884,
+      67.29999999701977,
+      35.900000005960464,
+      32.100000001490116,
+      32.599999994039536,
+      25.80000000447035,
+      25.600000001490116,
+      31.200000002980232,
+      28.19999999552965,
+      28.200000002980232,
+      28.5
+    ],
+    "p95": 64.20000000298023,
+    "maximum": 131.10000000149012
+  },
+  "local": {
+    "samples": [
+      33.69999999552965,
+      76,
+      28,
+      30,
+      22.099999994039536,
+      27.69999999552965,
+      23.799999997019768,
+      24.299999997019768,
+      24.399999998509884,
+      24.80000000447035,
+      27.700000002980232,
+      31.700000002980232,
+      29.69999999552965,
+      30.399999998509884,
+      25.799999997019768,
+      25,
+      25.200000002980232,
+      27.799999997019768,
+      26.100000001490116,
+      50.100000001490116,
+      27.399999998509884,
+      27.100000001490116,
+      27.69999999552965,
+      28.80000000447035,
+      22.700000002980232,
+      25.099999994039536,
+      23.69999999552965,
+      23.799999997019768,
+      31.80000000447035,
+      29,
+      121.30000000447035,
+      26,
+      23,
+      23.200000002980232,
+      24.5,
+      29.200000002980232,
+      26.30000000447035,
+      27.799999997019768,
+      26.200000002980232,
+      25.899999998509884,
+      24,
+      35.599999994039536,
+      25.80000000447035,
+      24.100000001490116,
+      20.19999999552965,
+      31.899999998509884,
+      32.600000001490116,
+      25.399999998509884,
+      23.5,
+      20.700000002980232
+    ],
+    "p95": 50.100000001490116,
+    "maximum": 121.30000000447035
+  },
+  "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Mobile Safari/537.36",
+  "hardwareConcurrency": 20,
+  "measuredAt": "2026-11-30T15:53:55.101Z",
+  "environment": {
+    "project": "手機 Chromium",
+    "browserName": "chromium",
+    "cpuRate": 4,
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900H",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "node": "v24.12.0",
+    "note": "Windows 主機的 Chromium；手機為 Pixel 7 裝置模擬及 4 倍 CPU 節流，並非實體手機。時間只含同步運算，不含網路、React 渲染與底圖。"
+  },
+  "targetMs": 3000,
+  "localMetTarget": true,
+  "comparisonMetTarget": true
+}
