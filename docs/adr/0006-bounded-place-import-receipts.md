@@ -20,4 +20,6 @@ Accepted — T22 / E05 / US43 / AC19
 
 ## Consequences
 
+T23 加入 [Google Maps 公開搜尋格式](https://developers.google.com/maps/documentation/urls/get-started) 的本機解析：只取 api=1／query 明示文字或座標，來源保留供核對；不將 @ 地圖中心當景點座標，不展開短連結或依 place ID 查詢。來源提醒在預覽修改及恢復時保留。仍沿用原有列收據、容量與授權，不新增外部服務。
+
 逐列交易可回報部分成功、失敗與未送出，單筆及多人批次仍共用 60 筆上限。每個實際匯入景點額外保留一份小型收據，防止刪除後復活；反覆建立全新批次仍會增加收據與讀寫量，介面不自動大量重試。收據不保存原始 CSV、完整景點或帳務。Google Maps 連結解析另由 T23 完成；本票不進行外部抓取。

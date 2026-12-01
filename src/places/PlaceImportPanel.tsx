@@ -62,6 +62,9 @@ function restore(key: string): { draft: Draft | null; notice: string; error: str
         fields.some((field) => typeof row.fields[field] !== 'string') ||
         !Array.isArray(row.syntaxErrors) ||
         row.syntaxErrors.some((error) => typeof error !== 'string') ||
+        (row.sourceWarnings !== undefined &&
+          (!Array.isArray(row.sourceWarnings) ||
+            row.sourceWarnings.some((warning) => typeof warning !== 'string'))) ||
         typeof row.skip !== 'boolean' ||
         typeof row.confirmed !== 'boolean'
       )
@@ -108,7 +111,7 @@ export default function PlaceImportPanel({
   const key = `tripsync-place-import-v1:${uid}:${tripId}`
   const [initial] = useState(() => restore(key))
   const [draft, setDraft] = useState(initial.draft)
-  const [format, setFormat] = useState<'lines' | 'csv'>('lines')
+  const [format, setFormat] = useState<'lines' | 'csv' | 'maps'>('lines')
   const [source, setSource] = useState('')
   const [notice, setNotice] = useState(initial.notice)
   const [error, setError] = useState(initial.error)
@@ -313,10 +316,11 @@ export default function PlaceImportPanel({
             匯入格式
             <select
               value={format}
-              onChange={(event) => setFormat(event.target.value as 'lines' | 'csv')}
+              onChange={(event) => setFormat(event.target.value as 'lines' | 'csv' | 'maps')}
             >
               <option value="lines">多行文字：每行一個景點名稱</option>
               <option value="csv">CSV：欄位與多筆資料</option>
+              <option value="maps">Google Maps：每行一個連結</option>
             </select>
           </label>
           <label className="form-field">
@@ -326,12 +330,19 @@ export default function PlaceImportPanel({
               value={source}
               onChange={(event) => setSource(event.target.value)}
               placeholder={
-                format === 'lines'
-                  ? '自己的展館\n自己的公園'
-                  : '景點名稱,分類,緯度,經度,停留分鐘,來源\n自己的展館,人文古蹟,,,45,'
+                format === 'maps'
+                  ? 'https://www.google.com/maps/search/?api=1&query=景點名稱'
+                  : format === 'lines'
+                    ? '自己的展館\n自己的公園'
+                    : '景點名稱,分類,緯度,經度,停留分鐘,來源\n自己的展館,人文古蹟,,,45,'
               }
             />
           </label>
+          {format === 'maps' && (
+            <p>
+              只使用完整搜尋連結明示的文字或座標；請核對名稱。短連結及未知格式須手動補資料，不會展開、爬取或查詢外部網站。
+            </p>
+          )}
           {format === 'csv' && (
             <p>
               首列須含「景點名稱」或
@@ -507,8 +518,7 @@ export default function PlaceImportPanel({
             )}
           </div>
           <p className="place-import-hint">
-            清除預覽只移除本機草稿，不會刪除已儲存的收藏。若有錯列，請修正或跳過；欄位數錯誤須清除預覽後修正原始
-            CSV。
+            清除預覽只移除本機草稿，不會刪除已儲存的收藏。若有錯列，請修正或跳過；格式錯誤須清除預覽後修正原文。
           </p>
         </>
       )}

@@ -1,5 +1,6 @@
 import { draftPlace, placeValues } from './PlaceEditor'
 import { normalizePlaceName, placeCategories } from './place'
+import { readMapsLink } from './maps-import'
 import type { PlaceCategory, PlaceValues } from './place'
 
 export interface PlaceImportFields {
@@ -17,6 +18,7 @@ export interface PlaceImportRow {
   warnings: string[]
   value: PlaceValues | null
   syntaxErrors: string[]
+  sourceWarnings?: string[]
 }
 interface CsvRecord {
   line: number
@@ -126,9 +128,10 @@ function previewRow(
   line: number,
   fields: PlaceImportFields,
   syntaxErrors: string[],
+  sourceWarnings: string[] = [],
 ): PlaceImportRow {
   const errors = [...syntaxErrors]
-  const warnings = ['營業時間待確認。']
+  const warnings = ['營業時間待確認。', ...sourceWarnings]
   if (!fields.latitude.trim() && !fields.longitude.trim())
     warnings.unshift('待定位：尚未提供座標。')
   const categoryText = fields.category.trim().toLowerCase()
@@ -150,6 +153,7 @@ function previewRow(
     errors,
     warnings,
     syntaxErrors,
+    ...(sourceWarnings.length ? { sourceWarnings } : {}),
     value: errors.length ? null : value,
   }
 }
@@ -158,7 +162,7 @@ export function inspectPlaceImportRow(
   row: PlaceImportRow,
   existing: Pick<PlaceValues, 'name' | 'location'>[],
 ) {
-  const result = previewRow(row.line, row.fields, row.syntaxErrors)
+  const result = previewRow(row.line, row.fields, row.syntaxErrors, row.sourceWarnings)
   const name = normalizePlaceName(result.fields.name)
   return {
     ...result,
@@ -168,12 +172,35 @@ export function inspectPlaceImportRow(
 
 export function parsePlaceImport(
   source: string,
-  format: 'csv' | 'lines',
+  format: 'csv' | 'lines' | 'maps',
 ): { rows: PlaceImportRow[]; errors: string[] } {
   try {
     if (new TextEncoder().encode(source).byteLength > 131072)
       throw new Error('匯入內容不可超過 128 KB。')
     const text = source.replace(/^\uFEFF/u, '')
+    if (format === 'maps')
+      return boundedRows(
+        text.split(/\r\n|\r|\n/u).flatMap((link, index) => {
+          if (!link.trim()) return []
+          try {
+            const result = readMapsLink(link)
+            return [
+              previewRow(
+                index + 1,
+                { ...initialFields(), ...result.fields },
+                [],
+                result.warnings,
+              ),
+            ]
+          } catch (reason) {
+            return [
+              previewRow(index + 1, initialFields(), [
+                reason instanceof Error ? reason.message : '無法解析連結。',
+              ]),
+            ]
+          }
+        }),
+      )
     if (format === 'lines')
       return boundedRows(
         text
