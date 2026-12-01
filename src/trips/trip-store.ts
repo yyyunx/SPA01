@@ -29,7 +29,7 @@ export interface Trip extends TripValues {
 export class TripChangedError extends Error {}
 export class TripCalendarLockedError extends Error {}
 
-function parseTrip(id: string, data: DocumentData): Trip {
+export function decodeTrip(id: string, data: DocumentData): Trip {
   const {
     ownerId,
     status,
@@ -77,7 +77,7 @@ function parseTrip(id: string, data: DocumentData): Trip {
 
 export async function getTrip(db: Firestore, id: string): Promise<Trip | null> {
   const snapshot = await getDocFromServer(doc(db, 'trips', id))
-  return snapshot.exists() ? parseTrip(id, snapshot.data()) : null
+  return snapshot.exists() ? decodeTrip(id, snapshot.data()) : null
 }
 
 export function observeTrip(
@@ -93,7 +93,7 @@ export function observeTrip(
       if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites)
         return read(null, false)
       try {
-        read(snapshot.exists() ? parseTrip(id, snapshot.data()) : null, true)
+        read(snapshot.exists() ? decodeTrip(id, snapshot.data()) : null, true)
       } catch (error) {
         fail(error)
       }
@@ -252,7 +252,7 @@ export async function updateTrip(db: Firestore, trip: Trip, value: TripValues) {
     const current = await transaction.get(root)
     if (
       !current.exists() ||
-      !parseTrip(trip.id, current.data()).updatedAt.isEqual(trip.updatedAt)
+      !decodeTrip(trip.id, current.data()).updatedAt.isEqual(trip.updatedAt)
     ) {
       throw new TripChangedError('這趟旅程已有新版本，請重新載入後再編輯。')
     }
