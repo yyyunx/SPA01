@@ -91,6 +91,7 @@
   background: #0e6458;
   color: white;
   border-color: #0e6458;
+  transition: none;
 }
 .demo-tabs .button[aria-pressed='true']:hover,
 .demo-tabs .button[aria-pressed='true']:focus-visible {
