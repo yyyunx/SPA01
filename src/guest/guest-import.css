@@ -1,0 +1,64 @@
+.guest-import-page > p {
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+.guest-import-preview {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #dce8e4;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+.guest-import-preview h2 {
+  margin-bottom: 0.5rem;
+}
+.guest-import-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+.guest-import-columns > section {
+  min-width: 0;
+}
+.guest-import-list {
+  list-style: none;
+  padding: 0;
+  max-height: 20rem;
+  overflow: auto;
+}
+.guest-import-list li {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #dce8e4;
+  overflow-wrap: anywhere;
+}
+.guest-import-list p {
+  color: #486258;
+}
+.guest-import-progress {
+  display: grid;
+  gap: 0.5rem;
+}
+.guest-import-progress progress {
+  width: 100%;
+  accent-color: #086055;
+}
+.guest-import-confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.guest-import-confirm input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  accent-color: #086055;
+}
+@media (max-width: 700px) {
+  .guest-import-columns {
+    grid-template-columns: 1fr;
+  }
+}

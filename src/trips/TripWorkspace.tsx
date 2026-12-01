@@ -90,6 +90,9 @@ function TripList({ user }: { user: User }) {
           <Link className="context-link" to="/profile">
             個人資料
           </Link>
+          <Link className="context-link" to="/guest/import">
+            匯入本機旅程
+          </Link>
         </div>
         {!draftId && (
           <button

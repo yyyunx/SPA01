@@ -114,6 +114,9 @@ export default function GuestWorkspace() {
           </p>
           <p className="notice demo-disclosure">這份旅程從空白開始，只記錄你自行輸入的資料。</p>
           <p>資料保存在此分頁，重新整理可續用。關閉分頁或清除網站資料可能失去本機內容。</p>
+          <Link className="button button-outlined" to="/guest/import">
+            登入並預覽匯入
+          </Link>
           {notice && (
             <p className="notice notice-success" role="status">
               {notice}

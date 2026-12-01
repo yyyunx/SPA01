@@ -68,7 +68,7 @@ export function decodePlace(id: string, raw: DocumentData): Place {
   }
 }
 
-function encodePlace(place: PlaceValues) {
+export function encodePlace(place: PlaceValues) {
   const hours = Object.fromEntries(
     weekdayKeys.map((day) => [
       day,

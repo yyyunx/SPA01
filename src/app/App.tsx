@@ -10,10 +10,13 @@ const InviteAccess = lazy(() => import('../trips/InviteAccess'))
 const DemoWorkspace = lazy(() => import('../demo/DemoWorkspace'))
 const SessionLinks = lazy(() => import('../account/SessionLinks'))
 const GuestWorkspace = lazy(() => import('../guest/GuestWorkspace'))
+const GuestImportWorkspace = lazy(() => import('../guest/GuestImportWorkspace'))
 
 function Shell() {
   const { pathname } = useLocation()
-  const privateWorkspace = /^\/(?:trips(?:\/|$)|profile(?:\/|$))/u.test(pathname)
+  const privateWorkspace = /^\/(?:trips(?:\/|$)|profile(?:\/|$)|guest\/import(?:\/|$))/u.test(
+    pathname,
+  )
   return (
     <>
       <a className="skip-link" href="#main">
@@ -160,6 +163,20 @@ export function App() {
               }
             >
               <DemoWorkspace />
+            </Suspense>
+          }
+        />
+        <PageRoute
+          path="guest/import"
+          element={
+            <Suspense
+              fallback={
+                <main id="main" className="container simple-page">
+                  <p role="status">正在載入匯入預覽…</p>
+                </main>
+              }
+            >
+              <GuestImportWorkspace />
             </Suspense>
           }
         />

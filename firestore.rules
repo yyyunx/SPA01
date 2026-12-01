@@ -32,6 +32,167 @@ service cloud.firestore {
       allow update: if verifiedTraveler() && request.auth.uid == uid
         && validProfile(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
+
+      match /guestImports/{sourceId} {
+        allow get, list: if verifiedTraveler() && request.auth.uid == uid;
+        allow create: if verifiedTraveler() && request.auth.uid == uid
+          && validImportIndex(uid, sourceId, request.resource.data);
+        allow update: if verifiedTraveler() && request.auth.uid == uid
+          && resource.data.status == 'pending' && request.resource.data.status == 'complete'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time
+          && importCompletion(resource.data.tripId, get(guestImportPath(resource.data.tripId)).data,
+            getAfter(guestImportPath(resource.data.tripId)).data);
+      }
+    }
+
+    function guestImportPath(tripId) {
+      return /databases/$(database)/documents/guestImports/$(tripId);
+    }
+
+    function guestImportIndexPath(uid, sourceId) {
+      return /databases/$(database)/documents/profiles/$(uid)/guestImports/$(sourceId);
+    }
+
+    function validImportSettings(data) {
+      return data is map && data.keys().hasOnly([
+        'name', 'destination', 'startDay', 'endDay', 'timeZone', 'coverUrl', 'description'
+      ]) && validTripDetails(data) && validTripTimeZone(data.timeZone);
+    }
+
+    function validImportDays(settings, days) {
+      return days is list && days.size() == settings.endDay - settings.startDay + 1
+        && days.size() >= 1 && days.size() <= 7 && days[0] == settings.startDay
+        && (days.size() < 2 || days[1] == settings.startDay + 1)
+        && (days.size() < 3 || days[2] == settings.startDay + 2)
+        && (days.size() < 4 || days[3] == settings.startDay + 3)
+        && (days.size() < 5 || days[4] == settings.startDay + 4)
+        && (days.size() < 6 || days[5] == settings.startDay + 5)
+        && (days.size() < 7 || days[6] == settings.startDay + 6);
+    }
+
+    function validImportIndex(uid, sourceId, data) {
+      let path = guestImportPath(data.tripId);
+      let record = getAfter(path).data;
+      return validPlaceId(sourceId) && validPlaceId(data.tripId)
+        && data.keys().hasOnly(['tripId', 'name', 'status', 'createdAt', 'updatedAt'])
+        && data.status == 'pending' && data.createdAt == request.time && data.updatedAt == request.time
+        && !exists(path) && !exists(tripPath(data.tripId))
+        && record.ownerId == uid && record.sourceId == sourceId && data.name == record.settings.name;
+    }
+
+    function validImportStart(tripId, data) {
+      let index = guestImportIndexPath(request.auth.uid, data.sourceId);
+      return validPlaceId(tripId) && validPlaceId(data.sourceId)
+        && !exists(tripPath(tripId)) && !exists(index)
+        && data.keys().hasOnly(['ownerId', 'sourceId', 'sourceRevision', 'settings', 'snapshot',
+          'placeIds', 'days', 'nextPlace', 'nextDay', 'status', 'createdAt', 'updatedAt'])
+        && data.ownerId == request.auth.uid && data.sourceRevision is int && data.sourceRevision >= 1
+        && validImportSettings(data.settings) && validImportDays(data.settings, data.days)
+        && data.snapshot is string && data.snapshot.size() > 0 && data.snapshot.size() <= 700000
+        && data.placeIds is list && data.placeIds.size() <= 60
+        && data.placeIds.toSet().size() == data.placeIds.size()
+        && data.nextPlace is int && data.nextDay is int
+        && data.nextPlace == 0 && data.nextDay == 0 && data.status == 'pending'
+        && data.createdAt == request.time && data.updatedAt == request.time
+        && getAfter(index).data.tripId == tripId && getAfter(index).data.status == 'pending';
+    }
+
+    match /guestImports/{tripId} {
+      allow get: if verifiedTraveler() && resource.data.ownerId == request.auth.uid;
+      allow create: if verifiedTraveler() && validImportStart(tripId, request.resource.data);
+      allow update: if verifiedTraveler() && resource.data.ownerId == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.status == 'complete'
+          ? request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && importCompletion(tripId, resource.data, request.resource.data)
+          : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nextPlace', 'nextDay', 'updatedAt'])
+            && request.resource.data.nextPlace is int && request.resource.data.nextDay is int
+            && (request.resource.data.nextPlace == resource.data.nextPlace
+              ? importDayProgress(tripId, resource.data, request.resource.data)
+              : importPlaceProgress(tripId, resource.data, request.resource.data)));
+    }
+
+    function importCompletion(tripId, before, after) {
+      let root = getAfter(tripPath(tripId)).data;
+      let index = getAfter(guestImportIndexPath(request.auth.uid, before.sourceId)).data;
+      return before.ownerId == request.auth.uid && before.status == 'pending' && after.status == 'complete'
+        && before.nextPlace == before.placeIds.size() && before.nextDay == before.days.size()
+        && !exists(tripPath(tripId)) && root.ownerId == request.auth.uid && root.status == 'active'
+        && root.diff(before.settings).changedKeys().size() == 0
+        && root.diff(before.settings).removedKeys().size() == 0
+        && index.tripId == tripId && index.status == 'complete';
+    }
+
+    function pendingImportOwner(tripId) {
+      let path = guestImportPath(tripId);
+      return verifiedTraveler() && !exists(tripPath(tripId)) && exists(path)
+        && get(path).data.ownerId == request.auth.uid && get(path).data.status == 'pending';
+    }
+
+    function importPlaceProgress(tripId, before, after) {
+      let placeId = before.nextPlace < before.placeIds.size() ? before.placeIds[before.nextPlace] : '';
+      let path = placePath(tripId, placeId);
+      return before.status == 'pending' && after.status == 'pending' && !exists(tripPath(tripId))
+        && before.nextPlace < before.placeIds.size() && after.nextPlace == before.nextPlace + 1
+        && before.nextDay == 0 && after.nextDay == 0 && validPlaceId(placeId)
+        && !exists(path) && getAfter(path).data.updatedAt == request.time
+        && getAfter(path).data.createdBy == request.auth.uid;
+    }
+
+    function importPlaceCreate(tripId, placeId, data) {
+      let path = guestImportPath(tripId);
+      let before = get(path).data;
+      let after = getAfter(path).data;
+      return pendingImportOwner(tripId) && placeId == before.placeIds[before.nextPlace]
+        && importPlaceProgress(tripId, before, after)
+        && validPlace(data) && data.createdBy == request.auth.uid
+        && data.createdAt == request.time && data.updatedAt == request.time
+        && placeMatchesCapacity(tripId, placeId, 1);
+    }
+
+    function importCapacityChange(tripId, previous, next) {
+      let path = guestImportPath(tripId);
+      let before = get(path).data;
+      return pendingImportOwner(tripId)
+        && importPlaceProgress(tripId, before, getAfter(path).data)
+        && previous == before.nextPlace
+        && validCapacityChange(previous, next, before.placeIds[before.nextPlace], 1);
+    }
+
+    function importDayStep(before, after) {
+      return before.status == 'pending' && after.status == 'pending'
+        && before.nextPlace == before.placeIds.size() && after.nextPlace == before.nextPlace
+        && before.nextDay < before.days.size() && after.nextDay == before.nextDay + 1;
+    }
+
+    function importDayProgress(tripId, before, after) {
+      let day = before.nextDay < before.days.size() ? before.days[before.nextDay] : before.settings.endDay + 1;
+      let path = tripDayPath(tripId, string(day));
+      return !exists(tripPath(tripId)) && importDayStep(before, after)
+        && !exists(path) && getAfter(path).data.updatedAt == request.time;
+    }
+
+    function importDayItemsUnique(tripId, data, settings) {
+      let added = data.order.toSet();
+      let start = settings.startDay;
+      let last = settings.endDay;
+      return noItemsOnOtherDay(tripId, data.day, added, start, last)
+        && noItemsOnOtherDay(tripId, data.day, added, start + 1, last)
+        && noItemsOnOtherDay(tripId, data.day, added, start + 2, last)
+        && noItemsOnOtherDay(tripId, data.day, added, start + 3, last)
+        && noItemsOnOtherDay(tripId, data.day, added, start + 4, last)
+        && noItemsOnOtherDay(tripId, data.day, added, start + 5, last)
+        && noItemsOnOtherDay(tripId, data.day, added, start + 6, last);
+    }
+
+    function importDayCreate(tripId, dayKey, data) {
+      let path = guestImportPath(tripId);
+      let before = get(path).data;
+      return pendingImportOwner(tripId) && importDayStep(before, getAfter(path).data)
+        && data.day == before.days[before.nextDay] && data.revision == 1
+        && validDayForTrip(before.settings, dayKey, data)
+        && importDayItemsUnique(tripId, data, before.settings);
     }
 
     function tripPath(tripId) {
@@ -232,16 +393,19 @@ service cloud.firestore {
           'ownerId', 'status', 'name', 'destination', 'startDay', 'endDay',
           'timeZone', 'coverUrl', 'description', 'createdAt', 'updatedAt',
         ])
-        && data.status == 'active'
-        && validLabel(data.name, 80)
+        && data.status == 'active' && validTripDetails(data)
+        && data.updatedAt == request.time;
+    }
+
+    function validTripDetails(data) {
+      return validLabel(data.name, 80)
         && validLabel(data.destination, 80)
         && data.startDay is int && data.endDay is int
         && data.startDay >= -719162 && data.endDay <= 2932896
         && data.endDay >= data.startDay && data.endDay - data.startDay < 7
         && data.timeZone is string
         && validImage(data.coverUrl)
-        && data.description is string && data.description.size() <= 600
-        && data.updatedAt == request.time;
+        && data.description is string && data.description.size() <= 600;
     }
 
     function newMember(data, uid, role) {
@@ -607,6 +771,10 @@ service cloud.firestore {
 
     function validDayDocument(tripId, dayKey, data) {
       let trip = getAfter(tripPath(tripId)).data;
+      return validDayForTrip(trip, dayKey, data);
+    }
+
+    function validDayForTrip(trip, dayKey, data) {
       return data.keys().hasOnly(['day', 'timeZone', 'revision', 'config', 'visits', 'fixed', 'completed', 'order', 'updatedAt', 'move', 'rescue'])
         && data.day is int && dayKey == string(data.day) && data.day >= trip.startDay && data.day <= trip.endDay
         && data.timeZone == trip.timeZone && data.revision is int && data.revision > 0
@@ -921,6 +1089,8 @@ service cloud.firestore {
       }
       allow get: if isActiveTripMember(tripId);
       allow create: if verifiedTraveler()
+        && (!exists(guestImportPath(tripId)) || importCompletion(tripId,
+          get(guestImportPath(tripId)).data, getAfter(guestImportPath(tripId)).data))
         && request.resource.data.ownerId == request.auth.uid
         && validTrip(request.resource.data)
         && request.resource.data.createdAt == request.time
@@ -984,8 +1154,10 @@ service cloud.firestore {
       }
 
       match /places/{placeId} {
-        allow read: if isActiveTripMember(tripId);
-        allow create: if validPlaceId(placeId) && canEditTrip(tripId) && validPlace(request.resource.data)
+        allow get: if exists(tripPath(tripId)) ? isActiveTripMember(tripId) : pendingImportOwner(tripId);
+        allow list: if isActiveTripMember(tripId);
+        allow create: if !exists(tripPath(tripId)) ? importPlaceCreate(tripId, placeId, request.resource.data)
+          : validPlaceId(placeId) && canEditTrip(tripId) && validPlace(request.resource.data)
           && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
           && request.resource.data.mustVisit == false && noRetainedVotes(tripId, placeId)
           && placeMatchesScheduleVersion(tripId, placeId, 'create') && placeMatchesCapacity(tripId, placeId, 1);
@@ -1006,8 +1178,10 @@ service cloud.firestore {
 
       match /meta/placeCapacity {
         allow get: if isActiveTripMember(tripId);
-        allow create: if canEditTrip(tripId) && capacityMatchesPlace(tripId, 0, request.resource.data);
-        allow update: if canEditTrip(tripId) && capacityMatchesPlace(tripId, resource.data.count, request.resource.data);
+        allow create: if !exists(tripPath(tripId)) ? importCapacityChange(tripId, 0, request.resource.data)
+          : canEditTrip(tripId) && capacityMatchesPlace(tripId, 0, request.resource.data);
+        allow update: if !exists(tripPath(tripId)) ? importCapacityChange(tripId, resource.data.count, request.resource.data)
+          : canEditTrip(tripId) && capacityMatchesPlace(tripId, resource.data.count, request.resource.data);
       }
 
       match /votes/{voteId} {
@@ -1030,8 +1204,10 @@ service cloud.firestore {
       }
 
       match /days/{dayKey} {
-        allow read: if isActiveTripMember(tripId);
-        allow create: if canEditTrip(tripId) && validDayDocument(tripId, dayKey, request.resource.data)
+        allow get: if exists(tripPath(tripId)) ? isActiveTripMember(tripId) : pendingImportOwner(tripId);
+        allow list: if isActiveTripMember(tripId);
+        allow create: if !exists(tripPath(tripId)) ? importDayCreate(tripId, dayKey, request.resource.data)
+          : canEditTrip(tripId) && validDayDocument(tripId, dayKey, request.resource.data)
           && request.resource.data.revision == 1 && request.resource.data.completed.size() == 0
           && allowedDayMutation(tripId, request.resource.data, []);
         allow update: if canEditTrip(tripId) && validDayDocument(tripId, dayKey, request.resource.data)
