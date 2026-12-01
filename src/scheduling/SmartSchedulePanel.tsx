@@ -38,7 +38,7 @@ function scheduleError(error: unknown, fallback: string) {
     : fallback
 }
 
-function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
+export function SmartScheduleSummary({ proposal }: { proposal: SmartDraft }) {
   const { result, preferences } = proposal
   const { rows, totalTravel, totalWait, issues, finish, finalLeg } = result.evaluation
   const inserted = new Map(result.insertions.map((entry) => [entry.id, entry]))

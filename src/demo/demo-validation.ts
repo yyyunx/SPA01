@@ -1,0 +1,167 @@
+import { createExpenseRecord } from '../finance/expense'
+import { evaluateDay } from '../scheduling/manual-day'
+import { itineraryFitsTimeZone } from '../scheduling/itinerary-timezone'
+import { createDemoTrip, demoDates, demoPlaceCatalog } from './demo-trip'
+import type { DemoTrip } from './demo-trip'
+
+const text = (value: unknown, maximum = 100): value is string =>
+  typeof value === 'string' &&
+  value.trim().length > 0 &&
+  value.length <= maximum &&
+  !/\p{Cc}/u.test(value)
+const integer = (
+  value: unknown,
+  minimum: number,
+  maximum = Number.MAX_SAFE_INTEGER,
+): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum && value <= maximum
+const location = (value: unknown) =>
+  value === null ||
+  (typeof value === 'object' &&
+    value !== null &&
+    'lat' in value &&
+    'lng' in value &&
+    typeof value.lat === 'number' &&
+    typeof value.lng === 'number' &&
+    Number.isFinite(value.lat) &&
+    Number.isFinite(value.lng) &&
+    Math.abs(value.lat) <= 90 &&
+    Math.abs(value.lng) <= 180)
+const point = (value: unknown) =>
+  value === null ||
+  (typeof value === 'object' &&
+    value !== null &&
+    'name' in value &&
+    text(value.name) &&
+    'location' in value &&
+    location(value.location))
+
+export function decodeDemoTrip(value: unknown): DemoTrip {
+  try {
+    if (!value || typeof value !== 'object') throw new Error()
+    const trip = value as DemoTrip
+    const initial = createDemoTrip()
+    if (
+      trip.schema !== 1 ||
+      trip.kind !== 'fictional-demo' ||
+      typeof trip.instanceId !== 'string' ||
+      !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/u.test(trip.instanceId) ||
+      !integer(trip.revision, 1) ||
+      JSON.stringify(trip.members) !== JSON.stringify(initial.members) ||
+      !Array.isArray(trip.places) ||
+      !Array.isArray(trip.votes) ||
+      !Array.isArray(trip.days) ||
+      trip.days.length !== 2 ||
+      !Array.isArray(trip.expenses) ||
+      !integer(trip.budgetMinor, 0)
+    )
+      throw new Error()
+    const catalog = new Map(demoPlaceCatalog().map((place) => [place.id, place]))
+    const places = new Set<string>()
+    for (const place of trip.places) {
+      const source = catalog.get(place.id)
+      if (
+        !source ||
+        places.has(place.id) ||
+        place.name !== source.name ||
+        place.category !== source.category ||
+        place.sourceUrl !== source.sourceUrl ||
+        JSON.stringify(place.location) !== JSON.stringify(source.location) ||
+        !integer(place.stayMinutes, 1, 1440) ||
+        typeof place.mustVisit !== 'boolean' ||
+        typeof place.notes !== 'string' ||
+        place.notes.length > 2000 ||
+        JSON.stringify(place.hours) !== JSON.stringify(source.hours)
+      )
+        throw new Error()
+      places.add(place.id)
+    }
+    const members = new Set(initial.members.map(({ uid }) => uid))
+    const votes = new Set<string>()
+    for (const vote of trip.votes) {
+      const key = JSON.stringify([vote.voterId, vote.placeId])
+      if (!members.has(vote.voterId) || !places.has(vote.placeId) || votes.has(key))
+        throw new Error()
+      votes.add(key)
+    }
+    const itemIds = new Set<string>()
+    for (const [index, day] of trip.days.entries()) {
+      if (
+        !day ||
+        !integer(day.start, 0, 1440) ||
+        !integer(day.end, 0, 1440) ||
+        day.start >= day.end ||
+        !['walking', 'driving'].includes(day.mode) ||
+        !point(day.origin) ||
+        !point(day.destination) ||
+        !Array.isArray(day.items) ||
+        !Array.isArray(day.overrides) ||
+        day.resume !== undefined
+      )
+        throw new Error()
+      for (const item of day.items) {
+        if (
+          !item ||
+          !text(item.id, 128) ||
+          itemIds.has(item.id) ||
+          !text(item.name) ||
+          !location(item.location) ||
+          !['visit', 'fixed'].includes(item.kind) ||
+          !integer(item.minutes, 1, 1440) ||
+          (item.start !== null && !integer(item.start, 0, 1440)) ||
+          (item.placeId !== null && !places.has(item.placeId)) ||
+          (item.kind === 'visit' && item.placeId === null) ||
+          (item.completed !== undefined && typeof item.completed !== 'boolean') ||
+          (item.routeRevision !== undefined && !integer(item.routeRevision, 0)) ||
+          (item.opening !== null &&
+            (!Array.isArray(item.opening) ||
+              item.opening.some(
+                (period) =>
+                  !Array.isArray(period) ||
+                  period.length !== 2 ||
+                  !integer(period[0], 0, 1440) ||
+                  !integer(period[1], 0, 1440) ||
+                  period[0] >= period[1],
+              )))
+        )
+          throw new Error()
+        itemIds.add(item.id)
+      }
+      for (const leg of day.overrides)
+        if (
+          !leg ||
+          !text(leg.from, 128) ||
+          !text(leg.to, 128) ||
+          !integer(leg.minutes, 0, 1440) ||
+          (leg.fromRouteRevision !== undefined && !integer(leg.fromRouteRevision, 0)) ||
+          (leg.toRouteRevision !== undefined && !integer(leg.toRouteRevision, 0))
+        )
+          throw new Error()
+      if (
+        !evaluateDay(day).canSave ||
+        !itineraryFitsTimeZone(demoDates[index], day, 'Asia/Taipei')
+      )
+        throw new Error()
+    }
+    const expenseIds = new Set<string>()
+    for (const expense of trip.expenses) {
+      if (
+        !expense ||
+        !text(expense.id, 128) ||
+        expenseIds.has(expense.id) ||
+        expense.currency !== 'TWD'
+      )
+        throw new Error()
+      const checked = createExpenseRecord(expense, initial.members, 'TWD')
+      if (
+        JSON.stringify(checked.memberNames) !== JSON.stringify(expense.memberNames) ||
+        JSON.stringify(checked.participantIds) !== JSON.stringify(expense.participantIds)
+      )
+        throw new Error()
+      expenseIds.add(expense.id)
+    }
+    return structuredClone(trip)
+  } catch {
+    throw new Error('本機示範資料格式無法辨識，尚未覆寫；請重新讀取或確認重設。')
+  }
+}

@@ -30,6 +30,10 @@ test('帳號驗證後可管理私人個人資料，重新整理與登出行為�
 
   await page.getByRole('button', { name: '我已完成驗證' }).click()
   await expect(page.getByRole('heading', { name: '個人資料' })).toBeVisible()
+  const navigation = page.getByRole('navigation', { name: '主要導覽' })
+  await expect(navigation.getByRole('link', { name: '我的旅程', exact: true })).toBeVisible()
+  await expect(navigation.getByRole('link', { name: '帳號設定', exact: true })).toBeVisible()
+  await expect(navigation.getByRole('link', { name: '登入', exact: true })).toHaveCount(0)
   await page.getByLabel('暱稱').fill('示範旅伴甲')
   await page.getByRole('button', { name: '儲存個人資料' }).click()
   await expect(page.getByRole('status')).toHaveText('個人資料已儲存')

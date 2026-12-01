@@ -29,9 +29,10 @@ export function ExpenseEditor({
   submit,
   cancel,
   reload,
+  fictional = false,
 }: {
   draft: ExpenseFormDraft
-  members: readonly TripMember[]
+  members: readonly Pick<TripMember, 'uid' | 'displayName'>[]
   locked: boolean
   canSave: boolean
   stale: boolean
@@ -40,6 +41,7 @@ export function ExpenseEditor({
   submit: () => void
   cancel: () => void
   reload: () => void
+  fictional?: boolean
 }) {
   const heading = useRef<HTMLHeadingElement | null>(null)
   useEffect(() => {
@@ -64,7 +66,7 @@ export function ExpenseEditor({
       }}
     >
       <h3 tabIndex={-1} ref={heading}>
-        {draft.original ? '更正這筆支出' : '記下一筆實際支出'}
+        {draft.original ? '更正這筆支出' : fictional ? '記下一筆虛構支出' : '記下一筆實際支出'}
       </h3>
       <fieldset disabled={locked}>
         <label className="form-field">
@@ -181,7 +183,7 @@ export function ExpenseEditor({
           type="submit"
           disabled={!canSave || locked || stale || currencyChanged}
         >
-          儲存支出
+          {fictional ? '儲存虛構支出' : '儲存支出'}
         </button>
         <button
           type="button"

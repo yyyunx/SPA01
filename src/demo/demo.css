@@ -1,0 +1,236 @@
+.demo-page {
+  padding-block: 1.2rem 3rem;
+}
+.demo-hero {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  background: #e4eee4;
+  border-radius: 1.8rem;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+.demo-hero > div:first-child {
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+.demo-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #316250;
+}
+.demo-hero h1 {
+  font-size: clamp(2rem, 5vw, 4.3rem);
+  line-height: 1.2;
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  margin: 0.8rem 0;
+}
+.demo-hero p {
+  line-height: 1.7;
+}
+.demo-badge {
+  display: inline-block;
+  padding: 0.45rem 0.75rem;
+  border-radius: 2rem;
+  background: #fff;
+  color: #0e6458;
+  font-size: 0.85rem;
+  font-weight: 750;
+  margin-top: 0.7rem;
+}
+.demo-hero-art {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  background: #164e45;
+  color: #e4eee4;
+}
+.demo-hero-art span {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+.demo-disclosure {
+  background: #fff8e7;
+  border-color: #e7d39b;
+  color: #685023;
+}
+.demo-member-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  margin-block: 1.5rem;
+}
+.demo-member-bar p {
+  font-size: 0.85rem;
+  color: #506467;
+}
+.demo-member-bar select {
+  display: block;
+  margin-top: 0.4rem;
+  min-height: 2.75rem;
+  border: 1px solid #748980;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.7rem;
+  background: white;
+}
+.demo-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #dce4dd;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+.demo-tabs [aria-pressed='true'] {
+  background: #0e6458;
+  color: white;
+  border-color: #0e6458;
+}
+.demo-tabs .button[aria-pressed='true']:hover,
+.demo-tabs .button[aria-pressed='true']:focus-visible {
+  background: #0a4e44;
+  color: #fff;
+}
+.demo-page h2 {
+  font-size: 1.6rem;
+  font-weight: 750;
+  margin: 0.5rem 0;
+}
+.demo-place-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+}
+.demo-place-card {
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid #dce4dd;
+  border-radius: 1rem;
+  background: white;
+  padding: 1.4rem;
+}
+.demo-place-card h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin: 0;
+}
+.demo-place-card p {
+  margin: 0;
+  color: #506467;
+  font-size: 0.9rem;
+}
+.demo-place-category {
+  color: #0e6458 !important;
+}
+.demo-place-card a {
+  font-size: 0.85rem;
+  justify-self: start;
+  padding-block: 0.4rem;
+}
+.demo-place-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.demo-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.demo-timeline,
+.demo-edit-items {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.demo-timeline > li {
+  display: flex;
+  gap: 1rem;
+  padding: 1.4rem;
+  border: 1px solid #dce4dd;
+  background: #fff;
+  border-radius: 1rem;
+}
+.demo-timeline [data-selected='true'] {
+  border-color: #0e6458;
+  box-shadow: inset 0 0 0 1px #0e6458;
+}
+.demo-stop-number {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: #0e6458;
+  font-weight: 750;
+}
+.demo-stop-time {
+  color: #0e6458;
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 0.4rem;
+}
+.demo-timeline h3 {
+  margin: 0.4rem 0;
+  font-weight: 750;
+  font-size: 1.2rem;
+}
+.demo-timeline p {
+  font-size: 0.9rem;
+}
+.demo-edit-items li {
+  padding: 1rem;
+  background: white;
+  border: 1px solid #dce4dd;
+  border-radius: 0.8rem;
+}
+.demo-search {
+  max-width: 34rem;
+  margin-block: 1.2rem;
+}
+.demo-search-results {
+  border: 1px solid #dce4dd;
+  background: white;
+  border-radius: 0.8rem;
+  padding: 1rem;
+}
+.demo-search-results ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.demo-search-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.demo-search-results p {
+  color: #506467;
+  font-size: 0.85rem;
+  margin-top: 0.3rem;
+}
+@media (max-width: 680px) {
+  .demo-hero {
+    grid-template-columns: 1fr;
+    border-radius: 1.2rem;
+  }
+  .demo-hero-art {
+    display: none;
+  }
+}

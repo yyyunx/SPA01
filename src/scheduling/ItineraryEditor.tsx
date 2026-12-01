@@ -17,31 +17,19 @@ export function parseMinute(value: string) {
   return hour * 60 + minute
 }
 
-export function ItineraryEditor({
-  tripId,
-  day,
-  draft,
-  change,
-  locked,
-  scheduledElsewhere,
-}: {
-  tripId: string
+interface EditorProps {
   day: number
   draft: DayDraft
   change: (draft: DayDraft) => void
   locked: boolean
   scheduledElsewhere: ReadonlySet<string>
-}) {
+}
+
+export function ItineraryEditor({ tripId, ...props }: EditorProps & { tripId: string }) {
   const db = getTripFirestore()
   const [places, setPlaces] = useState<Place[] | null>(null)
   const [placesError, setPlacesError] = useState(false)
-  const [placeId, setPlaceId] = useState('')
-  const [fixedName, setFixedName] = useState('')
-  const [fixedAt, setFixedAt] = useState('09:00')
-  const [fixedDuration, setFixedDuration] = useState('30')
-  const [fixedPlace, setFixedPlace] = useState('')
   const [retry, setRetry] = useState(0)
-  const weekday = scheduledWeekday(day)
 
   useEffect(
     () =>
@@ -59,6 +47,38 @@ export function ItineraryEditor({
       ),
     [db, tripId, retry],
   )
+  return (
+    <ItineraryEditorFields
+      {...props}
+      places={places}
+      placesError={placesError}
+      retry={() => setRetry((value) => value + 1)}
+    />
+  )
+}
+
+type EditablePlace = Omit<Place, 'updatedAt' | 'createdBy'>
+
+export function ItineraryEditorFields({
+  day,
+  draft,
+  change,
+  locked,
+  scheduledElsewhere,
+  places,
+  placesError = false,
+  retry,
+}: EditorProps & {
+  places: readonly EditablePlace[] | null
+  placesError?: boolean
+  retry?: () => void
+}) {
+  const [placeId, setPlaceId] = useState('')
+  const [fixedName, setFixedName] = useState('')
+  const [fixedAt, setFixedAt] = useState('09:00')
+  const [fixedDuration, setFixedDuration] = useState('30')
+  const [fixedPlace, setFixedPlace] = useState('')
+  const weekday = scheduledWeekday(day)
 
   function addItem(item: Omit<DayItem, 'id'>) {
     change({ ...draft, items: [...draft.items, { ...item, id: crypto.randomUUID() }] })
@@ -238,11 +258,7 @@ export function ItineraryEditor({
         {placesError ? (
           <p role="alert">
             無法讀取景點收藏。{' '}
-            <button
-              className="text-button"
-              type="button"
-              onClick={() => setRetry((value) => value + 1)}
-            >
+            <button className="text-button" type="button" onClick={retry}>
               再試一次
             </button>
           </p>

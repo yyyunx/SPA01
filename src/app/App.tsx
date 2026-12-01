@@ -1,13 +1,18 @@
 import { lazy, Suspense } from 'react'
 import { ArrowDownRight, ArrowRight, Compass, MapPinned, Route, WalletCards } from 'lucide-react'
-import { Link, Outlet, Route as PageRoute, Routes } from 'react-router-dom'
+import { Link, Outlet, Route as PageRoute, Routes, useLocation } from 'react-router-dom'
 import { accountPages } from '../account/account-routes'
+import { PublicAccountLinks } from './AccountLinks'
 
 const Account = lazy(() => import('../account/Account'))
 const TripWorkspace = lazy(() => import('../trips/TripWorkspace'))
 const InviteAccess = lazy(() => import('../trips/InviteAccess'))
+const DemoWorkspace = lazy(() => import('../demo/DemoWorkspace'))
+const SessionLinks = lazy(() => import('../account/SessionLinks'))
 
 function Shell() {
+  const { pathname } = useLocation()
+  const privateWorkspace = /^\/(?:trips(?:\/|$)|profile(?:\/|$))/u.test(pathname)
   return (
     <>
       <a className="skip-link" href="#main">
@@ -22,12 +27,13 @@ function Shell() {
             TripSync
           </Link>
           <nav aria-label="主要導覽">
-            <Link className="header-link" to="/login">
-              登入
-            </Link>
-            <Link className="button button-header" to="/register">
-              註冊 <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            {privateWorkspace ? (
+              <Suspense fallback={<span className="header-link">確認帳號中…</span>}>
+                <SessionLinks />
+              </Suspense>
+            ) : (
+              <PublicAccountLinks />
+            )}
           </nav>
         </div>
       </header>
@@ -74,7 +80,10 @@ function Home() {
             把旅伴想去的地方、能用的時間和旅費放在同一趟旅程。先做共同決定，遇到臨時變動也能接著走。
           </p>
           <div className="hero-actions">
-            <Link className="button button-primary" to="/login">
+            <Link className="button button-primary" to="/demo">
+              體驗虛構台南旅程 <ArrowRight size={19} aria-hidden="true" />
+            </Link>
+            <Link className="button button-outlined" to="/login">
               開始規劃 <ArrowRight size={19} aria-hidden="true" />
             </Link>
             <a className="hero-learn" href="#planning">
@@ -125,6 +134,20 @@ export function App() {
     <Routes>
       <PageRoute path="/" element={<Shell />}>
         <PageRoute index element={<Home />} />
+        <PageRoute
+          path="demo"
+          element={
+            <Suspense
+              fallback={
+                <main id="main" className="container simple-page">
+                  <p role="status">正在開啟虛構示範…</p>
+                </main>
+              }
+            >
+              <DemoWorkspace />
+            </Suspense>
+          }
+        />
         {accountPages.map((path) => (
           <PageRoute
             key={path}
