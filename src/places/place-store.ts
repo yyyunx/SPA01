@@ -1,13 +1,14 @@
 import {
   collection,
   doc,
+  getDocFromServer,
   increment,
   onSnapshot,
   runTransaction,
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore'
-import type { DocumentData, Firestore } from 'firebase/firestore'
+import type { DocumentData, DocumentReference, Firestore, Transaction } from 'firebase/firestore'
 import { placeCategories, weekdayKeys } from './place'
 import type { OpeningDay, PlaceValues, Weekday } from './place'
 
@@ -116,6 +117,105 @@ export function nextPlaceId(db: Firestore, tripId: string) {
   return doc(collection(db, 'trips', tripId, 'places')).id
 }
 
+function createPlace(
+  transaction: Transaction,
+  root: DocumentReference,
+  uid: string,
+  placeId: string,
+  data: ReturnType<typeof encodePlace>,
+  count: number,
+) {
+  if (!Number.isInteger(count) || count < 0) throw new Error('找不到有效的收藏容量紀錄。')
+  if (count >= 60) throw new Error('這趟旅程已有 60 個收藏，請先移除一個景點。')
+  const now = serverTimestamp()
+  transaction.set(doc(root, 'places', placeId), {
+    ...data,
+    createdBy: uid,
+    createdAt: now,
+    updatedAt: now,
+    mustVisit: false,
+  })
+  transaction.set(doc(root, 'meta', 'placeCapacity'), {
+    count: count + 1,
+    placeId,
+    delta: 1,
+    updatedAt: now,
+  })
+  transaction.update(doc(root, 'meta', 'scheduleInputs'), {
+    revision: increment(1),
+    updatedAt: now,
+    mutation: { kind: 'place', sourceId: placeId, operation: 'create' },
+  })
+}
+
+export interface PlaceImportIdentity {
+  batchId: string
+  rowIndex: number
+  placeId: string
+}
+
+export async function saveImportedPlace(
+  db: Firestore,
+  tripId: string,
+  uid: string,
+  row: PlaceImportIdentity,
+  value: PlaceValues,
+): Promise<'saved' | 'already-imported'> {
+  if (
+    !/^[A-Za-z0-9_-]{1,64}$/u.test(row.batchId) ||
+    !Number.isInteger(row.rowIndex) ||
+    row.rowIndex < 0 ||
+    row.rowIndex >= 20 ||
+    !/^[A-Za-z0-9_-]{1,128}$/u.test(row.placeId)
+  )
+    throw new Error('匯入列識別有誤。')
+  const root = doc(db, 'trips', tripId)
+  const receipt = doc(root, 'placeImportRows', `${row.batchId}_${row.rowIndex}`)
+  try {
+    return await runTransaction(db, async (transaction) => {
+      const previous = await transaction.get(receipt)
+      if (previous.exists()) {
+        const saved = previous.data()
+        if (
+          saved.actorId !== uid ||
+          saved.placeId !== row.placeId ||
+          saved.batchId !== row.batchId ||
+          saved.rowIndex !== row.rowIndex
+        )
+          throw new Error('此匯入列已由其他操作使用，請重新預覽。')
+        return 'already-imported'
+      }
+      if ((await transaction.get(doc(root, 'places', row.placeId))).exists())
+        throw new Error('收藏識別已使用，請重新預覽。')
+      const count = (await transaction.get(doc(root, 'meta', 'placeCapacity'))).data()?.count ?? 0
+      createPlace(transaction, root, uid, row.placeId, encodePlace(value), count)
+      transaction.set(receipt, {
+        batchId: row.batchId,
+        rowIndex: row.rowIndex,
+        placeId: row.placeId,
+        actorId: uid,
+        createdAt: serverTimestamp(),
+      })
+      return 'saved'
+    })
+  } catch (reason) {
+    try {
+      const actual = (await getDocFromServer(receipt)).data()
+      if (
+        actual &&
+        actual.actorId === uid &&
+        actual.placeId === row.placeId &&
+        actual.batchId === row.batchId &&
+        actual.rowIndex === row.rowIndex
+      )
+        return 'already-imported'
+    } catch {
+      /* 無法核對伺服器或已撤權時，保留原本失敗。 */
+    }
+    throw reason
+  }
+}
+
 export async function savePlace(
   db: Firestore,
   tripId: string,
@@ -132,7 +232,7 @@ export async function savePlace(
   await runTransaction(db, async (transaction) => {
     const existing = await transaction.get(reference)
     const now = serverTimestamp()
-    let changedSchedule = true
+    let changedSchedule: boolean
     if (existing.exists()) {
       const current = decodePlace(placeId, existing.data())
       const before = encodePlace(current)
@@ -149,15 +249,8 @@ export async function savePlace(
     } else {
       if (previous) throw new Error('景點已由其他旅伴移除。')
       const count = (await transaction.get(capacity)).data()?.count ?? 0
-      if (count >= 60) throw new Error('這趟旅程已有 60 個收藏，請先移除一個景點。')
-      transaction.set(reference, {
-        ...data,
-        createdBy: uid,
-        createdAt: now,
-        updatedAt: now,
-        mustVisit: false,
-      })
-      transaction.set(capacity, { count: count + 1, placeId, delta: 1, updatedAt: now })
+      createPlace(transaction, root, uid, placeId, data, count)
+      return
     }
     if (changedSchedule)
       transaction.update(revision, {

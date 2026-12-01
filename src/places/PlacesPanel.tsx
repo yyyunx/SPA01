@@ -16,6 +16,8 @@ import type { Place } from './place-store'
 import { usePlacePreferences } from './place-preferences'
 import './places.css'
 
+const PlaceImportPanel = lazy(() => import('./PlaceImportPanel'))
+
 const PlacesMap = lazy(() =>
   import('./PlacesMap')
     .then(({ PlacesMap }) => ({ default: PlacesMap }))
@@ -64,6 +66,7 @@ export default function PlacesPanel({
   const [retry, setRetry] = useState(0)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [importing, setImporting] = useState(false)
   const editingId = editing?.id
   const search = normalizePlaceName(query)
   const filtered = places?.filter(
@@ -189,11 +192,36 @@ export default function PlacesPanel({
           {places && <p>{places.length} / 60 個景點</p>}
         </div>
         {canWrite && !editing && (
-          <button className="button button-primary" type="button" onClick={() => open()}>
-            <Plus size={18} aria-hidden="true" /> 新增景點
-          </button>
+          <div className="trip-actions">
+            <button
+              className="button button-outlined"
+              type="button"
+              disabled={!places}
+              onClick={() => {
+                setImporting(true)
+                setRemove(null)
+              }}
+            >
+              批次匯入
+            </button>
+            <button className="button button-primary" type="button" onClick={() => open()}>
+              <Plus size={18} aria-hidden="true" /> 新增景點
+            </button>
+          </div>
         )}
       </div>
+      {importing && places && (
+        <Suspense fallback={<p role="status">正在開啟匯入預覽…</p>}>
+          <PlaceImportPanel
+            key={`${tripId}:${uid}`}
+            tripId={tripId}
+            uid={uid}
+            places={places}
+            canWrite={canWrite}
+            close={() => setImporting(false)}
+          />
+        </Suspense>
+      )}
       {notice && (
         <p className="notice notice-success" role="status">
           {notice}

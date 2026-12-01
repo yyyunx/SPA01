@@ -1,0 +1,82 @@
+.place-import {
+  min-width: 0;
+  margin-bottom: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #bdd6cb;
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg, #eff8f2, #fff 65%);
+  overflow-wrap: anywhere;
+}
+.place-import h3 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+}
+.place-import .places-heading {
+  margin-top: 0;
+}
+.place-import-hint,
+.place-import-source > p {
+  color: #425952;
+  font-size: 0.9rem;
+}
+.place-import-source,
+.place-import-rows {
+  display: grid;
+  gap: 1rem;
+}
+.place-import-rows {
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.place-import-row {
+  min-width: 0;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #d1e1da;
+  border-radius: 1rem;
+}
+.place-import-row h4 {
+  margin: 0;
+}
+.place-import-row fieldset {
+  min-width: 0;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.place-import-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.place-import .form-field,
+.place-import input,
+.place-import select,
+.place-import textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+.place-import .form-field input,
+.place-import .form-field select,
+.place-import textarea {
+  width: 100%;
+}
+.place-import textarea {
+  resize: vertical;
+}
+.place-import-duplicate {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: #fff6df;
+  color: #644800;
+}
+.place-import-duplicate p {
+  margin: 0 0 0.35rem;
+}
+@media (max-width: 650px) {
+  .place-import-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

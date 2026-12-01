@@ -599,6 +599,20 @@ service cloud.firestore {
       return value is string && value.matches('^[A-Za-z0-9_-]{1,128}$');
     }
 
+    function validPlaceImportRow(tripId, rowId, data) {
+      let path = placePath(tripId, data.placeId);
+      let place = getAfter(path).data;
+      // 母旅程已存在，且配對的新收藏建立規則獨立檢查角色、容量與版本。
+      return exists(tripPath(tripId))
+        && data.keys().hasOnly(['batchId', 'rowIndex', 'placeId', 'actorId', 'createdAt'])
+        && data.batchId is string && data.batchId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && data.rowIndex is int && data.rowIndex >= 0 && data.rowIndex < 20
+        && rowId == data.batchId + '_' + string(data.rowIndex)
+        && validPlaceId(data.placeId) && data.actorId == request.auth.uid
+        && data.createdAt == request.time && !exists(path)
+        && place.createdBy == request.auth.uid && place.createdAt == request.time;
+    }
+
     function validPlaceLocation(value) {
       return value == null || (value is map && value.keys().hasOnly(['lat', 'lng'])
         && value.lat is number && value.lat >= -90 && value.lat <= 90
@@ -1151,6 +1165,11 @@ service cloud.firestore {
           && request.resource.data.token != resource.data.token
           && newJoinEvidence(request.resource.data, request.resource.data.token)
           && validNewJoin(tripId, uid, request.resource.data.token) && joinVersionBump(tripId, uid);
+      }
+
+      match /placeImportRows/{rowId} {
+        allow get: if canEditTrip(tripId);
+        allow create: if request.auth != null && validPlaceImportRow(tripId, rowId, request.resource.data);
       }
 
       match /places/{placeId} {
