@@ -22,6 +22,7 @@ export function TripForm({
   onCancel,
   onReload,
   canSave = true,
+  local = false,
 }: {
   initial: TripDraft
   title: string
@@ -29,6 +30,7 @@ export function TripForm({
   onCancel: () => void
   onReload?: () => Promise<TripDraft>
   canSave?: boolean
+  local?: boolean
 }) {
   const [draft, setDraft] = useState(initial)
   const [base, setBase] = useState(initial)
@@ -47,7 +49,7 @@ export function TripForm({
     event.preventDefault()
     if (busy || needsReload || !canSave) return
     if (needsTimeZoneConfirmation && confirmedTimeZone !== draft.timeZone.trim()) return
-    if (!navigator.onLine) {
+    if (!local && !navigator.onLine) {
       setError('目前離線，草稿已保留。請在恢復連線後重試。')
       return
     }
@@ -67,7 +69,9 @@ export function TripForm({
     } catch (cause) {
       if (cause instanceof TripChangedError && onReload) setNeedsReload(true)
       setError(
-        cause instanceof TripChangedError || cause instanceof TripCalendarLockedError
+        (local && cause instanceof Error) ||
+          cause instanceof TripChangedError ||
+          cause instanceof TripCalendarLockedError
           ? cause.message
           : '旅程尚未儲存，請確認網路後重試。',
       )

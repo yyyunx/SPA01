@@ -2,20 +2,20 @@ import { useId } from 'react'
 import { scheduleIssueText } from './itinerary-copy'
 import { formatPreferenceRate } from './PreferenceSummary'
 import { scheduleWeightPresets } from './schedule-preferences'
-import type { SmartDraft, SmartScheduleOption } from './smart-schedule-store'
+import type { PreviewOption, SchedulePreview } from './schedule-preview'
 
-export function ScheduleComparison({
+export function ScheduleComparison<T extends SchedulePreview>({
   options,
   active,
   required,
   disabled,
   pick,
 }: {
-  options: readonly SmartScheduleOption[]
-  active: SmartDraft | null
+  options: readonly PreviewOption<T>[]
+  active: T | null
   required: number
   disabled: boolean
-  pick: (plan: SmartDraft) => void
+  pick: (plan: T) => void
 }) {
   const heading = useId()
   const group = useId()

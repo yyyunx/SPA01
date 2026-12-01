@@ -76,6 +76,15 @@ describe('私人旅程初始狀態', () => {
       code: 'permission-denied',
     })
     await expect(
+      setDoc(doc(anonymous, 'trips', 'guest-anonymous-' + id), {
+        ownerId: 'local-self',
+        name: '不得雲端保存的本機旅程',
+      }),
+    ).rejects.toMatchObject({ code: 'permission-denied' })
+    await expect(
+      updateDoc(doc(anonymous, 'trips', id), { name: '未登入改寫' }),
+    ).rejects.toMatchObject({ code: 'permission-denied' })
+    await expect(
       getDocFromServer(doc(other, 'trips', id, 'tripMembers', uid)),
     ).rejects.toMatchObject({ code: 'permission-denied' })
     await expect(

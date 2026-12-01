@@ -161,10 +161,12 @@ export function BeforeAfterComparison({
   before,
   after,
   candidates,
+  scope = '共用',
 }: {
   before: DayDraft
   after: { draft: DayDraft; evaluation: DayEvaluation }
   candidates: readonly ScheduleCandidate[]
+  scope?: '共用' | '本機' | '示範'
 }) {
   const beforeEvaluation = evaluateDay(before)
   const beforeMetrics = scheduleMetrics(before.items, beforeEvaluation, candidates)
@@ -180,7 +182,8 @@ export function BeforeAfterComparison({
     <section className="before-after-comparison" aria-label="行程前後比較">
       <h4>行程前後比較</h4>
       <p>
-        原序為完整已存行程；草稿依最新輸入重新計算。未選候選的移除也會列出。僅預覽，尚未覆寫共用行程。
+        原序為完整已存行程；草稿依最新輸入重新計算。未選候選的移除也會列出。僅預覽，尚未覆寫
+        {scope}行程。
       </p>
       <dl className="comparison-deltas">
         {Object.entries(metricLabels).map(([key, label]) => {

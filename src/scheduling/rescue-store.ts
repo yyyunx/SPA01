@@ -20,7 +20,7 @@ import type { RescueEvent } from './rescue-plan'
 import { readSmartScheduleInputs } from './smart-schedule-store'
 import { evaluateDay } from './manual-day'
 import { itineraryFitsTimeZone } from './itinerary-timezone'
-import { retainedResumePoints } from './rescue-anchors'
+import { composeRescueDay } from './rescue-day'
 
 type RescueContext = Parameters<typeof rescuePlan>[4]
 
@@ -52,41 +52,7 @@ export async function persistRescuePreview(
   const inputRef = doc(root, 'meta', 'scheduleInputs')
   const record = draftReference(db, tripId, uid, context.day)
   const id = crypto.randomUUID()
-  const rows = new Map(result.plan.evaluation.rows.map((row) => [row.id, row]))
-  const items = [
-    ...result.prefix,
-    ...result.plan.draft.items.map((item) => ({ ...item, start: rows.get(item.id)!.starts })),
-  ]
-  const { items: remaining, ...config } = result.plan.draft
-  void remaining
-  const prefixIds = new Set(result.prefix.map(({ id }) => id))
-  const prefixOverrides = inputs.original.overrides.filter(
-    ({ from, to }) => prefixIds.has(to) && (from === 'origin' || prefixIds.has(from)),
-  )
-  const fullConfig = result.prefix.length
-    ? {
-        ...config,
-        start: inputs.original.start,
-        origin: inputs.original.origin,
-        overrides: [
-          ...new Map(
-            [...config.overrides, ...prefixOverrides].map((leg) => [
-              JSON.stringify([leg.from, leg.to]),
-              leg,
-            ]),
-          ).values(),
-        ],
-        resume: {
-          afterId: result.prefix.at(-1)!.id,
-          at: result.anchor,
-          point: config.origin!,
-          previous: retainedResumePoints(
-            inputs.original,
-            new Set(result.prefix.map(({ id }) => id)),
-          ),
-        },
-      }
-    : config
+  const { items, ...fullConfig } = composeRescueDay(inputs.original, result)
   const target = {
     day: context.day,
     timeZone: context.timeZone,

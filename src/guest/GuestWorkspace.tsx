@@ -1,0 +1,209 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { TripForm, emptyTripDraft } from '../trips/TripForm'
+import { GuestChangedError, readGuestTrip, saveGuestTrip, storeNewGuestTrip } from './guest-store'
+import type { GuestTrip } from './guest-trip'
+import { guestPreferenceOwner, guestScheduleInput } from './guest-trip'
+import { LocalSchedule } from '../scheduling/LocalSchedule'
+import { sameScheduleValue } from '../scheduling/rebase-day'
+import { GuestPlaces } from './GuestPlaces'
+import { GuestRescuePanel } from './GuestRescuePanel'
+import { rescueEventNames } from '../scheduling/rescue-plan'
+import '../trips/trips.css'
+import '../demo/demo.css'
+
+export default function GuestWorkspace() {
+  const [trip, setTrip] = useState<GuestTrip | null>(null)
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [view, setView] = useState<'places' | 'itinerary'>('places')
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const rescued = useCallback((next: GuestTrip) => {
+    setTrip(next)
+    setNotice('已套用本機救援行程。')
+  }, [])
+  useEffect(() => {
+    let current = true
+    queueMicrotask(() => {
+      if (!current) return
+      try {
+        setTrip(readGuestTrip())
+        setReady(true)
+      } catch (reason) {
+        setError(reason instanceof Error ? reason.message : '無法讀取本機旅程。')
+      }
+    })
+    return () => {
+      current = false
+    }
+  }, [attempt])
+  async function commit(value: GuestTrip, revision = trip?.revision) {
+    if (!trip || busy || revision === undefined) return false
+    setBusy(true)
+    setNotice('')
+    setError('')
+    try {
+      setTrip(saveGuestTrip(trip.localId, revision, value))
+      setNotice('已儲存於此分頁。')
+      return true
+    } catch (reason) {
+      if (reason instanceof GuestChangedError) {
+        try {
+          const latest = readGuestTrip()
+          if (latest?.localId === trip.localId) setTrip(latest)
+        } catch {
+          /* 來源暫時無法讀取時仍保留畫面上的草稿。 */
+        }
+      }
+      setError(reason instanceof Error ? reason.message : '本機旅程尚未儲存。')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <main id="main" className="container demo-page">
+      <Link className="context-link" to="/">
+        回到首頁
+      </Link>
+      <p className="demo-eyebrow">自己的資料 · 先規劃，再決定是否登入</p>
+      {error && !trip ? (
+        <section>
+          <h1>本機旅程暫時無法開啟</h1>
+          <p className="notice notice-error" role="alert">
+            {error}
+          </p>
+          <button
+            type="button"
+            className="button button-outlined"
+            onClick={() => {
+              setError('')
+              setReady(false)
+              setAttempt((value) => value + 1)
+            }}
+          >
+            重新讀取本機旅程
+          </button>
+        </section>
+      ) : !ready ? (
+        <p role="status">正在讀取此分頁的本機旅程…</p>
+      ) : !trip ? (
+        <TripForm
+          local
+          initial={emptyTripDraft}
+          title="建立自己的本機旅程"
+          onCancel={() => {
+            window.history.back()
+          }}
+          onSave={async (settings) => {
+            setTrip(storeNewGuestTrip(settings))
+          }}
+        />
+      ) : (
+        <section>
+          <h1>{trip.settings.name}</h1>
+          {error && (
+            <p className="notice notice-error" role="alert">
+              {error}
+            </p>
+          )}
+          <p>
+            {trip.settings.destination} · {trip.settings.timeZone}
+          </p>
+          <p className="notice demo-disclosure">這份旅程從空白開始，只記錄你自行輸入的資料。</p>
+          <p>資料保存在此分頁，重新整理可續用。關閉分頁或清除網站資料可能失去本機內容。</p>
+          {notice && (
+            <p className="notice notice-success" role="status">
+              {notice}
+            </p>
+          )}
+          <nav className="demo-tabs" aria-label="本機旅程工作區">
+            <button
+              type="button"
+              className="button button-outlined"
+              aria-pressed={view === 'places'}
+              onClick={() => setView('places')}
+            >
+              景點收藏
+            </button>
+            <button
+              type="button"
+              className="button button-outlined"
+              aria-pressed={view === 'itinerary'}
+              onClick={() => setView('itinerary')}
+            >
+              每日行程
+            </button>
+          </nav>
+          {view === 'places' ? (
+            <GuestPlaces trip={trip} busy={busy} commit={commit} />
+          ) : (
+            <LocalSchedule
+              key={trip.localId}
+              revision={trip.revision}
+              inputs={trip.days.map(({ day }) => guestScheduleInput(trip, day))}
+              places={trip.places}
+              votes={trip.votes}
+              member={guestPreferenceOwner}
+              busy={busy}
+              scope="本機"
+              destination={trip.settings.destination}
+              rescue={(index, dismiss) => (
+                <GuestRescuePanel
+                  trip={trip}
+                  day={trip.days[index].day}
+                  dismiss={dismiss}
+                  applied={rescued}
+                  refreshed={setTrip}
+                />
+              )}
+              persistDay={async (index, draft, revision) => {
+                const days = trip.days.map((entry, position) =>
+                  position === index
+                    ? {
+                        ...entry,
+                        draft,
+                        revision:
+                          entry.revision + (sameScheduleValue(entry.draft, draft) ? 0 : 1),
+                      }
+                    : entry,
+                )
+                return commit({ ...trip, days }, revision)
+              }}
+            />
+          )}
+          {trip.rescueHistory.length > 0 && (
+            <details>
+              <summary>本機救援歷史</summary>
+              <ol aria-label="本機救援歷史紀錄" className="smart-schedule-list">
+                {trip.rescueHistory
+                  .slice(-20)
+                  .reverse()
+                  .map((entry) => (
+                    <li key={entry.id}>
+                      <h3>{rescueEventNames[entry.event.kind]}</h3>
+                      <p>
+                        {new Date(entry.day * 86400000).toISOString().slice(0, 10)} · 變動成本{' '}
+                        {entry.cost.toFixed(3)}
+                      </p>
+                      <p>
+                        日程版本 {entry.dayRevision} → {entry.dayRevision + 1} · 輸入版本{' '}
+                        {entry.inputRevision}
+                      </p>
+                      {entry.changes.map((change) => (
+                        <p key={change.id}>
+                          {change.name} · {change.reason ?? '已保存時刻差異'}
+                        </p>
+                      ))}
+                    </li>
+                  ))}
+              </ol>
+            </details>
+          )}
+        </section>
+      )}
+    </main>
+  )
+}

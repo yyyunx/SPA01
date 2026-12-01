@@ -9,6 +9,7 @@ const TripWorkspace = lazy(() => import('../trips/TripWorkspace'))
 const InviteAccess = lazy(() => import('../trips/InviteAccess'))
 const DemoWorkspace = lazy(() => import('../demo/DemoWorkspace'))
 const SessionLinks = lazy(() => import('../account/SessionLinks'))
+const GuestWorkspace = lazy(() => import('../guest/GuestWorkspace'))
 
 function Shell() {
   const { pathname } = useLocation()
@@ -83,8 +84,8 @@ function Home() {
             <Link className="button button-primary" to="/demo">
               體驗虛構台南旅程 <ArrowRight size={19} aria-hidden="true" />
             </Link>
-            <Link className="button button-outlined" to="/login">
-              開始規劃 <ArrowRight size={19} aria-hidden="true" />
+            <Link className="button button-outlined" to="/guest">
+              建立自己的本機旅程 <ArrowRight size={19} aria-hidden="true" />
             </Link>
             <a className="hero-learn" href="#planning">
               探索 TripSync <ArrowDownRight size={17} aria-hidden="true" />
@@ -134,6 +135,20 @@ export function App() {
     <Routes>
       <PageRoute path="/" element={<Shell />}>
         <PageRoute index element={<Home />} />
+        <PageRoute
+          path="guest"
+          element={
+            <Suspense
+              fallback={
+                <main id="main" className="container simple-page">
+                  <p role="status">正在開啟本機旅程…</p>
+                </main>
+              }
+            >
+              <GuestWorkspace />
+            </Suspense>
+          }
+        />
         <PageRoute
           path="demo"
           element={

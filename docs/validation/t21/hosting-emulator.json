@@ -1,0 +1,27 @@
+{
+  "measuredAt": "2026-12-01T05:52:41.486Z",
+  "environment": "本機 Hosting Emulator，正式 dist；Pixel 7 為模擬裝置，未部署。",
+  "rewritePassed": true,
+  "reports": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1365,
+        "height": 900
+      },
+      "firebaseRequests": 0,
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "firebaseRequests": 0,
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    }
+  ]
+}

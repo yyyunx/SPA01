@@ -94,7 +94,10 @@ test('從公開首頁進入 Google 登入並建立私人工作階段', async ({ 
   )
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /一起規劃/ })).toBeVisible()
-  await page.getByRole('main').getByRole('link', { name: '開始規劃' }).click()
+  await page
+    .getByRole('navigation', { name: '主要導覽' })
+    .getByRole('link', { name: '登入', exact: true })
+    .click()
   const opened = page.waitForEvent('popup')
   await page.getByRole('button', { name: '使用 Google 繼續' }).click()
   const popup = await opened

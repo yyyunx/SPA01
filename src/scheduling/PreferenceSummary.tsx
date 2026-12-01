@@ -8,7 +8,13 @@ export function formatPreferenceRate(value: number | null) {
   return value === null ? '無偏好資料' : percent.format(value)
 }
 
-export function PreferenceSummary({ metrics }: { metrics: PreferenceMetrics }) {
+export function PreferenceSummary({
+  metrics,
+  local = false,
+}: {
+  metrics: PreferenceMetrics
+  local?: boolean
+}) {
   const heading = useId()
   return (
     <section className="preference-summary" aria-labelledby={heading}>
@@ -32,7 +38,7 @@ export function PreferenceSummary({ metrics }: { metrics: PreferenceMetrics }) {
       {metrics.totalVotes > 0 ? (
         <p>
           已涵蓋 {metrics.coveredVotes}／{metrics.totalVotes}{' '}
-          張有效票。評分同時考量最低滿足率、景點價值、移動與等待。
+          {local ? '筆本機偏好。' : '張有效票。'}評分同時考量最低滿足率、景點價值、移動與等待。
         </p>
       ) : (
         <p>本次候選沒有有效票，排程已重新正規化景點價值、移動與等待的權重。</p>
@@ -42,9 +48,13 @@ export function PreferenceSummary({ metrics }: { metrics: PreferenceMetrics }) {
         <p>
           偏好滿足率以旅伴在本次候選中投過票的景點數為分母，當中排入行程的景點數為分子。零票旅伴略過團體最低與平均的計算。評估實際旅遊滿意度需另外蒐集回饋。
         </p>
-        <p>
-          旅程擁有者及編輯者可讀取逐票資料，檢視者可查看共用票數。旅伴人數少時，團體摘要可能反映個人比率。
-        </p>
+        {local ? (
+          <p>此為本機偏好紀錄，不受 Firebase 成員角色或資料庫規則保護。</p>
+        ) : (
+          <p>
+            旅程擁有者及編輯者可讀取逐票資料，檢視者可查看共用票數。旅伴人數少時，團體摘要可能反映個人比率。
+          </p>
+        )}
       </details>
     </section>
   )

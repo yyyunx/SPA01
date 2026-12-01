@@ -68,10 +68,12 @@ export function ItineraryEditorFields({
   places,
   placesError = false,
   retry,
+  freezePast = false,
 }: EditorProps & {
   places: readonly EditablePlace[] | null
   placesError?: boolean
   retry?: () => void
+  freezePast?: boolean
 }) {
   const [placeId, setPlaceId] = useState('')
   const [fixedName, setFixedName] = useState('')
@@ -144,6 +146,7 @@ export function ItineraryEditorFields({
       <label className="form-field">
         {label}
         <select
+          disabled={freezePast && key === 'origin'}
           value={selected?.id ?? (point ? '$saved' : '')}
           onChange={(event) => {
             const place = places?.find((value) => value.id === event.target.value)
@@ -190,6 +193,7 @@ export function ItineraryEditorFields({
       {label}
       <input
         type="time"
+        disabled={freezePast && key === 'start'}
         value={draft[key] === 1440 ? '' : formatMinute(draft[key])}
         onChange={(event) => change({ ...draft, [key]: parseMinute(event.target.value) })}
       />
@@ -217,6 +221,7 @@ export function ItineraryEditorFields({
         <label className="form-field">
           交通模式
           <select
+            disabled={freezePast}
             value={draft.mode}
             onChange={(event) =>
               change({ ...draft, mode: event.target.value === 'driving' ? 'driving' : 'walking' })
