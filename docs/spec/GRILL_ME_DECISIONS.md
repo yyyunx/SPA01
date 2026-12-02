@@ -62,3 +62,4 @@
 1. SPA01 原版確認 Q01–Q35、38 則故事和 AC01–AC12。[原始 Issue 全文](archive/SPA01_Issue_1_Original.md)。
 2. PA02 已發布 T01–T16 和 19 條直接阻擋關係。[SPA01 完整規格繳交版](https://github.com/yyyunx/SPA01/blob/4e4df84842bfcc69258460d7b4f8c17081bd65c9/docs/spec/TripSync_Spec.md)。
 3. 新版確認 E00–E07，加入 US46–US53、AC13–AC22，將 ADR 0003–0005 由提案轉為已確認。
+4. 2026-12-03 使用者明確授權正式發布；非安全性、非核心原生 LINE／PDF／Google Calendar／Apple Calendar 相容性改為上線後 #35 追蹤，不阻擋發布，也不將未驗證項目標示通過。重大安全、資料正確性及核心功能仍須通過。旗艦示範維持 eb262b8 的五人台南三天兩夜；正式及 QA 專案保持隔離、Spark 不連帳單。

@@ -1,0 +1,18 @@
+{
+  "origin": "https://spa01-4f7cbdfb02.web.app",
+  "checkedAt": "2026-12-02T18:30:26.458Z",
+  "routes": [
+    "/",
+    "/demo",
+    "/login",
+    "/trips"
+  ],
+  "emailPasswordLogin": true,
+  "privateTrip": true,
+  "finance": true,
+  "privateReadsDenied": true,
+  "demoBundle": true,
+  "uiEvidence": "沿用 QA／Emulator UI 證據；本次為正式服務 API／資產 Smoke。測試帳號由 Admin 建立並設驗證旗標，不聲稱郵件送達或 Google 原生 Popup 已驗證。",
+  "passed": true,
+  "testAccountDisabled": true
+}

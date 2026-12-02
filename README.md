@@ -2,6 +2,8 @@
 
 使用 React、TypeScript 與 Firebase 的多人旅遊規劃平台。[TripSync 規格](https://github.com/yyyunx/SPA01/issues/1)
 
+**正式網站：[TripSync](https://spa01-4f7cbdfb02.web.app)** · [一鍵體驗台南三天兩夜](https://spa01-4f7cbdfb02.web.app/demo) · [獨立 QA 測試站](https://tripsync-qa-20261202.web.app)
+
 ## 先體驗一趟旅程
 
 啟動網站後，從首頁點「一鍵體驗完整台南旅程」，或開啟 `/demo`。單一 Flagship Demo「台南三天兩夜好友之旅」包含五位不同偏好的虛構旅伴、40 個真實景點、三日安排、NT$25,000 總預算、五種個人預算、18 筆虛構消費與部分／待確認／已確認還款及結清範例。入口不需 Firebase 設定或登入。名稱與座標來自臺南市政府官方開放資料快照；旅伴、投票、訂位、住宿、價格、停留及分類為示範設定，營業時間與實際價格待確認。
@@ -62,4 +64,6 @@ Emulator 測試需 Java 21。示範可單獨用 `npx playwright test tests/e2e/d
 
 `firebase.json` 將 `dist` 設為 Hosting 靜態目錄，所有路徑回到 `index.html`，支援 SPA 直接開啟。正式部署前檢查 Production Build、Auth／Firestore Rules、環境設定、成員授權、憑證與回歸結果。Hosting Emulator 可在本機檢查這份設定；本機驗收及 Build 不代表已正式發布。
 
-既有正式專案及 Hosting site 均為 `spa01-4f7cbdfb02`。本輪使用者已授權在必要驗收與安全檢查通過後部署；不需再逐票索取授權。原生人工驗收未完成前不發布。發布步驟與回復方式見 [交付檢查表](docs/validation/final/MANUAL_AND_RELEASE.md)，執行 `npm run release:check` 僅檢查既有正式設定與建置產物，不部署、不變更計費。SPA01 原始繳交與新版正式範圍的歷史保留在 [規格目錄](docs/spec/)。
+正式專案及 Hosting site 均為 `spa01-4f7cbdfb02`，已在使用者授權後發布；維持 Spark，不連結帳單。QA 專案 `tripsync-qa-20261202` 保留，帳號與資料不遷移到正式環境。已驗證 Rules 與索引同步發布，正式 API Smoke 的登入、私人旅程、帳務、匿名拒絕與發布資產檢查通過。
+
+依 2026-12-03 使用者決定，非核心原生 LINE／PDF／行事曆相容性移為 [#35 上線後追蹤](https://github.com/yyyunx/SPA01/issues/35)，未驗證不標示通過。版本、Smoke 範圍與回復方式見 [正式交付紀錄](docs/validation/PRODUCTION_RELEASE.md)。`npm run release:check` 只檢查正式設定與建置產物，不部署、不變更計費。SPA01 原始繳交與新版正式範圍的歷史保留在 [規格目錄](docs/spec/)。

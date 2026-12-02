@@ -1,0 +1,15 @@
+{
+  "project": "spa01-4f7cbdfb02",
+  "billingEnabled": false,
+  "emailPasswordEnabled": true,
+  "googleEnabled": true,
+  "authorizedDomain": true,
+  "databaseFreeTier": true,
+  "previousHostingVersion": null,
+  "previousHostingRelease": null,
+  "previousRuleset": "projects/spa01-4f7cbdfb02/rulesets/6f3beccd-55d7-43b7-b1c9-4fea23798672",
+  "previousRulesSha256": "7bff2de50c73415a3b12a6783f42ff621b1b04803ffc4e2634e6ba68e5d655f9",
+  "targetRulesSha256": "e53aed056cbe52548a5e9b44a5d402b8dc272047300607f3498498cf5fc3af22",
+  "qaProject": "tripsync-qa-20261202",
+  "checkedAt": "2026-12-02T18:20:03.071Z"
+}

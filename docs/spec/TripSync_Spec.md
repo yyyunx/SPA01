@@ -1,5 +1,7 @@
 # TripSync — 多人旅遊智慧決策與動態行程最佳化平台
 
+> 2026-12-03 交付修訂：使用者同意將非安全性、非核心功能的原生 LINE／PDF／Google Calendar／Apple Calendar 相容性改為上線後 [#35](https://github.com/yyyunx/SPA01/issues/35) 追蹤，不再阻擋發布；原驗收要求及歷史保持可查，未驗證項目不標示通過。安全、資料正確性及核心功能仍須通過。唯一旗艦示範現為五人台南三天兩夜（40 景點、55 票、18 消費），其他正式規格與演算法容量不變。詳見 [正式交付紀錄](../validation/PRODUCTION_RELEASE.md)。
+
 **SPA01 Grill Me Spec｜正式專案規格書｜期末開發定稿**
 
 - [SPA01 原始 Issue #1 全文](archive/SPA01_Issue_1_Original.md)
