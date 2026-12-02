@@ -85,7 +85,7 @@ function Home() {
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" to="/demo">
-              體驗虛構台南旅程 <ArrowRight size={19} aria-hidden="true" />
+              一鍵體驗完整台南旅程 <ArrowRight size={19} aria-hidden="true" />
             </Link>
             <Link className="button button-outlined" to="/guest">
               建立自己的本機旅程 <ArrowRight size={19} aria-hidden="true" />

@@ -15,6 +15,7 @@ export function DemoPlaces({
   commit: (value: DemoTrip, expectedRevision?: number) => Promise<boolean>
 }) {
   const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('')
   const query = normalizePlaceName(search)
   const results = query
     ? demoPlaceCatalog().filter((place) => normalizePlaceName(place.name).includes(query))
@@ -31,6 +32,17 @@ export function DemoPlaces({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
+      </label>
+      <label className="form-field">
+        景點分類
+        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">全部分類</option>
+          {Object.entries(placeCategories).map(([key, name]) => (
+            <option key={key} value={key}>
+              {name}
+            </option>
+          ))}
+        </select>
       </label>
       {query && (
         <section className="demo-search-results" aria-label="示範搜尋結果">
@@ -62,34 +74,58 @@ export function DemoPlaces({
         </section>
       )}
       <ul className="demo-place-grid" aria-label="已收藏示範景點">
-        {trip.places.map((place) => {
-          const votes = trip.votes.filter(({ placeId }) => placeId === place.id)
-          const voted = votes.some(({ voterId }) => voterId === member)
-          return (
-            <li className="demo-place-card" key={place.id}>
-              <p className="demo-place-category">
-                {placeCategories[place.category]}
-                {place.mustVisit && ' · 必去'}
-              </p>
-              <h3>{place.name}</h3>
-              <p>停留 {place.stayMinutes} 分鐘 · 營業時間待確認</p>
-              <a href={place.sourceUrl} target="_blank" rel="noreferrer">
-                查看景點來源
-              </a>
-              <div>
-                <strong>{votes.length} 票</strong>
-                <button
-                  type="button"
-                  className="button button-outlined"
-                  disabled={busy}
-                  onClick={() => void commit(updateDemoVote(trip, member, place.id, !voted))}
-                >
-                  {voted ? '撤回投票' : '投一票'}
-                </button>
-              </div>
-            </li>
+        {trip.places
+          .filter(
+            (p) =>
+              (!category || p.category === category) &&
+              (!query || normalizePlaceName(p.name).includes(query)),
           )
-        })}
+          .map((place) => {
+            const votes = trip.votes.filter(({ placeId }) => placeId === place.id)
+            const voted = votes.some(({ voterId }) => voterId === member)
+            return (
+              <li className="demo-place-card" key={place.id}>
+                <p className="demo-place-category">
+                  {placeCategories[place.category]}
+                  {place.mustVisit && ' · 必去'}
+                </p>
+                <h3>{place.name}</h3>
+                <p>停留 {place.stayMinutes} 分鐘 · 營業時間待確認</p>
+                <a href={place.sourceUrl} target="_blank" rel="noreferrer">
+                  查看景點來源
+                </a>
+                <div>
+                  <strong>{votes.length} 票</strong>
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={
+                      busy ||
+                      place.mustVisit ||
+                      trip.days.some((day) => day.items.some((item) => item.placeId === place.id))
+                    }
+                    onClick={() =>
+                      void commit({
+                        ...trip,
+                        places: trip.places.filter((p) => p.id !== place.id),
+                        votes: trip.votes.filter((v) => v.placeId !== place.id),
+                      })
+                    }
+                  >
+                    移出收藏
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-outlined"
+                    disabled={busy}
+                    onClick={() => void commit(updateDemoVote(trip, member, place.id, !voted))}
+                  >
+                    {voted ? '撤回投票' : '投一票'}
+                  </button>
+                </div>
+              </li>
+            )
+          })}
       </ul>
     </section>
   )

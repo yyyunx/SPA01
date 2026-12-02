@@ -5,6 +5,7 @@ import type { ExpenseFormDraft } from '../finance/ExpenseEditor'
 import { FinanceSummary } from '../finance/FinanceSummary'
 import { formatMoney, parseMoney } from '../finance/money'
 import { summarizeExpenses } from '../finance/settlement'
+import { personalBudgetProgress } from '../finance/personal-budget'
 import { demoDates } from './demo-trip'
 import type { DemoTrip } from './demo-trip'
 import '../finance/finance.css'
@@ -23,7 +24,9 @@ export function DemoFinance({
   const [editing, setEditing] = useState<{ revision: number; draft: ExpenseFormDraft } | null>(
     null,
   )
-  const summary = summarizeExpenses(trip.expenses, 'TWD', trip.budgetMinor)
+  const summary = summarizeExpenses(trip.expenses, 'TWD', trip.budgetMinor, trip.repayments)
+  const self = summary.members.find((m) => m.uid === member)!
+  const personal = personalBudgetProgress(trip.personalBudgets[member], self.owed)
   const stale = editing !== null && editing.revision !== trip.revision
   let record: ReturnType<typeof createExpenseRecord> | null = null
   let invalid = ''
@@ -132,6 +135,93 @@ export function DemoFinance({
           viewerId={member}
           fictional
         />
+        <section className="trip-form-panel" aria-label="示範個人預算">
+          <h3>這位虛構旅伴的個人預算</h3>
+          <p>
+            預算 {formatMoney(trip.personalBudgets[member], 'TWD')} · 消費負擔{' '}
+            {formatMoney(personal.used, 'TWD')} · {personal.over ? '超支' : '剩餘'}{' '}
+            {formatMoney(
+              personal.remaining! < 0n ? -personal.remaining! : personal.remaining!,
+              'TWD',
+            )}
+          </p>
+          <p>依原始消費負擔計算，還款不減少使用額。虛構資料不是帳號的私人預算。</p>
+        </section>
+        <section className="trip-form-panel" aria-label="虛構還款與結清">
+          <h3>查看分帳及還款結果</h3>
+          <p>切換上方虛構角色體驗；以下只是本機試算，不是實際收款確認或多人同步。</p>
+          <p>
+            {self.balance === 0n
+              ? '目前結清'
+              : self.balance < 0n
+                ? '尚應付 ' + formatMoney(-self.balance, 'TWD')
+                : '尚應收 ' + formatMoney(self.balance, 'TWD')}
+          </p>
+          <ul aria-label="虛構還款紀錄">
+            {trip.repayments.map((payment) => (
+              <li key={payment.id}>
+                <p>
+                  {payment.memberNames[payment.fromId]} → {payment.memberNames[payment.toId]} ·{' '}
+                  {formatMoney(payment.amountMinor, 'TWD')} ·{' '}
+                  {payment.status === 'confirmed' ? '已確認（虛構）' : '待確認（虛構）'}
+                </p>
+                {payment.status === 'pending' && payment.toId === member && (
+                  <button
+                    className="button button-outlined"
+                    disabled={busy}
+                    onClick={() =>
+                      void commit({
+                        ...trip,
+                        repayments: trip.repayments.map((p) =>
+                          p.id === payment.id ? { ...p, status: 'confirmed' } : p,
+                        ),
+                      })
+                    }
+                  >
+                    以此虛構收款人確認（本機）
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {summary.transfers
+            .filter((t) => t.from === member)
+            .map((t) => (
+              <button
+                className="button button-outlined"
+                key={t.to}
+                disabled={
+                  busy ||
+                  trip.repayments.some(
+                    (p) => p.status === 'pending' && p.fromId === t.from && p.toId === t.to,
+                  )
+                }
+                onClick={() =>
+                  void commit({
+                    ...trip,
+                    repayments: [
+                      ...trip.repayments,
+                      {
+                        id: crypto.randomUUID(),
+                        fromId: t.from,
+                        toId: t.to,
+                        amountMinor: Number(t.amount),
+                        currency: 'TWD',
+                        status: 'pending',
+                        reversesId: null,
+                        memberNames: {
+                          [t.from]: trip.members.find((m) => m.uid === t.from)!.displayName,
+                          [t.to]: trip.members.find((m) => m.uid === t.to)!.displayName,
+                        },
+                      },
+                    ],
+                  })
+                }
+              >
+                登記剩餘虛構還款給{trip.members.find((m) => m.uid === t.to)!.displayName}
+              </button>
+            ))}
+        </section>
       </section>
       <h3>虛構支出紀錄</h3>
       <ul className="expense-list">

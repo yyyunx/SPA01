@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 C:/Users/User/Desktop/大三上/AI/SPA01
+
+ ❯ tests/unit/demo-trip.test.ts (2 tests | 1 failed) 139ms
+   × 一鍵建立五位旅伴、三日四十候選及完整虛構帳本，沿用真實排程與整數分帳 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/demo-trip.test.ts > 一鍵建立五位旅伴、三日四十候選及完整虛構帳本，沿用真實排程與整數分帳
+AssertionError: expected [ { uid: 'demo-a', …(2) }, …(2) ] to have a length of 5 but got 3
+
+- Expected
++ Received
+
+- 5
++ 3
+
+ ❯ tests/unit/demo-trip.test.ts:16:28
+     14|   const other = createDemoTrip()
+     15|   expect(original.kind).toBe('fictional-demo')
+     16|   expect(original.members).toHaveLength(5)
+       |                            ^
+     17|   expect(Object.keys(original.days)).toHaveLength(3)
+     18|   expect(new Date(demoDates[0] * 86400000).toISOString().slice(0, 10))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:13:49
+   Duration  1.92s (transform 63%, tests 19%, import 11%, worker 8%)
+

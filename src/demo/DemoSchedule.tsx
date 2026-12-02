@@ -1,5 +1,6 @@
 import { LocalSchedule } from '../scheduling/LocalSchedule'
-import { demoScheduleInput } from './demo-trip'
+import { demoScheduleInput, demoStories } from './demo-trip'
+import { DemoRescue } from './DemoRescue'
 import type { DemoTrip } from './demo-trip'
 
 export function DemoSchedule({
@@ -16,13 +17,17 @@ export function DemoSchedule({
   return (
     <LocalSchedule
       revision={trip.revision}
-      inputs={[demoScheduleInput(trip, 0), demoScheduleInput(trip, 1)]}
+      inputs={trip.days.map((_, index) => demoScheduleInput(trip, index))}
+      dayHints={demoStories}
       places={trip.places}
       votes={trip.votes}
       member={member}
       busy={busy}
       scope="示範"
       destination="台南"
+      rescue={(index, dismiss) => (
+        <DemoRescue trip={trip} index={index} commit={commit} dismiss={dismiss} />
+      )}
       persistDay={async (index, draft, revision) => {
         const days: DemoTrip['days'] = [...trip.days]
         days[index] = draft

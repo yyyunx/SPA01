@@ -43,6 +43,7 @@ export function LocalSchedule({
   scope,
   destination,
   rescue,
+  dayHints,
 }: {
   revision: number
   inputs: readonly LocalScheduleInput[]
@@ -52,6 +53,7 @@ export function LocalSchedule({
   busy: boolean
   scope: '示範' | '本機'
   destination: string
+  dayHints?: readonly string[]
   rescue?: (index: number, dismiss: () => void) => ReactNode
   persistDay: (index: number, draft: DayDraft, expectedRevision: number) => Promise<boolean>
 }) {
@@ -204,6 +206,7 @@ export function LocalSchedule({
         )}
       </div>
       {rescuing && rescue?.(day, () => setRescuing(false))}
+      {dayHints?.[day] && <p className="notice">{dayHints[day]}</p>}
       {!editing && !rescuing && input.candidates.length > 20 && (
         <fieldset className="smart-schedule-candidates" disabled={busy}>
           <legend>本次排程候選 {chosen.size}／20</legend>

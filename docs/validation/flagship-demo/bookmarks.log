@@ -1,0 +1,13 @@
+[WebServer] (node:50904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:24936) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [桌面 Chromium] › tests\e2e\demo.spec.ts:22:1 › 首頁一鍵進入清楚標示的本機虛構示範，可投票且重新整理續用，沒有 Firebase 呼叫 (3.0s)
+(node:40192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [手機 Chromium] › tests\e2e\demo.spec.ts:22:1 › 首頁一鍵進入清楚標示的本機虛構示範，可投票且重新整理續用，沒有 Firebase 呼叫 (2.3s)
+
+  2 passed (9.7s)

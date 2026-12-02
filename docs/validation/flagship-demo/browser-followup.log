@@ -1,0 +1,15 @@
+[WebServer] (node:59676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:47880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [桌面 Chromium] › tests\e2e\demo.spec.ts:106:1 › 虛構三日旅程可預覽公平方案再套用，第二天手動管理後保留 (8.3s)
+  ok 2 [桌面 Chromium] › tests\e2e\demo.spec.ts:135:1 › 示範支出使用相同整數分帳，儲存前不計入摘要，重新整理仍可核對 (2.5s)
+(node:8308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [手機 Chromium] › tests\e2e\demo.spec.ts:106:1 › 虛構三日旅程可預覽公平方案再套用，第二天手動管理後保留 (2.7s)
+  ok 4 [手機 Chromium] › tests\e2e\demo.spec.ts:135:1 › 示範支出使用相同整數分帳，儲存前不計入摘要，重新整理仍可核對 (2.4s)
+
+  4 passed (27.5s)

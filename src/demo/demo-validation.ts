@@ -3,6 +3,7 @@ import { evaluateDay } from '../scheduling/manual-day'
 import { itineraryFitsTimeZone } from '../scheduling/itinerary-timezone'
 import { createDemoTrip, demoDates, demoPlaceCatalog } from './demo-trip'
 import type { DemoTrip } from './demo-trip'
+import { summarizeExpenses } from '../finance/settlement'
 
 const text = (value: unknown, maximum = 100): value is string =>
   typeof value === 'string' &&
@@ -42,7 +43,7 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
     const trip = value as DemoTrip
     const initial = createDemoTrip()
     if (
-      trip.schema !== 1 ||
+      trip.schema !== 2 ||
       trip.kind !== 'fictional-demo' ||
       typeof trip.instanceId !== 'string' ||
       !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/u.test(trip.instanceId) ||
@@ -51,7 +52,7 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
       !Array.isArray(trip.places) ||
       !Array.isArray(trip.votes) ||
       !Array.isArray(trip.days) ||
-      trip.days.length !== 2 ||
+      trip.days.length !== 3 ||
       !Array.isArray(trip.expenses) ||
       !integer(trip.budgetMinor, 0)
     )
@@ -66,6 +67,7 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
         place.name !== source.name ||
         place.category !== source.category ||
         place.sourceUrl !== source.sourceUrl ||
+        place.demoDay !== source.demoDay ||
         JSON.stringify(place.location) !== JSON.stringify(source.location) ||
         !integer(place.stayMinutes, 1, 1440) ||
         typeof place.mustVisit !== 'boolean' ||
@@ -95,8 +97,7 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
         !point(day.origin) ||
         !point(day.destination) ||
         !Array.isArray(day.items) ||
-        !Array.isArray(day.overrides) ||
-        day.resume !== undefined
+        !Array.isArray(day.overrides)
       )
         throw new Error()
       for (const item of day.items) {
@@ -142,6 +143,14 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
         !itineraryFitsTimeZone(demoDates[index], day, 'Asia/Taipei')
       )
         throw new Error()
+      if (day.resume)
+        for (const anchor of [day.resume, ...(day.resume.previous ?? [])])
+          if (
+            !integer(anchor.at, day.start, day.end) ||
+            !point(anchor.point) ||
+            (anchor.afterId !== null && !day.items.some((i) => i.id === anchor.afterId))
+          )
+            throw new Error()
     }
     const expenseIds = new Set<string>()
     for (const expense of trip.expenses) {
@@ -160,6 +169,23 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
         throw new Error()
       expenseIds.add(expense.id)
     }
+    if (
+      !trip.personalBudgets ||
+      Object.keys(trip.personalBudgets).length !== members.size ||
+      [...members].some((uid) => !integer(trip.personalBudgets[uid], 0)) ||
+      !Array.isArray(trip.repayments)
+    )
+      throw new Error()
+    for (const payment of trip.repayments)
+      if (
+        !members.has(payment.fromId) ||
+        !members.has(payment.toId) ||
+        Object.entries(payment.memberNames).some(
+          ([uid, name]) => initial.members.find((m) => m.uid === uid)?.displayName !== name,
+        )
+      )
+        throw new Error()
+    summarizeExpenses(trip.expenses, 'TWD', trip.budgetMinor, trip.repayments)
     return structuredClone(trip)
   } catch {
     throw new Error('本機示範資料格式無法辨識，尚未覆寫；請重新讀取或確認重設。')

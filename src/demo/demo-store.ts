@@ -2,7 +2,8 @@ import { createDemoTrip } from './demo-trip'
 import type { DemoTrip } from './demo-trip'
 import { decodeDemoTrip } from './demo-validation'
 
-const databaseName = 'tripsync-fictional-demo-v1'
+// 新版獨立保存，原兩日示範 v1 資料庫保留，不刪除既有操作。
+const databaseName = 'tripsync-fictional-demo-v2'
 const storeName = 'demo'
 
 export class DemoChangedError extends Error {
@@ -78,7 +79,7 @@ export function saveDemoTrip(expectedRevision: number, value: DemoTrip) {
   return transact((stored) => {
     if (!stored || stored.revision !== expectedRevision || stored.instanceId !== value.instanceId)
       throw new DemoChangedError()
-    if (value.kind !== 'fictional-demo' || value.schema !== 1)
+    if (value.kind !== 'fictional-demo' || value.schema !== 2)
       throw new Error('此儲存空間僅接受虛構示範。')
     return { ...value, revision: expectedRevision + 1 }
   })

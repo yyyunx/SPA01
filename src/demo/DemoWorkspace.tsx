@@ -74,9 +74,9 @@ export default function DemoWorkspace() {
       <header className="demo-hero">
         <div>
           <p className="demo-eyebrow">
-            <MapPin size={16} aria-hidden="true" /> 台南 · 兩天一夜
+            <MapPin size={16} aria-hidden="true" /> 台南 · 三天兩夜
           </p>
-          <h1>台南，慢慢一起走。</h1>
+          <h1>台南三天兩夜好友之旅</h1>
           <p>先照顧每個人的想去，再讓一天走得剛剛好。</p>
           <span className="demo-badge">虛構示範 · 免登入</span>
         </div>
@@ -90,8 +90,26 @@ export default function DemoWorkspace() {
         </div>
       </header>
       <p className="notice demo-disclosure">
-        三位旅伴、投票、訂位與支出均為虛構；資料只保存在此瀏覽器，不會建立私人旅程。
+        五位旅伴、投票、訂位、住宿、消費與還款均為虛構；40
+        個景點名稱與座標有官方來源。停留、分類與金額為示範設定，營業時間及價格待確認。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。
       </p>
+      <p>
+        只看總票數可能忽略少數偏好。先比較三種方案，再試第二天下雨救援，最後看看分帳及還款結果；所有指標均即時計算。
+      </p>
+      <details className="trip-form-panel">
+        <summary>分享、匯出與真實多人操作</summary>
+        <p>
+          正式 LINE
+          行程／分帳分享、PDF、ICS、拖曳與跨日移動、真實還款確認及多人同步需登入私人旅程，沿用成員權限與原有流程。此本機示範不冒充多人協作，也不會匯入虛構旅伴或投票。
+        </p>
+        <Link className="button button-outlined" to="/trips">
+          登入體驗私人旅程功能
+        </Link>
+        <p>
+          私人旅程 → 儲存每日行程 → 分享行程 → 預覽 → LINE／PDF／ICS；旅費分帳 → 當事人的建議轉帳
+          → 分享這筆建議。
+        </p>
+      </details>
       <button
         className="text-button"
         type="button"
@@ -187,9 +205,9 @@ export default function DemoWorkspace() {
             <label className="form-field">
               體驗旅伴偏好
               <select value={member} onChange={(event) => setMember(event.target.value)}>
-                {trip.members.map(({ uid, displayName }) => (
+                {trip.members.map(({ uid, displayName, preference }) => (
                   <option key={uid} value={uid}>
-                    {displayName}
+                    {displayName} · {preference}
                   </option>
                 ))}
               </select>

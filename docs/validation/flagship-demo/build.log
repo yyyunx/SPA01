@@ -1,0 +1,60 @@
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2505 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) C:/Users/User/Desktop/大三上/AI/SPA01/src/sharing/itinerary-ics.ts is dynamically imported by C:/Users/User/Desktop/大三上/AI/SPA01/src/sharing/ItinerarySharePanel.tsx but also statically imported by C:/Users/User/Desktop/大三上/AI/SPA01/src/sharing/itinerary-share-store.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+.scratch/qa/dist/index.html                                    0.46 kB │ gzip:   0.33 kB
+.scratch/qa/dist/assets/maplibre-gl-worker-DEG_NRx-.js       553.25 kB
+.scratch/qa/dist/assets/GuestImportWorkspace-BWUo7sNF.css      0.96 kB │ gzip:   0.42 kB
+.scratch/qa/dist/assets/PlaceImportPanel-N-opH0ee.css          1.29 kB │ gzip:   0.51 kB
+.scratch/qa/dist/assets/ItinerarySharePanel-AOicGmtb.css       1.38 kB │ gzip:   0.61 kB
+.scratch/qa/dist/assets/places-wk5JWJVH.css                    2.93 kB │ gzip:   1.01 kB
+.scratch/qa/dist/assets/demo-zG7NQ2iR.css                      3.54 kB │ gzip:   1.14 kB
+.scratch/qa/dist/assets/trips-Ded_CiCa.css                     4.81 kB │ gzip:   1.50 kB
+.scratch/qa/dist/assets/finance-kuL-pQ-Y.css                   5.15 kB │ gzip:   1.31 kB
+.scratch/qa/dist/assets/itinerary-DCYP_Xbq.css                 9.63 kB │ gzip:   2.36 kB
+.scratch/qa/dist/assets/index-8gM4y6JN.css                    17.49 kB │ gzip:   4.96 kB
+.scratch/qa/dist/assets/PlacesMap--S9olhOP.css                71.51 kB │ gzip:  10.18 kB
+.scratch/qa/dist/assets/secure-image-BWNLh8ZO.js               0.20 kB │ gzip:   0.19 kB
+.scratch/qa/dist/assets/auth-session-j1GwL_Xc.js               0.31 kB │ gzip:   0.23 kB
+.scratch/qa/dist/assets/save-Dyt7uOlH.js                       0.36 kB │ gzip:   0.25 kB
+.scratch/qa/dist/assets/SessionLinks-CbmKF6VA.js               0.62 kB │ gzip:   0.42 kB
+.scratch/qa/dist/assets/profile-store-CUV_FJlV.js              0.71 kB │ gzip:   0.43 kB
+.scratch/qa/dist/assets/sparkles-BVniMm4G.js                   0.78 kB │ gzip:   0.42 kB
+.scratch/qa/dist/assets/AccountFrame-Cj3L4rDy.js               0.87 kB │ gzip:   0.44 kB
+.scratch/qa/dist/assets/InviteAccess-u74DGUeX.js               2.61 kB │ gzip:   1.24 kB
+.scratch/qa/dist/assets/invite-store-CDdlB3B1.js               3.05 kB │ gzip:   1.53 kB
+.scratch/qa/dist/assets/PlaceEditor-EGRMs9jl.js                3.66 kB │ gzip:   1.82 kB
+.scratch/qa/dist/assets/TripForm-PzKFPVhT.js                   4.05 kB │ gzip:   1.81 kB
+.scratch/qa/dist/assets/trip-store-DgZeHSYT.js                 4.10 kB │ gzip:   2.07 kB
+.scratch/qa/dist/assets/ProfilePage-B0haZgHB.js                4.31 kB │ gzip:   2.04 kB
+.scratch/qa/dist/assets/GuestWorkspace-CRU0Xmyf.js             7.54 kB │ gzip:   3.36 kB
+.scratch/qa/dist/assets/LocalSchedule-CrhJoHbX.js              7.83 kB │ gzip:   3.28 kB
+.scratch/qa/dist/assets/Account-CZ71l_qz.js                    7.86 kB │ gzip:   3.33 kB
+.scratch/qa/dist/assets/guest-store-CmyAGDwT.js               12.24 kB │ gzip:   4.76 kB
+.scratch/qa/dist/assets/finance-CRzODJqM.js                   12.34 kB │ gzip:   4.88 kB
+.scratch/qa/dist/assets/PlacesPanel-BWc-VYNr.js               12.61 kB │ gzip:   4.87 kB
+.scratch/qa/dist/assets/ItinerarySharePanel-BPqUSOI0.js       14.37 kB │ gzip:   6.24 kB
+.scratch/qa/dist/assets/PlaceImportPanel-wAFinkM4.js          15.63 kB │ gzip:   6.44 kB
+.scratch/qa/dist/assets/GuestImportWorkspace-B2LJFZOG.js      16.02 kB │ gzip:   5.59 kB
+.scratch/qa/dist/assets/trips-DhdfDUR6.js                     18.99 kB │ gzip:   8.10 kB
+.scratch/qa/dist/assets/day-store-M6_0PJuq.js                 20.19 kB │ gzip:   8.00 kB
+.scratch/qa/dist/assets/itinerary-qkUp6zbS.js                 34.12 kB │ gzip:  12.34 kB
+.scratch/qa/dist/assets/FinancePanel-AKrIZoRf.js              39.71 kB │ gzip:  12.93 kB
+.scratch/qa/dist/assets/DemoWorkspace-CKHQKo6l.js             45.69 kB │ gzip:  12.28 kB
+.scratch/qa/dist/assets/TripWorkspace-Bu7lSzWV.js             59.56 kB │ gzip:  19.22 kB
+.scratch/qa/dist/assets/firebase-BvQ4Nrbh.js                 110.09 kB │ gzip:  33.36 kB
+.scratch/qa/dist/assets/index-7cDczbh-.js                    274.83 kB │ gzip:  88.57 kB
+.scratch/qa/dist/assets/firestore-Br4IaaHe.js                472.11 kB │ gzip: 142.59 kB
+.scratch/qa/dist/assets/PlacesMap-jbsD0RzH.js              1,093.18 kB │ gzip: 303.69 kB
+.scratch/qa/dist/assets/itinerary-pdf-Ci6G3ciV.js          1,148.20 kB │ gzip: 508.99 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 24.64s
+QA_BUILD_READY: tripsync-qa-20261202; production isolated

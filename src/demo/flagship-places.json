@@ -1,0 +1,922 @@
+[
+  {
+    "id": "demo-place-674",
+    "name": "赤崁樓",
+    "location": {
+      "lat": 22.99722,
+      "lng": 120.20242
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/674/",
+    "stayMinutes": 60,
+    "demoDay": 0,
+    "mustVisit": true,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-739",
+    "name": "原林百貨",
+    "location": {
+      "lat": 22.99234,
+      "lng": 120.20239
+    },
+    "category": "shopping",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/739/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-800",
+    "name": "孔廟文化園區「臺南孔子廟」",
+    "location": {
+      "lat": 22.99055,
+      "lng": 120.20409
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/800/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-680",
+    "name": "國定古蹟臺南地方法院(司法博物館)",
+    "location": {
+      "lat": 22.9896589,
+      "lng": 120.2013599
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/680/",
+    "stayMinutes": 60,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-760",
+    "name": "吳園(原台南公會堂)",
+    "location": {
+      "lat": 22.99421,
+      "lng": 120.20595
+    },
+    "category": "nature",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/760/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-773",
+    "name": "台南文化創意產業園區",
+    "location": {
+      "lat": 22.99906,
+      "lng": 120.21265
+    },
+    "category": "shopping",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/773/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-782",
+    "name": "知事官邸生活館",
+    "location": {
+      "lat": 22.99241,
+      "lng": 120.21313
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/782/",
+    "stayMinutes": 60,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-759",
+    "name": "原台南合同廳舍(消防史料館)",
+    "location": {
+      "lat": 22.99249,
+      "lng": 120.20428
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/759/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-758",
+    "name": "原臺南愛國婦人會館",
+    "location": {
+      "lat": 22.98902,
+      "lng": 120.20424
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/758/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-792",
+    "name": "延平郡王祠",
+    "location": {
+      "lat": 22.98798,
+      "lng": 120.20822
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/792/",
+    "stayMinutes": 60,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-692",
+    "name": "水仙宮",
+    "location": {
+      "lat": 22.99679,
+      "lng": 120.19821
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/692/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-669",
+    "name": "普濟殿",
+    "location": {
+      "lat": 22.99897,
+      "lng": 120.19919
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/669/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-681",
+    "name": "兌悅門",
+    "location": {
+      "lat": 23.00073,
+      "lng": 120.19443
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/681/",
+    "stayMinutes": 60,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-697",
+    "name": "風神廟",
+    "location": {
+      "lat": 22.99711,
+      "lng": 120.19578
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/697/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-740",
+    "name": "藍晒圖文創園區",
+    "location": {
+      "lat": 22.98709,
+      "lng": 120.19689
+    },
+    "category": "shopping",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/740/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-1345",
+    "name": "海安路藝術街",
+    "location": {
+      "lat": 22.99552,
+      "lng": 120.19975
+    },
+    "category": "shopping",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/1345/",
+    "stayMinutes": 60,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-1351",
+    "name": "神農街",
+    "location": {
+      "lat": 22.99757,
+      "lng": 120.19655
+    },
+    "category": "shopping",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/1351/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-5572",
+    "name": "花園夜市",
+    "location": {
+      "lat": 23.01177,
+      "lng": 120.20071
+    },
+    "category": "food",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/5572/",
+    "stayMinutes": 45,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-671",
+    "name": "安平古堡",
+    "location": {
+      "lat": 23.00092,
+      "lng": 120.16062
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/671/",
+    "stayMinutes": 60,
+    "demoDay": 1,
+    "mustVisit": true,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-806",
+    "name": "安平樹屋",
+    "location": {
+      "lat": 23.00331,
+      "lng": 120.15956
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/806/",
+    "stayMinutes": 40,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-687",
+    "name": "原英商德記洋行",
+    "location": {
+      "lat": 23.00336,
+      "lng": 120.15981
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/687/",
+    "stayMinutes": 40,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-786",
+    "name": "朱玖瑩故居",
+    "location": {
+      "lat": 23.00334,
+      "lng": 120.15968
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/786/",
+    "stayMinutes": 60,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-691",
+    "name": "安平小砲臺",
+    "location": {
+      "lat": 22.99963,
+      "lng": 120.15867
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/691/",
+    "stayMinutes": 40,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-673",
+    "name": "億載金城 (二鯤鯓砲台)",
+    "location": {
+      "lat": 22.98836,
+      "lng": 120.16001
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/673/",
+    "stayMinutes": 40,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-798",
+    "name": "安平港及運河周邊景點",
+    "location": {
+      "lat": 22.9939067,
+      "lng": 120.1593524
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/798/",
+    "stayMinutes": 60,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-797",
+    "name": "台江生態文化園區",
+    "location": {
+      "lat": 23.00225,
+      "lng": 120.13875
+    },
+    "category": "nature",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/797/",
+    "stayMinutes": 40,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-1324",
+    "name": "四草綠色隧道",
+    "location": {
+      "lat": 23.019779040651866,
+      "lng": 120.1357694560899
+    },
+    "category": "nature",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/1324/",
+    "stayMinutes": 40,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-810",
+    "name": "觀夕平台",
+    "location": {
+      "lat": 22.99023,
+      "lng": 120.14713
+    },
+    "category": "nature",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/810/",
+    "stayMinutes": 60,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-812",
+    "name": "安平老街(延平老街)",
+    "location": {
+      "lat": 23.00076,
+      "lng": 120.16173
+    },
+    "category": "food",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/812/",
+    "stayMinutes": 45,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-5520",
+    "name": "漁光島",
+    "location": {
+      "lat": 22.98153,
+      "lng": 120.15701
+    },
+    "category": "nature",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/5520/",
+    "stayMinutes": 40,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-5812",
+    "name": "台江國家公園管理處遊客中心暨行政中心園區",
+    "location": {
+      "lat": 23.00225,
+      "lng": 120.13875
+    },
+    "category": "nature",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/5812/",
+    "stayMinutes": 20,
+    "demoDay": 0,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-805",
+    "name": "黃金海岸",
+    "location": {
+      "lat": 22.93147,
+      "lng": 120.17641
+    },
+    "category": "nature",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/805/",
+    "stayMinutes": 40,
+    "demoDay": 1,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-572",
+    "name": "奇美博物館",
+    "location": {
+      "lat": 22.93482,
+      "lng": 120.22619
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/572/",
+    "stayMinutes": 90,
+    "demoDay": 2,
+    "mustVisit": true,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-651",
+    "name": "台南都會公園",
+    "location": {
+      "lat": 22.93731,
+      "lng": 120.22362
+    },
+    "category": "nature",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/651/",
+    "stayMinutes": 40,
+    "demoDay": 2,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-573",
+    "name": "臺南家具產業博物館",
+    "location": {
+      "lat": 22.9239449,
+      "lng": 120.2220637
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/573/",
+    "stayMinutes": 40,
+    "demoDay": 2,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-571",
+    "name": "保安車站",
+    "location": {
+      "lat": 22.93298,
+      "lng": 120.23165
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/571/",
+    "stayMinutes": 60,
+    "demoDay": 2,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-766",
+    "name": "水交社文化園區",
+    "location": {
+      "lat": 22.97765,
+      "lng": 120.20157
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/766/",
+    "stayMinutes": 40,
+    "demoDay": 2,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-816",
+    "name": "十鼓文創園區",
+    "location": {
+      "lat": 22.93936,
+      "lng": 120.23
+    },
+    "category": "culture",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/816/",
+    "stayMinutes": 40,
+    "demoDay": 2,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-6109",
+    "name": "大東東夜市",
+    "location": {
+      "lat": 22.982466266740882,
+      "lng": 120.2183997631073
+    },
+    "category": "food",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/6109/",
+    "stayMinutes": 45,
+    "demoDay": 2,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  },
+  {
+    "id": "demo-place-6110",
+    "name": "大東夜市",
+    "location": {
+      "lat": 22.982614425080715,
+      "lng": 120.21933853626251
+    },
+    "category": "food",
+    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/6110/",
+    "stayMinutes": 45,
+    "demoDay": 2,
+    "mustVisit": false,
+    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    }
+  }
+]
