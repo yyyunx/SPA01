@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 const provider = 'https://tiles.openfreemap.org/**'
 
 async function createTrip(page: Page, request: APIRequestContext) {
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.goto('/trips')
   await loginAs(page, account)
   await page.getByRole('button', { name: '建立旅程', exact: true }).click()

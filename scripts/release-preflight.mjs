@@ -19,7 +19,6 @@ if (
 )
   throw new Error('Hosting 路由或正式 Rules 路徑不符。')
 await readFile('dist/index.html')
-await readFile('dist/fonts/NotoSansTC-Regular.ttf')
 for (const file of await readdir('dist', { recursive: true })) {
   if (/(?:\.env|service.?account|credentials|\.pem$)/iu.test(file))
     throw new Error('建置產物含不應發布的檔名。')
@@ -39,7 +38,7 @@ console.log(
       hostingSite: project,
       rules: 'firestore.rules',
       rulesSha256: rulesHash,
-      checks: '正式設定、SPA 路由、PDF 字型、產物無私鑰／測試專案',
+      checks: '正式設定、SPA 路由、產物無私鑰／測試專案',
       deployed: false,
     },
     null,

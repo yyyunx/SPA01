@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('同帳號的兩個瀏覽器都能投票，仍只計一票，撤票同步且必去保留', async ({
   browser,
   page,
   request,
 }) => {
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/trips')
   await loginAs(page, account)

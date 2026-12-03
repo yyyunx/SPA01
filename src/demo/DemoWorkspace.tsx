@@ -97,18 +97,14 @@ export default function DemoWorkspace() {
         只看總票數可能忽略少數偏好。先比較三種方案，再試第二天下雨救援，最後看看分帳及還款結果；所有指標均即時計算。
       </p>
       <details className="trip-form-panel">
-        <summary>分享、匯出與真實多人操作</summary>
+        <summary>真實多人操作</summary>
         <p>
-          正式 LINE
-          行程／分帳分享、PDF、ICS、拖曳與跨日移動、真實還款確認及多人同步需登入私人旅程，沿用成員權限與原有流程。此本機示範不冒充多人協作，也不會匯入虛構旅伴或投票。
+          拖曳與跨日移動、真實還款確認及多人同步需登入私人旅程，沿用成員權限。此本機示範不冒充多人協作，也不會匯入虛構旅伴或投票。
         </p>
         <Link className="button button-outlined" to="/trips">
           登入體驗私人旅程功能
         </Link>
-        <p>
-          私人旅程 → 儲存每日行程 → 分享行程 → 預覽 → LINE／PDF／ICS；旅費分帳 → 當事人的建議轉帳
-          → 分享這筆建議。
-        </p>
+        <p>私人旅程 → 邀請旅伴 → 共同編排行程；旅費分帳 → 登記還款 → 收款人確認。</p>
       </details>
       <button
         className="text-button"

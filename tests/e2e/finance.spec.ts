@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('擁有者可設定預算並新增更正支出，重新整理後保留正式資料', async ({ page, request }) => {
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.goto('/trips')
   await loginAs(page, account)
   await page.getByRole('button', { name: '建立旅程', exact: true }).click()
@@ -74,8 +74,8 @@ test('兩位旅伴可記帳並處理更正競爭，失權清除帳務且歷史�
 }, testInfo) => {
   test.setTimeout(90000)
   const [owner, editor] = await Promise.all([
-    createVerifiedAccount(request),
-    createVerifiedAccount(request),
+    createAccount(request),
+    createAccount(request),
   ])
   await page.goto('/trips')
   await loginAs(page, owner)

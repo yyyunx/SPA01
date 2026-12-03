@@ -1,0 +1,28 @@
+[
+  {
+    "project": "tripsync-qa-20261202",
+    "billingEnabled": false,
+    "emailPasswordEnabled": true,
+    "passwordRequired": true,
+    "googleEnabled": true,
+    "allowDuplicateEmails": false,
+    "ruleset": "projects/tripsync-qa-20261202/rulesets/7ca6fb85-f7cb-4469-8cd3-eaeccd2ffbe4",
+    "rulesSha256": "e53aed056cbe52548a5e9b44a5d402b8dc272047300607f3498498cf5fc3af22",
+    "hostingVersion": "projects/tripsync-qa-20261202/sites/tripsync-qa-20261202/versions/5174f5c4c6b31c4b",
+    "hostingRelease": "projects/tripsync-qa-20261202/sites/tripsync-qa-20261202/channels/live/releases/1796233091403000",
+    "http": []
+  },
+  {
+    "project": "spa01-4f7cbdfb02",
+    "billingEnabled": false,
+    "emailPasswordEnabled": true,
+    "passwordRequired": true,
+    "googleEnabled": true,
+    "allowDuplicateEmails": false,
+    "ruleset": "projects/spa01-4f7cbdfb02/rulesets/499ca99b-ec6d-4df7-b35a-79a579722ce3",
+    "rulesSha256": "e53aed056cbe52548a5e9b44a5d402b8dc272047300607f3498498cf5fc3af22",
+    "hostingVersion": "projects/spa01-4f7cbdfb02/sites/spa01-4f7cbdfb02/versions/3ceda9728ec9cf2e",
+    "hostingRelease": "projects/spa01-4f7cbdfb02/sites/spa01-4f7cbdfb02/channels/live/releases/1796235957061000",
+    "http": []
+  }
+]

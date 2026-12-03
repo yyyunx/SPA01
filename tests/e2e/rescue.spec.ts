@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async ({
   browser,
@@ -7,7 +7,7 @@ test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async
   request,
 }, testInfo) => {
   test.setTimeout(65000)
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/trips')
   await loginAs(page, account)

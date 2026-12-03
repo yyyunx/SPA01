@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted — T24 / E06 / US44、US49 / AC20；LINE App 實機交接仍須另附驗收結果。
+Superseded — 2026-12-03 使用者撤回外部分享範圍，見 [ADR 0008](0008-web-only-auth-and-scope.md)。以下保留當時決策及未驗證狀態，不再要求原生驗收。
 
 ## Context
 

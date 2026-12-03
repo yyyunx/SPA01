@@ -1,9 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function verifiedTraveler() {
+    function authenticatedTraveler() {
       return request.auth != null
-        && request.auth.token.email_verified == true;
+        && request.auth.token.firebase.get('sign_in_provider', '') != 'anonymous';
     }
 
     function validLabel(value, limit) {
@@ -25,19 +25,19 @@ service cloud.firestore {
     }
 
     match /profiles/{uid} {
-      allow get: if verifiedTraveler() && request.auth.uid == uid;
-      allow create: if verifiedTraveler() && request.auth.uid == uid
+      allow get: if authenticatedTraveler() && request.auth.uid == uid;
+      allow create: if authenticatedTraveler() && request.auth.uid == uid
         && validProfile(request.resource.data)
         && request.resource.data.createdAt == request.time;
-      allow update: if verifiedTraveler() && request.auth.uid == uid
+      allow update: if authenticatedTraveler() && request.auth.uid == uid
         && validProfile(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
 
       match /guestImports/{sourceId} {
-        allow get, list: if verifiedTraveler() && request.auth.uid == uid;
-        allow create: if verifiedTraveler() && request.auth.uid == uid
+        allow get, list: if authenticatedTraveler() && request.auth.uid == uid;
+        allow create: if authenticatedTraveler() && request.auth.uid == uid
           && validImportIndex(uid, sourceId, request.resource.data);
-        allow update: if verifiedTraveler() && request.auth.uid == uid
+        allow update: if authenticatedTraveler() && request.auth.uid == uid
           && resource.data.status == 'pending' && request.resource.data.status == 'complete'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
           && request.resource.data.updatedAt == request.time
@@ -99,9 +99,9 @@ service cloud.firestore {
     }
 
     match /guestImports/{tripId} {
-      allow get: if verifiedTraveler() && resource.data.ownerId == request.auth.uid;
-      allow create: if verifiedTraveler() && validImportStart(tripId, request.resource.data);
-      allow update: if verifiedTraveler() && resource.data.ownerId == request.auth.uid
+      allow get: if authenticatedTraveler() && resource.data.ownerId == request.auth.uid;
+      allow create: if authenticatedTraveler() && validImportStart(tripId, request.resource.data);
+      allow update: if authenticatedTraveler() && resource.data.ownerId == request.auth.uid
         && request.resource.data.updatedAt == request.time
         && (request.resource.data.status == 'complete'
           ? request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
@@ -126,7 +126,7 @@ service cloud.firestore {
 
     function pendingImportOwner(tripId) {
       let path = guestImportPath(tripId);
-      return verifiedTraveler() && !exists(tripPath(tripId)) && exists(path)
+      return authenticatedTraveler() && !exists(tripPath(tripId)) && exists(path)
         && get(path).data.ownerId == request.auth.uid && get(path).data.status == 'pending';
     }
 
@@ -212,7 +212,7 @@ service cloud.firestore {
     }
 
     function isActiveTripMember(tripId) {
-      return verifiedTraveler() && exists(tripMemberPath(tripId, request.auth.uid))
+      return authenticatedTraveler() && exists(tripMemberPath(tripId, request.auth.uid))
         && get(tripMemberPath(tripId, request.auth.uid)).data.status == 'active';
     }
 
@@ -546,7 +546,7 @@ service cloud.firestore {
     }
 
     function canChangeMember(tripId, uid, operation) {
-      return verifiedTraveler() && tripWritable(tripId) && (
+      return authenticatedTraveler() && tripWritable(tripId) && (
         ((operation == 'role' || operation == 'remove') && isTripOwner(tripId))
         || (operation == 'leave' && request.auth.uid == uid)
       );
@@ -1161,7 +1161,7 @@ service cloud.firestore {
       }
       match /meta/financeRoster {
         allow get: if isActiveTripMember(tripId);
-        allow create, update: if verifiedTraveler() && validFinanceRoster(tripId,request.resource.data);
+        allow create, update: if authenticatedTraveler() && validFinanceRoster(tripId,request.resource.data);
       }
       match /personalBudgets/{uid} {
         allow get: if request.auth != null && request.auth.uid == uid && isTripPlanner(tripId);
@@ -1206,7 +1206,7 @@ service cloud.firestore {
           && expenseEditMatchesLedger(tripId,expenseId);
       }
       allow get: if isActiveTripMember(tripId);
-      allow create: if verifiedTraveler()
+      allow create: if authenticatedTraveler()
         && (!exists(guestImportPath(tripId)) || importCompletion(tripId,
           get(guestImportPath(tripId)).data, getAfter(guestImportPath(tripId)).data))
         && request.resource.data.ownerId == request.auth.uid
@@ -1232,12 +1232,12 @@ service cloud.firestore {
       match /tripMembers/{uid} {
         allow get: if isActiveTripMember(tripId);
         allow list: if isActiveTripMember(tripId) && resource.data.status == 'active';
-        allow create: if verifiedTraveler() && request.auth.uid == uid && (
+        allow create: if authenticatedTraveler() && request.auth.uid == uid && (
           (!exists(tripPath(tripId)) && getAfter(tripPath(tripId)).data.ownerId == uid
             && newMember(request.resource.data, uid, 'owner'))
           || invitedMember(tripId, uid, request.resource.data)
         );
-        allow update: if verifiedTraveler() && (
+        allow update: if authenticatedTraveler() && (
           (resource.data.status == 'active'
             && memberChangeMatchesScheduleVersion(tripId, uid, resource.data, request.resource.data))
           || (request.auth.uid == uid && inactiveMember(resource.data)
@@ -1246,14 +1246,14 @@ service cloud.firestore {
       }
 
       match /invites/{token} {
-        allow get: if verifiedTraveler() && validInviteToken(token)
+        allow get: if authenticatedTraveler() && validInviteToken(token)
           && get(tripPath(tripId)).data.status == 'active';
         allow list: if isTripOwner(tripId);
         allow create: if isTripOwner(tripId) && tripWritable(tripId) && validInviteToken(token)
           && request.resource.data.keys().hasOnly(['role', 'state', 'createdAt'])
           && request.resource.data.role in ['editor', 'viewer']
           && request.resource.data.state == 'available' && request.resource.data.createdAt == request.time;
-        allow update: if verifiedTraveler() && tripWritable(tripId) && validInviteToken(token) && (
+        allow update: if authenticatedTraveler() && tripWritable(tripId) && validInviteToken(token) && (
           (isTripOwner(tripId) && invitationTransition(resource.data, request.resource.data, 'revoked'))
           || (invitationTransition(resource.data, request.resource.data, 'used')
             && validNewJoin(tripId, request.auth.uid, token) && joinVersionBump(tripId, request.auth.uid))
@@ -1261,10 +1261,10 @@ service cloud.firestore {
       }
 
       match /joinEvidence/{uid} {
-        allow create: if verifiedTraveler() && uid == request.auth.uid
+        allow create: if authenticatedTraveler() && uid == request.auth.uid
           && newJoinEvidence(request.resource.data, request.resource.data.token)
           && validNewJoin(tripId, uid, request.resource.data.token) && joinVersionBump(tripId, uid);
-        allow update: if verifiedTraveler() && uid == request.auth.uid
+        allow update: if authenticatedTraveler() && uid == request.auth.uid
           && inactiveMember(get(tripMemberPath(tripId, uid)).data)
           && request.resource.data.token != resource.data.token
           && newJoinEvidence(request.resource.data, request.resource.data.token)
@@ -1357,10 +1357,10 @@ service cloud.firestore {
 
       match /meta/scheduleInputs {
         allow get: if isTripPlanner(tripId);
-        allow create: if verifiedTraveler() && !exists(tripPath(tripId))
+        allow create: if authenticatedTraveler() && !exists(tripPath(tripId))
           && getAfter(tripPath(tripId)).data.ownerId == request.auth.uid
           && initialScheduleInput(request.resource.data);
-        allow update: if verifiedTraveler() && (
+        allow update: if authenticatedTraveler() && (
           (request.resource.data.mutation.kind == 'trip-settings' && isTripOwner(tripId) && (
             (tripWritable(tripId) && isTripSettingsBump(tripId, resource.data, request.resource.data)
               && changedTripSettings(get(tripPath(tripId)).data, getAfter(tripPath(tripId)).data))
@@ -1387,7 +1387,7 @@ service cloud.firestore {
     }
 
     match /{parent=**}/tripMembers/{uid} {
-      allow list: if verifiedTraveler() && resource.data.uid == request.auth.uid && resource.data.status == 'active';
+      allow list: if authenticatedTraveler() && resource.data.uid == request.auth.uid && resource.data.status == 'active';
     }
 
     match /{document=**} {

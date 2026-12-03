@@ -2,7 +2,80 @@ import { expect, test } from '@playwright/test'
 
 const authOrigin = 'http://127.0.0.1:9099'
 
-test('帳號驗證後可管理私人個人資料，重新整理與登出行為一致', async ({ page, request }) => {
+test('既有 Google 帳號以信箱重設設定密碼後保留 UID 及私人資料', async ({ page, request }) => {
+  const identity = authOrigin + '/identitytoolkit.googleapis.com/v1/accounts:'
+  const email = 'migration-' + crypto.randomUUID() + '@example.test'
+  // 僅在 Auth Emulator 建立舊版提供者帳號，不呼叫真實 Google。
+  const legacy = await request.post(identity + 'signInWithIdp?key=demo', {
+    data: {
+      requestUri: 'http://localhost',
+      returnSecureToken: true,
+      postBody: new URLSearchParams({
+        providerId: 'google.com',
+        id_token: JSON.stringify({
+          sub: crypto.randomUUID(),
+          email,
+          email_verified: true,
+        }),
+      }).toString(),
+    },
+  })
+  expect(legacy.ok()).toBeTruthy()
+  const { localId, idToken } = await legacy.json()
+  const commit = await request.post(
+    'http://127.0.0.1:8080/v1/projects/demo-tripsync/databases/(default)/documents:commit',
+    {
+      headers: { Authorization: 'Bearer ' + idToken },
+      data: {
+        writes: [
+          {
+            update: {
+              name: 'projects/demo-tripsync/databases/(default)/documents/profiles/' + localId,
+              fields: {
+                displayName: { stringValue: '原帳號旅伴' },
+                photoUrl: { stringValue: '' },
+              },
+            },
+            updateTransforms: ['createdAt', 'updatedAt'].map((fieldPath) => ({
+              fieldPath,
+              setToServerValue: 'REQUEST_TIME',
+            })),
+          },
+        ],
+      },
+    },
+  )
+  expect(commit.ok()).toBeTruthy()
+  await page.goto('/forgot-password')
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: '寄送重設連結' }).click()
+  await expect(page.getByRole('status')).toContainText('如果這個 Email 已註冊')
+  const listing = await (
+    await request.get(authOrigin + '/emulator/v1/projects/demo-tripsync/oobCodes')
+  ).json()
+  const code = listing.oobCodes.find((item: { email: string }) => item.email === email)?.oobCode
+  expect(code).toBeTruthy()
+  const reset = await request.post(identity + 'resetPassword?key=demo', {
+    data: { oobCode: code, newPassword: 'Migrated-Password-29!' },
+  })
+  expect(reset.ok()).toBeTruthy()
+  const reused = await request.post(identity + 'resetPassword?key=demo', {
+    data: { oobCode: code, newPassword: 'Another-Password-30!' },
+  })
+  expect(reused.ok()).toBeFalsy()
+  const signed = await request.post(identity + 'signInWithPassword?key=demo', {
+    data: { email, password: 'Migrated-Password-29!', returnSecureToken: true },
+  })
+  expect(signed.ok()).toBeTruthy()
+  expect((await signed.json()).localId).toBe(localId)
+  await page.goto('/login')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('密碼', { exact: true }).fill('Migrated-Password-29!')
+  await page.getByRole('button', { name: '登入', exact: true }).click()
+  await expect(page.getByLabel('暱稱')).toHaveValue('原帳號旅伴')
+})
+
+test('註冊免驗證信即可管理私人個人資料，重新整理與登出行為一致', async ({ page }) => {
   const email = 'traveler-' + crypto.randomUUID() + '@example.test'
   await page.goto('/profile')
   await expect(page.getByRole('heading', { name: '登入 TripSync' })).toBeVisible()
@@ -13,22 +86,6 @@ test('帳號驗證後可管理私人個人資料，重新整理與登出行為�
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('密碼', { exact: true }).fill('Demo-Password-91!')
   await page.getByRole('button', { name: '建立帳號' }).click()
-  await expect(page.getByRole('heading', { name: '驗證你的 Email' })).toBeVisible()
-
-  const codes = await request.get(authOrigin + '/emulator/v1/projects/demo-tripsync/oobCodes')
-  expect(codes.ok()).toBeTruthy()
-  const listing: { oobCodes: Array<{ email: string; oobCode: string }> } = await codes.json()
-  const verification = listing.oobCodes.find((item) => item.email === email)
-  expect(verification).toBeDefined()
-  const verified = await request.post(
-    authOrigin + '/identitytoolkit.googleapis.com/v1/accounts:update?key=demo',
-    {
-      data: { oobCode: verification?.oobCode },
-    },
-  )
-  expect(verified.ok()).toBeTruthy()
-
-  await page.getByRole('button', { name: '我已完成驗證' }).click()
   await expect(page.getByRole('heading', { name: '個人資料' })).toBeVisible()
   const navigation = page.getByRole('navigation', { name: '主要導覽' })
   await expect(navigation.getByRole('link', { name: '我的旅程', exact: true })).toBeVisible()
@@ -54,6 +111,7 @@ test('可在鍵盤操作登入表單並提交重設密碼', async ({ page, reque
   expect(account.ok()).toBeTruthy()
 
   await page.goto('/login')
+  await expect(page.getByRole('button', { name: '使用 Google 繼續' })).toHaveCount(0)
   const emailField = page.getByLabel('Email')
   await emailField.focus()
   await page.keyboard.press('Tab')
@@ -84,29 +142,4 @@ test('可在鍵盤操作登入表單並提交重設密碼', async ({ page, reque
   await page.getByRole('button', { name: '登入', exact: true }).click()
   await expect(page.getByRole('heading', { name: '個人資料' })).toBeVisible()
   await expect(page.getByText(email, { exact: true })).toBeVisible()
-})
-
-test('從公開首頁進入 Google 登入並建立私人工作階段', async ({ context, page }) => {
-  // Firebase 模擬器的本機登入視窗不需要外部樣式或字型。
-  await context.route(
-    /^https:\/\/(unpkg\.com\/material-components-web@10\/|fonts\.googleapis\.com\/)/,
-    (route) => route.abort(),
-  )
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: /一起規劃/ })).toBeVisible()
-  await page
-    .getByRole('navigation', { name: '主要導覽' })
-    .getByRole('link', { name: '登入', exact: true })
-    .click()
-  const opened = page.waitForEvent('popup')
-  await page.getByRole('button', { name: '使用 Google 繼續' }).click()
-  const popup = await opened
-  await expect(popup).toHaveURL(/127\.0\.0\.1:9099/)
-  await popup.waitForLoadState('domcontentloaded')
-  await popup.getByRole('button', { name: 'Add new account' }).click()
-  await popup.locator('#email-input').fill('google-' + crypto.randomUUID() + '@example.test')
-  await popup.locator('#display-name-input').fill('Google 測試旅伴')
-  await popup.getByRole('button', { name: /Sign in with/ }).click()
-  await expect(page.getByRole('heading', { name: '個人資料' })).toBeVisible()
-  await expect(page.getByLabel('暱稱')).toHaveValue('Google 測試旅伴')
 })

@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 async function openNewTrip(page: Page, request: APIRequestContext) {
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.goto('/trips')
   await loginAs(page, account)
   await page.getByRole('button', { name: '建立旅程', exact: true }).click()
@@ -53,7 +53,7 @@ test('兩個已登入的旅伴同步看到新收藏，檢視者沒有修改操�
     const guest = await fellow.newPage()
     await guest.route('https://tiles.openfreemap.org/**', (route) => route.abort())
     await guest.goto(address)
-    await loginAs(guest, await createVerifiedAccount(request))
+    await loginAs(guest, await createAccount(request))
     await guest.getByRole('button', { name: '確認加入旅程' }).click()
     await guest.getByRole('button', { name: '景點收藏', exact: true }).click()
     await expect(guest.getByText('還沒有收藏景點', { exact: false })).toBeVisible()

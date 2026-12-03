@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復', async ({
   page,
@@ -7,7 +7,7 @@ test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復',
   isMobile,
 }, testInfo) => {
   test.setTimeout(60000)
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/trips')
   await loginAs(page, account)

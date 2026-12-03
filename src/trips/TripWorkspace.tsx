@@ -22,7 +22,6 @@ import './trips.css'
 
 const PlacesPanel = lazy(() => import('../places/PlacesPanel'))
 const FinancePanel = lazy(() => import('../finance/FinancePanel'))
-const ItinerarySharePanel = lazy(() => import('../sharing/ItinerarySharePanel'))
 
 type Resource<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: T }
 
@@ -230,7 +229,7 @@ function TripContent({
   const navigate = useNavigate()
   const [editing, setEditing] = useState<Trip | null>(null)
   const schedule = useTripDays(db, trip.id, trip.timeZone)
-  const [panel, setPanel] = useState<'invite' | 'members' | 'share' | null>(null)
+  const [panel, setPanel] = useState<'invite' | 'members' | null>(null)
   const [confirm, setConfirm] = useState<'archive' | 'leave' | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -323,16 +322,6 @@ function TripContent({
               )}
               {fresh && (
                 <button
-                  id="open-itinerary-share"
-                  className="button button-outlined"
-                  type="button"
-                  onClick={() => setPanel('share')}
-                >
-                  分享行程
-                </button>
-              )}
-              {fresh && (
-                <button
                   id="open-trip-members"
                   className="button button-outlined"
                   type="button"
@@ -379,18 +368,6 @@ function TripContent({
           canManage={manage}
           onClose={() => closePanel('open-trip-members')}
         />
-      )}
-      {panel === 'share' && (
-        <Suspense fallback={<p role="status">正在開啟行程分享…</p>}>
-          <ItinerarySharePanel
-            trip={trip}
-            uid={member.uid}
-            currentDay={day}
-            workspace={schedule}
-            fresh={fresh}
-            onClose={() => closePanel('open-itinerary-share')}
-          />
-        </Suspense>
       )}
       {confirm && !archived && (
         <section className="trip-form-panel" aria-labelledby="trip-confirm-title">
@@ -565,8 +542,6 @@ function WorkspaceSession({ services }: { services: ReturnType<typeof getFirebas
     )
   }
   if (!session.user) return <Navigate to={accessPath('login', next)} replace />
-  if (!session.user.emailVerified)
-    return <Navigate to={accessPath('verify-email', next)} replace />
 
   const uid = session.user.uid
   return tripId ? (

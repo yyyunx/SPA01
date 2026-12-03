@@ -16,5 +16,5 @@ export function useSession(auth: Auth) {
       ),
     [auth],
   )
-  return { session, syncSession: () => setSession({ status: 'ready', user: auth.currentUser }) }
+  return { session }
 }

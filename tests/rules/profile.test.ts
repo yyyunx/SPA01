@@ -13,7 +13,11 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 const apps: FirebaseApp[] = []
 
-function session(uid?: string, verified = true) {
+function session(
+  uid?: string,
+  verified = false,
+  provider: 'password' | 'anonymous' = 'password',
+) {
   const endpoint = process.env.FIRESTORE_EMULATOR_HOST
   if (!endpoint) throw new Error('請透過 Firebase Emulator 執行規則測試。')
 
@@ -22,7 +26,13 @@ function session(uid?: string, verified = true) {
   apps.push(app)
   const db = getFirestore(app)
   connectFirestoreEmulator(db, address.hostname, Number(address.port), {
-    mockUserToken: uid ? { sub: uid, email_verified: verified } : undefined,
+    mockUserToken: uid
+      ? {
+          sub: uid,
+          email_verified: verified,
+          firebase: { identities: {}, sign_in_provider: provider },
+        }
+      : undefined,
   })
   return db
 }
@@ -69,10 +79,13 @@ describe('私人個人資料', () => {
     ).rejects.toMatchObject({ code: 'permission-denied' })
   })
 
-  it('未驗證的帳號及非 HTTPS 頭像不能建立個人資料', async () => {
+  it('不要求 Email 驗證，但仍拒絕非 HTTPS 頭像與其他 UID', async () => {
     const uid = crypto.randomUUID()
     await expect(
       setDoc(doc(session(uid, false), 'profiles', uid), profile()),
+    ).resolves.toBeUndefined()
+    await expect(
+      getDocFromServer(doc(session(crypto.randomUUID(), false), 'profiles', uid)),
     ).rejects.toMatchObject({ code: 'permission-denied' })
     await expect(
       setDoc(doc(session(uid), 'profiles', uid), {
@@ -87,5 +100,12 @@ describe('私人個人資料', () => {
     await expect(setDoc(anonymous, profile())).rejects.toMatchObject({
       code: 'permission-denied',
     })
+  })
+
+  it('Firebase 匿名帳號即使有 UID 仍不能建立私人資料', async () => {
+    const uid = crypto.randomUUID()
+    await expect(
+      setDoc(doc(session(uid, false, 'anonymous'), 'profiles', uid), profile()),
+    ).rejects.toMatchObject({ code: 'permission-denied' })
   })
 })

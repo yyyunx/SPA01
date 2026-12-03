@@ -383,8 +383,6 @@ function ImportSession({ auth }: { auth: Auth }) {
     )
   const user = session.user
   if (!user) return <Navigate to={accessPath('login', '/guest/import')} replace />
-  if (!user.emailVerified)
-    return <Navigate to={accessPath('verify-email', '/guest/import')} replace />
   return <ImportPreview key={user.uid} auth={auth} user={user} />
 }
 

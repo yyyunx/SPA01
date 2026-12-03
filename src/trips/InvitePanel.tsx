@@ -92,7 +92,7 @@ export function InvitePanel({
   return (
     <section className="trip-form-panel invite-panel" aria-labelledby="invite-panel-title">
       <h2 id="invite-panel-title">邀請旅伴</h2>
-      <p>連結有效 7 天，可由一個已驗證帳號使用。</p>
+      <p>連結有效 7 天，可由一個登入帳號（持有此連結即可加入，請只交給預定旅伴）使用。</p>
       <label className="form-field">
         邀請角色
         <select

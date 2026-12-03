@@ -123,8 +123,6 @@ function InviteSession({ services }: { services: ReturnType<typeof getFirebaseSe
       </AccountFrame>
     )
   if (!session.user) return <Navigate to={accessPath('login', location.pathname)} replace />
-  if (!session.user.emailVerified)
-    return <Navigate to={accessPath('verify-email', location.pathname)} replace />
   return (
     <InvitePreview
       key={session.user.uid + ':' + tripId + ':' + token}

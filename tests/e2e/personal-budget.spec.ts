@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('本人可保存個人上限，使用額隨應分攤支出更新，超支與清除上限不影響旅程總預算', async ({
   page,
   request,
 }) => {
   await page.goto('/trips')
-  await loginAs(page, await createVerifiedAccount(request))
+  await loginAs(page, await createAccount(request))
   await page.getByRole('button', { name: '建立旅程', exact: true }).click()
   await page.getByLabel('旅程名稱', { exact: true }).fill('個人預算驗收')
   await page.getByLabel('目的地', { exact: true }).fill('台南')

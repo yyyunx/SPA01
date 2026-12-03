@@ -1,0 +1,62 @@
+[
+  {
+    "project": "tripsync-qa-20261202",
+    "billingEnabled": false,
+    "emailPasswordEnabled": true,
+    "passwordRequired": true,
+    "googleEnabled": false,
+    "allowDuplicateEmails": false,
+    "ruleset": "projects/tripsync-qa-20261202/rulesets/cbdb07b2-8ad4-422a-99d9-65a9175bae59",
+    "rulesSha256": "462806353b0e448138f8643cf13ed1e6db606c1649ab5ca3245c622965c3aac9",
+    "hostingVersion": "projects/tripsync-qa-20261202/sites/tripsync-qa-20261202/versions/4f908a831ac3db91",
+    "hostingRelease": "projects/tripsync-qa-20261202/sites/tripsync-qa-20261202/channels/live/releases/1796280738626000",
+    "http": [
+      {
+        "route": "/",
+        "status": 200
+      },
+      {
+        "route": "/login",
+        "status": 200
+      },
+      {
+        "route": "/demo",
+        "status": 200
+      },
+      {
+        "route": "/trips",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "project": "spa01-4f7cbdfb02",
+    "billingEnabled": false,
+    "emailPasswordEnabled": true,
+    "passwordRequired": true,
+    "googleEnabled": false,
+    "allowDuplicateEmails": false,
+    "ruleset": "projects/spa01-4f7cbdfb02/rulesets/cc19b427-ab47-4256-888f-615c658b6c84",
+    "rulesSha256": "462806353b0e448138f8643cf13ed1e6db606c1649ab5ca3245c622965c3aac9",
+    "hostingVersion": "projects/spa01-4f7cbdfb02/sites/spa01-4f7cbdfb02/versions/97b71b2b3e3f2d46",
+    "hostingRelease": "projects/spa01-4f7cbdfb02/sites/spa01-4f7cbdfb02/channels/live/releases/1796280766590000",
+    "http": [
+      {
+        "route": "/",
+        "status": 200
+      },
+      {
+        "route": "/login",
+        "status": 200
+      },
+      {
+        "route": "/demo",
+        "status": 200
+      },
+      {
+        "route": "/trips",
+        "status": 200
+      }
+    ]
+  }
+]

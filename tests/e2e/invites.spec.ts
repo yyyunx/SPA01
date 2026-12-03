@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('擁有者分享角色邀請，兩個獨立帳號只能有一人完成加入', async ({ browser, page, request }) => {
   const [owner, first, second] = await Promise.all([
-    createVerifiedAccount(request),
-    createVerifiedAccount(request),
-    createVerifiedAccount(request),
+    createAccount(request),
+    createAccount(request),
+    createAccount(request),
   ])
   await page.goto('/trips')
   await loginAs(page, owner)
@@ -15,7 +15,8 @@ test('擁有者分享角色邀請，兩個獨立帳號只能有一人完成加�
   await page.getByLabel('開始日期', { exact: true }).fill('2026-12-04')
   await page.getByLabel('結束日期', { exact: true }).fill('2026-12-05')
   await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
-  await expect(page.getByRole('heading', { name: '邀請測試台南' })).toBeVisible()
+  // 首次 Firestore Emulator 連線包含規則冷啟動；不改變功能斷言。
+  await expect(page.getByRole('heading', { name: '邀請測試台南' })).toBeVisible({ timeout: 15000 })
   await page.getByRole('button', { name: '邀請旅伴', exact: true }).click()
   await page.getByLabel('邀請角色').selectOption('viewer')
   await page.getByRole('button', { name: '產生一次性連結' }).click()

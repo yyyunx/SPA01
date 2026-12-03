@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('智慧草稿獨立預覽，旅伴改票後拒絕套用，重新產生才發布', async ({
   browser,
@@ -8,7 +8,7 @@ test('智慧草稿獨立預覽，旅伴改票後拒絕套用，重新產生才�
   request,
 }, info) => {
   test.setTimeout(65000)
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/trips')
   await loginAs(page, account)

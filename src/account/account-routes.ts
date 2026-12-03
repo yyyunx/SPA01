@@ -1,10 +1,4 @@
-export const accountPages = [
-  'login',
-  'register',
-  'forgot-password',
-  'verify-email',
-  'profile',
-] as const
+export const accountPages = ['login', 'register', 'forgot-password', 'profile'] as const
 
 export type AccountPage = (typeof accountPages)[number]
 

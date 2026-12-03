@@ -11,14 +11,12 @@ export function FinanceSummary({
   count,
   viewerId,
   fictional = false,
-  onShare,
 }: {
   summary: ReturnType<typeof summarizeExpenses>
   currency: Currency
   count: number
   viewerId: string
   fictional?: boolean
-  onShare?: (from: string, to: string) => void
 }) {
   const names = new Map(summary.members.map(({ uid, name }) => [uid, name]))
   return (
@@ -101,15 +99,6 @@ export function FinanceSummary({
                       </span>
                       <strong>{formatMoney(amount, currency)}</strong>
                       <ArrowRight size={18} aria-hidden="true" />
-                      {onShare && [from, to].includes(viewerId) && (
-                        <button
-                          type="button"
-                          className="text-button"
-                          onClick={() => onShare(from, to)}
-                        >
-                          分享這筆建議
-                        </button>
-                      )}
                     </li>
                   ))}
                 </ul>

@@ -23,7 +23,7 @@ export function asUser(uid?: string, administrator = false) {
     mockUserToken: administrator
       ? 'owner'
       : uid
-        ? { sub: uid, email_verified: true, email: loginEmail }
+        ? { sub: uid, email_verified: false, email: loginEmail }
         : undefined,
   })
   return db

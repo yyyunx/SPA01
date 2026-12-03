@@ -9,7 +9,6 @@ import { summarizeExpenses } from './settlement'
 import type { FinanceSettings } from './finance-store'
 import { FinanceSummary } from './FinanceSummary'
 import { PersonalBudgetPanel } from './PersonalBudgetPanel'
-import { TransferSharePanel } from '../sharing/TransferSharePanel'
 
 type Summary = ReturnType<typeof summarizeExpenses>
 type Reading =
@@ -30,7 +29,6 @@ export function FinanceDashboard({
   const db = getTripFirestore()
   const [reading, setReading] = useState<Reading | null>(null)
   const [retry, setRetry] = useState(0)
-  const [share, setShare] = useState<{ from: string; to: string } | null>(null)
   const [repaymentRevision, setRepaymentRevision] = useState<number | null>(null)
   useEffect(
     () =>
@@ -100,17 +98,6 @@ export function FinanceDashboard({
           currency={currency}
           count={ready.ledger.expenses.length}
           viewerId={viewerId}
-          onShare={(from, to) => setShare({ from, to })}
-        />
-      )}
-      {share && (
-        <TransferSharePanel
-          key={`share:${share.from}:${share.to}`}
-          tripId={tripId}
-          uid={viewerId}
-          from={share.from}
-          to={share.to}
-          onClose={() => setShare(null)}
         />
       )}
       <PersonalBudgetPanel

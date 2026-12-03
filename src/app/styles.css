@@ -356,21 +356,6 @@ a {
   display: grid;
   gap: 13px;
 }
-.form-divider {
-  display: flex;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 13px;
-  align-items: center;
-  margin-block: 16px;
-}
-.form-divider::before,
-.form-divider::after {
-  content: '';
-  height: 1px;
-  background: var(--line);
-  flex: 1;
-}
 .form-field {
   font-size: 14px;
   font-weight: 750;
@@ -415,17 +400,6 @@ a {
   display: inline-flex;
   min-height: 36px;
   align-items: center;
-}
-.google-mark {
-  width: 22px;
-  height: 22px;
-  color: #135891;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-  font-family: sans-serif;
-  font-weight: 800;
-  line-height: 1;
 }
 .notice {
   border: 1px solid;

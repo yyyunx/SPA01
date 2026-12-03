@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 async function invite(page: Page) {
   await page.getByRole('button', { name: '邀請旅伴', exact: true }).click()
@@ -18,8 +18,8 @@ test('旅伴開著頁面時可看到降權，移除後清除資料，封存後�
   request,
 }) => {
   const [owner, traveler] = await Promise.all([
-    createVerifiedAccount(request),
-    createVerifiedAccount(request),
+    createAccount(request),
+    createAccount(request),
   ])
   await page.goto('/trips')
   await loginAs(page, owner)

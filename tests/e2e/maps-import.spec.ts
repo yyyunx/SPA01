@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('Maps 完整連結預填、座標補名稱、短連結手填，恢復預覽後確認同名並實際匯入', async ({
   page,
@@ -15,7 +15,7 @@ test('Maps 完整連結預填、座標補名稱、短連結手填，恢復預覽
   )
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/trips')
-  await loginAs(page, await createVerifiedAccount(request))
+  await loginAs(page, await createAccount(request))
   await page.getByRole('button', { name: '建立旅程', exact: true }).click()
   await page.getByLabel('旅程名稱', { exact: true }).fill('Maps 匯入驗收')
   await page.getByLabel('目的地', { exact: true }).fill('台南')

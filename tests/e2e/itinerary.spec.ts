@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 async function createTripForItinerary(page: Page, request: APIRequestContext, name: string) {
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/trips')
   await loginAs(page, account)

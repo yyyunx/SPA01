@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test.use({ timezoneId: 'America/Los_Angeles' })
 
@@ -8,7 +8,7 @@ test('建立、選擇日期、編輯及返回私人旅程，裝置時區不改�
   page,
   request,
 }) => {
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   const { email } = account
   await page.goto('/trips')
   await loginAs(page, account)

@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { getFirebaseServices } from '../lib/firebase'
-import { AccessForm, VerifyEmail } from './AccessForms'
+import { AccessForm } from './AccessForms'
 import { AccountFrame } from './AccountFrame'
-import { accessPath, getReturnPath } from './account-routes'
+import { getReturnPath } from './account-routes'
 import type { AccountPage } from './account-routes'
 import { useSession } from './auth-session'
 
@@ -17,7 +17,7 @@ function AccountFlow({
   page: AccountPage
 }) {
   const { auth } = services
-  const { session, syncSession } = useSession(auth)
+  const { session } = useSession(auth)
   const current = useLocation()
   const next = getReturnPath(current.search)
 
@@ -48,7 +48,6 @@ function AccountFlow({
   const user = session.user
   if (page === 'profile') {
     if (!user) return <Navigate to="/login" replace />
-    if (!user.emailVerified) return <Navigate to="/verify-email" replace />
     return (
       <Suspense
         fallback={
@@ -61,22 +60,7 @@ function AccountFlow({
       </Suspense>
     )
   }
-  if (page === 'verify-email') {
-    if (!user) return <Navigate to={accessPath('login', next)} replace />
-    if (user.emailVerified) return <Navigate to={next} replace />
-    return (
-      <VerifyEmail
-        auth={auth}
-        user={user}
-        next={next}
-        onVerified={syncSession}
-        initialFeedback={current.state ?? null}
-      />
-    )
-  }
-
-  if (user?.emailVerified && page !== 'forgot-password') return <Navigate to={next} replace />
-  if (user && page === 'login') return <Navigate to={accessPath('verify-email', next)} replace />
+  if (user && page !== 'forgot-password') return <Navigate to={next} replace />
   return <AccessForm key={page} auth={auth} next={next} mode={page} />
 }
 

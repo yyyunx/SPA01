@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('選取先前匯入後重新讀取仍保留選擇，不改成目前分頁的另一份本機旅程', async ({
   page,
   request,
   context,
 }) => {
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.goto('/guest')
   await page.evaluate(async () => {
     const path = '/src/guest/guest-store.ts'

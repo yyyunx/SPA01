@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 import type { APIRequestContext, Page } from '@playwright/test'
 
 async function openImport(page: Page, request: APIRequestContext) {
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/trips')
-  await loginAs(page, await createVerifiedAccount(request))
+  await loginAs(page, await createAccount(request))
   await page.getByRole('button', { name: '建立旅程', exact: true }).click()
   await page.getByLabel('旅程名稱', { exact: true }).fill('批次匯入驗收')
   await page.getByLabel('目的地', { exact: true }).fill('自己的旅行地')

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 
 test('真實雙人還款：待確認不入帳、部分及全額結清、反向更正與歷史保留', async ({
   page,
@@ -7,8 +7,8 @@ test('真實雙人還款：待確認不入帳、部分及全額結清、反向�
   request,
 }, testInfo) => {
   test.setTimeout(120000)
-  const owner = await createVerifiedAccount(request),
-    payer = await createVerifiedAccount(request)
+  const owner = await createAccount(request),
+    payer = await createAccount(request)
   await page.goto('/trips')
   await loginAs(page, owner)
   await page.getByRole('button', { name: '建立旅程', exact: true }).click()
@@ -90,33 +90,7 @@ test('真實雙人還款：待確認不入帳、部分及全額結清、反向�
     await expect(peer.getByRole('group', { name: '支出合計', exact: true })).toContainText(
       'TWD 100.00',
     )
-    await peer.getByRole('button', { name: '分享這筆建議', exact: true }).click()
-    const share = peer.getByRole('region', { name: '分享單筆建議', exact: true })
-    const copy = share.getByRole('button', { name: '複製單筆建議', exact: true })
-    await expect(copy).toBeDisabled()
-    await expect(share.getByLabel('單筆建議預覽')).toHaveValue(
-      'TripSync 建議轉帳（非付款證明）\n旅伴 → 旅程擁有者\nTWD 30.00',
-    )
-    await share.getByRole('checkbox').check()
-    // 只替換作業系統剪貼簿邊界，帳本與帳號沿用真實 Emulator 流程。
-    await peer.evaluate(() =>
-      Object.defineProperty(navigator.clipboard, 'writeText', {
-        configurable: true,
-        value: () => Promise.reject(new DOMException('拒絕', 'NotAllowedError')),
-      }),
-    )
-    await copy.click()
-    await expect(share.getByText('請選取下方完整文字後複製。', { exact: true })).toBeVisible()
-    await share.getByLabel('單筆建議預覽').focus()
-    expect(
-      await share
-        .getByLabel('單筆建議預覽')
-        .evaluate((el: HTMLTextAreaElement) =>
-          el.value.slice(el.selectionStart, el.selectionEnd),
-        ),
-    ).toContain('TWD 30.00')
-    await share.getByRole('button', { name: '取消分帳分享', exact: true }).click()
-    await expect(share).toHaveCount(0)
+    await expect(peer.getByRole('button', { name: '分享這筆建議' })).toHaveCount(0)
   } finally {
     await context.close()
   }

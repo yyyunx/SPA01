@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedAccount, loginAs } from './verified-account'
+import { createAccount, loginAs } from './account-fixture'
 import type { Page } from '@playwright/test'
 
 async function seedLocalJourney(page: Page, name: string) {
@@ -27,7 +27,7 @@ test('伺服器已發布但回應遺失時，暫停不冒稱未完成，重試�
   request,
 }) => {
   test.setTimeout(45000)
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await seedLocalJourney(page, '回應遺失驗收')
   await page.goto('/guest/import')
   await loginAs(page, account)
@@ -87,7 +87,7 @@ test('伺服器已發布但回應遺失時，暫停不冒稱未完成，重試�
 })
 
 test('取消與離線失敗保留來源，連線恢復後能接續確認匯入', async ({ page, request, context }) => {
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await seedLocalJourney(page, '離線恢復的旅程')
   const original = await page.evaluate(() => sessionStorage.getItem('tripsync-custom-guest-v1'))
   await page.goto('/guest/import')
@@ -113,8 +113,8 @@ test('取消與離線失敗保留來源，連線恢復後能接續確認匯入',
 })
 
 test('更換登入帳號會清除舊確認，重新核對歸屬且保留本機原稿', async ({ page, request }) => {
-  const first = await createVerifiedAccount(request)
-  const second = await createVerifiedAccount(request)
+  const first = await createAccount(request)
+  const second = await createAccount(request)
   await seedLocalJourney(page, '帳號確認驗收')
   const original = await page.evaluate(() => sessionStorage.getItem('tripsync-custom-guest-v1'))
   await page.goto('/guest/import')
@@ -143,7 +143,7 @@ test('新分頁沒有本機來源時，建立者仍可選取並恢復已保存�
   request,
   context,
 }) => {
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await seedLocalJourney(page, '跨分頁恢復的匯入')
   await page.goto('/guest/import')
   await loginAs(page, account)
@@ -199,7 +199,7 @@ test('自己的本機旅程登入後先預覽確認，再匯入為單一私人�
   request,
 }, testInfo) => {
   test.setTimeout(65000)
-  const account = await createVerifiedAccount(request)
+  const account = await createAccount(request)
   await page.goto('/guest')
   await page.getByLabel('旅程名稱', { exact: true }).fill('接續自己的台南行')
   await page.getByLabel('目的地', { exact: true }).fill('台南')
