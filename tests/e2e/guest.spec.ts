@@ -185,6 +185,7 @@ test('收藏超過二十個時可選取本次候選，同一候選集用於多�
   })
   await page.reload()
   await page.getByRole('button', { name: '每日行程', exact: true }).click()
+  await page.getByText('調整排程候選', { exact: false }).click()
   const candidates = page.getByRole('group', { name: '本次排程候選 20／20', exact: true })
   await expect(candidates).toBeVisible()
   await expect(candidates.getByRole('checkbox', { checked: true })).toHaveCount(20)

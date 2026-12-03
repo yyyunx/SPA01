@@ -93,7 +93,7 @@ export default function DemoWorkspace() {
         五位旅伴、投票、訂位、住宿、消費與還款均為虛構；40
         個景點名稱與座標有官方來源。停留、分類與金額為示範設定，營業時間及價格待確認。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。
       </p>
-      <p>
+      <p className="demo-intro-hint">
         只看總票數可能忽略少數偏好。先比較三種方案，再試第二天下雨救援，最後看看分帳及還款結果；所有指標均即時計算。
       </p>
       <details className="trip-form-panel">

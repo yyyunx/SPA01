@@ -14,11 +14,13 @@
   --surface: #fff;
   --focus: #1a6f9f;
   --radius: 16px;
+  --surface-soft: #edf3ef;
 }
 
 body {
   margin: 0;
   min-width: 280px;
+  line-height: 1.6;
 }
 #root {
   display: flex;
@@ -28,7 +30,7 @@ body {
 main {
   flex: 1;
 }
-:where(a, button, input):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
@@ -36,7 +38,7 @@ button:not(:disabled) {
   cursor: pointer;
 }
 button:disabled {
-  cursor: wait;
+  cursor: not-allowed;
   opacity: 0.68;
 }
 a {
@@ -125,6 +127,9 @@ a {
   line-height: 1.2;
   text-decoration: none;
 }
+.button svg {
+  flex-shrink: 0;
+}
 .button-header {
   min-height: 44px;
   color: var(--teal-dark);
@@ -157,15 +162,15 @@ a {
   display: grid;
   grid-template-columns: 1.01fr 0.99fr;
   align-items: stretch;
-  gap: clamp(48px, 7vw, 114px);
-  padding-block: 36px 45px;
+  gap: clamp(32px, 5vw, 72px);
+  padding-block: 44px 56px;
 }
 .hero-copy {
   align-self: center;
   padding-block: 24px;
 }
 .hero h1 {
-  font-size: clamp(50px, 6.6vw, 96px);
+  font-size: clamp(48px, 6vw, 84px);
   font-weight: 850;
   letter-spacing: -0.055em;
   line-height: 1.13;
@@ -185,7 +190,7 @@ a {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 19px 24px;
+  gap: 10px 22px;
 }
 .hero-actions .button {
   min-height: 52px;
@@ -205,7 +210,7 @@ a {
 }
 .hero-figure {
   position: relative;
-  height: min(42vw, 531px);
+  height: min(39vw, 500px);
   min-height: 392px;
   overflow: hidden;
   border-radius: 30px;
@@ -251,6 +256,80 @@ a {
   font-size: 17px;
   font-weight: 760;
   margin: 11px 0 5px;
+}
+.highlight h3 {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.5;
+  margin: 22px 0 10px;
+  text-wrap: balance;
+}
+.highlight-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 750;
+}
+.highlight-label svg {
+  box-sizing: content-box;
+  padding: 10px;
+  background: var(--surface-soft);
+  border-radius: 12px;
+}
+.hero .hero-eyebrow,
+.section-eyebrow {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  line-height: 1.7;
+  margin: 0 0 18px;
+}
+.hero .hero-note {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 17px 0 0;
+}
+.hero-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration-thickness: 1px;
+}
+.hero-learn {
+  color: var(--muted);
+}
+.planning-section {
+  padding-block: 8px 24px;
+  scroll-margin-top: 24px;
+}
+.planning-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 24px;
+}
+.planning-heading h2 {
+  font-size: clamp(23px, 2.6vw, 32px);
+  line-height: 1.5;
+  font-weight: 800;
+  margin: 0;
+  text-wrap: balance;
+}
+.planning-heading .section-eyebrow {
+  margin-bottom: 8px;
+}
+.planning-heading > p {
+  max-width: 16rem;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 3px;
 }
 .highlight p {
   color: var(--muted);
@@ -330,10 +409,15 @@ a {
 .account-panel-inner {
   width: min(421px, 100%);
   margin-inline: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(22px, 3vw, 36px);
+  box-sizing: border-box;
 }
 .context-link {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   font-size: 14px;
   font-weight: 750;
@@ -393,6 +477,29 @@ a {
   margin: 19px 0 0;
   font-size: 14px;
   color: var(--muted);
+}
+.field-hint {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 6px;
+}
+.account-help {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.account-help p {
+  margin: 8px 0 0;
+  line-height: 1.8;
 }
 .account-switch a {
   font-weight: 750;
@@ -542,6 +649,27 @@ a {
   .highlight {
     padding: 17px;
   }
+  .hero-actions .button {
+    width: 100%;
+  }
+  .hero-actions {
+    gap: 8px 20px;
+  }
+  .planning-heading {
+    display: block;
+  }
+  .planning-heading > p {
+    max-width: none;
+    margin-top: 12px;
+  }
+  .highlight h3 {
+    margin-top: 14px;
+    font-size: 19px;
+  }
+  .account-panel-inner {
+    padding: 24px;
+    border-radius: 18px;
+  }
   .account-page {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 16px 25px;
@@ -559,6 +687,8 @@ a {
     scroll-behavior: smooth;
   }
   .button {
-    transition: background-color 140ms ease;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
   }
 }

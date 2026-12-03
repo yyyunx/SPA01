@@ -208,32 +208,35 @@ export function LocalSchedule({
       {rescuing && rescue?.(day, () => setRescuing(false))}
       {dayHints?.[day] && <p className="notice">{dayHints[day]}</p>}
       {!editing && !rescuing && input.candidates.length > 20 && (
-        <fieldset className="smart-schedule-candidates" disabled={busy}>
-          <legend>本次排程候選 {chosen.size}／20</legend>
-          <p>三組權重與四種基準方法使用同一批候選。必去景點皆須選入。</p>
-          <ul className="smart-schedule-list">
-            {input.candidates.map(({ item, required }) => (
-              <li key={item.id}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={chosen.has(item.id)}
-                    disabled={required || (!chosen.has(item.id) && chosen.size >= 20)}
-                    onChange={(event) => {
-                      const ids = new Set(chosen)
-                      if (event.target.checked) ids.add(item.id)
-                      else ids.delete(item.id)
-                      setChoice({ key: choiceKey, ids })
-                      setProposal(null)
-                    }}
-                  />
-                  {item.name}
-                  {required && ' · 必去'}
-                </label>
-              </li>
-            ))}
-          </ul>
-        </fieldset>
+        <details className="candidate-disclosure">
+          <summary>調整排程候選 · {chosen.size}／20</summary>
+          <fieldset className="smart-schedule-candidates" disabled={busy}>
+            <legend>本次排程候選 {chosen.size}／20</legend>
+            <p>三組權重與四種基準方法使用同一批候選。必去景點皆須選入。</p>
+            <ul className="smart-schedule-list">
+              {input.candidates.map(({ item, required }) => (
+                <li key={item.id}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={chosen.has(item.id)}
+                      disabled={required || (!chosen.has(item.id) && chosen.size >= 20)}
+                      onChange={(event) => {
+                        const ids = new Set(chosen)
+                        if (event.target.checked) ids.add(item.id)
+                        else ids.delete(item.id)
+                        setChoice({ key: choiceKey, ids })
+                        setProposal(null)
+                      }}
+                    />
+                    {item.name}
+                    {required && ' · 必去'}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+        </details>
       )}
       {error && (
         <p className="notice notice-error" role="alert">

@@ -66,12 +66,16 @@ export function AccessForm({
     ? '輸入註冊時使用的 Email，讓我們寄送重設連結。'
     : register
       ? '建立帳號，開始和旅伴共同規劃。'
-      : '登入後即可回到自己的旅程。原 Google 帳號請點「忘記密碼？」寄送重設連結，以原信箱設定密碼；保留原帳號及旅程。'
+      : '歡迎回來，接著規劃下一段旅程。'
   const submitLabel = reset ? '寄送重設連結' : register ? '建立帳號' : '登入'
 
   return (
     <AccountFrame title={title} description={description}>
-      <form className="form-stack" onSubmit={(event) => void submit(event)}>
+      <form
+        className="form-stack"
+        aria-busy={busy !== null}
+        onSubmit={(event) => void submit(event)}
+      >
         <label className="form-field">
           Email
           <input
@@ -84,17 +88,25 @@ export function AccessForm({
           />
         </label>
         {!reset && (
-          <label className="form-field">
-            密碼
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              minLength={register ? 6 : undefined}
-              autoComplete={register ? 'new-password' : 'current-password'}
-            />
-          </label>
+          <div>
+            <label className="form-field">
+              密碼
+              <input
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                minLength={register ? 6 : undefined}
+                aria-describedby={register ? 'password-hint' : undefined}
+                autoComplete={register ? 'new-password' : 'current-password'}
+              />
+            </label>
+            {register && (
+              <small id="password-hint" className="field-hint">
+                至少 6 個字元，請使用此帳號專用的密碼。
+              </small>
+            )}
+          </div>
         )}
         {!reset && !register && (
           <Link className="align-end" to={accessPath('forgot-password', next)}>
@@ -111,6 +123,14 @@ export function AccessForm({
           <ArrowRight size={17} aria-hidden="true" />
         </button>
       </form>
+      {!reset && !register && (
+        <details className="account-help">
+          <summary>原 Google 帳號如何登入？</summary>
+          <p>
+            請點「忘記密碼？」寄送重設連結，以原信箱設定密碼；保留原帳號及旅程。請勿另外註冊新帳號。
+          </p>
+        </details>
+      )}
       <p className="account-switch">
         {reset ? (
           <Link to={accessPath('login', next)}>返回登入</Link>

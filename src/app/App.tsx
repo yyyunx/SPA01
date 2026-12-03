@@ -1,5 +1,13 @@
 import { lazy, Suspense } from 'react'
-import { ArrowDownRight, ArrowRight, Compass, MapPinned, Route, WalletCards } from 'lucide-react'
+import {
+  ArrowDownRight,
+  ArrowRight,
+  Compass,
+  LifeBuoy,
+  MapPinned,
+  SlidersHorizontal,
+  Users,
+} from 'lucide-react'
 import { Link, Outlet, Route as PageRoute, Routes, useLocation } from 'react-router-dom'
 import { accountPages } from '../account/account-routes'
 import { PublicAccountLinks } from './AccountLinks'
@@ -54,19 +62,22 @@ function Shell() {
 
 const highlights = [
   {
-    icon: MapPinned,
-    title: '把想去的地方放在一起',
-    description: '收藏景點、投票，讓每位旅伴都能參與安排。',
+    icon: Users,
+    label: '團體公平性',
+    title: '每個人的想去，都值得被看見',
+    description: '讓旅伴偏好參與排程，看看每個人的偏好滿足率，也照顧少數人的選擇。',
   },
   {
-    icon: Route,
-    title: '遇到變動，接著走',
-    description: '比較安排，遇到延誤或休館時，重新規劃當天剩餘行程。',
+    icon: SlidersHorizontal,
+    label: '多目標最佳化',
+    title: '三種方案，選你的旅行步調',
+    description: '偏好均衡、少移動、多安排行程。比較真正算出的取捨，再決定怎麼走。',
   },
   {
-    icon: WalletCards,
-    title: '旅費一筆筆對清楚',
-    description: '分開看代墊、分攤、應收應付與還款紀錄。',
+    icon: LifeBuoy,
+    label: 'Trip Rescue',
+    title: '突然下雨，也能接著走',
+    description: '回報下雨、延誤或休館，保留已完成與固定活動，預覽後再套用救援安排。',
   },
 ]
 
@@ -75,25 +86,27 @@ function Home() {
     <main id="main" className="container home">
       <section className="hero" aria-labelledby="home-title">
         <div className="hero-copy">
+          <p className="hero-eyebrow">旅行有不同想法，也能有共同的方向</p>
           <h1 id="home-title">
             一起規劃，
             <br />
             一起<span>出發。</span>
           </h1>
           <p>
-            把旅伴想去的地方、能用的時間和旅費放在同一趟旅程。先做共同決定，遇到臨時變動也能接著走。
+            把每個人的想去，排成大家都期待的旅程。一起選景點、比較行程，遇到變動也能從容接著走。
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" to="/demo">
               一鍵體驗完整台南旅程 <ArrowRight size={19} aria-hidden="true" />
             </Link>
-            <Link className="button button-outlined" to="/guest">
+            <Link className="hero-secondary" to="/guest">
               建立自己的本機旅程 <ArrowRight size={19} aria-hidden="true" />
             </Link>
             <a className="hero-learn" href="#planning">
               探索 TripSync <ArrowDownRight size={17} aria-hidden="true" />
             </a>
           </div>
+          <p className="hero-note">免登入先體驗 · 台南三天兩夜 · 五位虛構旅伴</p>
         </div>
         <figure className="hero-figure">
           <img
@@ -108,14 +121,26 @@ function Home() {
           </figcaption>
         </figure>
       </section>
-      <section className="highlights" aria-label="TripSync 規劃方式" id="planning">
-        {highlights.map(({ icon: Icon, title, description }) => (
-          <article className="highlight" key={title}>
-            <Icon size={23} aria-hidden="true" />
-            <h2>{title}</h2>
-            <p>{description}</p>
-          </article>
-        ))}
+      <section className="planning-section" aria-labelledby="planning-title" id="planning">
+        <div className="planning-heading">
+          <div>
+            <p className="section-eyebrow">從出發前，到旅途中的每一次決定</p>
+            <h2 id="planning-title">一起旅行，也照顧不同的步調。</h2>
+          </div>
+          <p>收藏投票、多人協作、預算分帳，都在同一趟旅程。</p>
+        </div>
+        <div className="highlights">
+          {highlights.map(({ icon: Icon, label, title, description }) => (
+            <article className="highlight" key={title}>
+              <div className="highlight-label">
+                <Icon size={21} aria-hidden="true" />
+                <span>{label}</span>
+              </div>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
       </section>
     </main>
   )
