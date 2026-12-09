@@ -14,21 +14,11 @@ import type { PlaceCategory, PlaceLocation } from './place'
 import { listenPlaces, nextPlaceId, removePlace, savePlace } from './place-store'
 import type { Place } from './place-store'
 import { usePlacePreferences } from './place-preferences'
+import { PlaceBrowse, usePlaceBrowse } from './PlaceBrowse'
+import { PlaceCategoryLabel, PlaceFacts } from './PlaceFacts'
 import './places.css'
 
 const PlaceImportPanel = lazy(() => import('./PlaceImportPanel'))
-
-const PlacesMap = lazy(() =>
-  import('./PlacesMap')
-    .then(({ PlacesMap }) => ({ default: PlacesMap }))
-    .catch(() => ({
-      default: () => (
-        <p role="status" className="places-empty">
-          底圖暫時無法顯示，仍可搜尋或手動輸入座標。
-        </p>
-      ),
-    })),
-)
 
 interface EditState {
   id: string
@@ -39,6 +29,7 @@ interface EditState {
 
 export default function PlacesPanel({
   tripId,
+  destination,
   uid,
   voterLabel,
   canWrite,
@@ -46,6 +37,7 @@ export default function PlacesPanel({
   scheduledIds,
 }: {
   tripId: string
+  destination: string
   uid: string
   voterLabel: string
   canWrite: boolean
@@ -59,7 +51,8 @@ export default function PlacesPanel({
   const [category, setCategory] = useState<PlaceCategory | ''>('')
   const [unscheduled, setUnscheduled] = useState(false)
   const [byVotes, setByVotes] = useState(false)
-  const [focus, setFocus] = useState<PlaceLocation | null>(null)
+  const browse = usePlaceBrowse()
+  const [picking, setPicking] = useState(false)
   const [editing, setEditing] = useState<EditState | null>(null)
   const [remove, setRemove] = useState<Place | null>(null)
   const [duplicates, setDuplicates] = useState<string[]>([])
@@ -73,7 +66,7 @@ export default function PlacesPanel({
   const search = normalizePlaceName(query)
   const filtered = places?.filter(
     (place) =>
-      normalizePlaceName(place.name).includes(search) &&
+      normalizePlaceName(place.name + ' ' + (place.address ?? '')).includes(search) &&
       (!category || place.category === category) &&
       (!unscheduled || !scheduledIds?.has(place.id)),
   )
@@ -120,22 +113,20 @@ export default function PlacesPanel({
     setError('')
     setNotice('')
     setRemove(null)
+    setPicking(false)
+    browse.setView('list')
   }
 
   function selectPoint(point: PlaceLocation) {
-    if (!canWrite || busy) return
-    if (!editing) return open(undefined, undefined, point)
+    if (!canWrite || busy || !editing) return
     setEditing({
       ...editing,
       location: point,
       draft: { ...editing.draft, latitude: String(point.lat), longitude: String(point.lng) },
     })
     setDuplicates([])
-  }
-
-  function locate(point: PlaceLocation | null) {
-    setFocus(point)
-    document.getElementById('places-browse-map')?.scrollIntoView({ block: 'nearest' })
+    setPicking(false)
+    browse.setView('list')
   }
 
   async function save() {
@@ -153,8 +144,9 @@ export default function PlacesPanel({
       }
       setBusy(true)
       await savePlace(db, tripId, uid, editing.id, values, editing.previous)
-      setFocus(values.location)
       setEditing(null)
+      setPicking(false)
+      browse.clearPreview()
       setNotice('景點已儲存。')
     } catch (cause) {
       setError(
@@ -240,8 +232,52 @@ export default function PlacesPanel({
           </button>
         </div>
       )}
-      <div className="places-layout">
-        <div className="places-sidebar">
+      <PlaceBrowse places={filtered ?? []} browse={browse} picking={Boolean(editing) && picking}
+        draftLocation={editing?.location} choose={selectPoint}>
+          {error && (
+            <p className="notice notice-error" role="alert">{error}</p>
+          )}
+          {editing && (
+            <PlaceEditor
+              key={editing.id}
+              draft={editing.draft}
+              existing={Boolean(editing.previous)}
+              busy={busy}
+              canWrite={canWrite}
+              duplicates={duplicates}
+              destination={destination}
+              preview={(point) => { setPicking(false); browse.preview(point) }}
+              pickOnMap={() => { setPicking(true); browse.setView('map') }}
+              save={() => void save()}
+              update={(draft) => {
+                let location = editing.location
+                try {
+                  location = parsePlaceCoordinates(draft.latitude, draft.longitude)
+                } catch {
+                  /* 座標格式尚未完整時保留上一個位置。 */
+                }
+                setEditing({ ...editing, draft, location })
+                setDuplicates([])
+                setError('')
+              }}
+              cancel={() => {
+                setEditing(null)
+                setPicking(false)
+                setError('')
+              }}
+            />
+          )}
+          {remove && canWrite && (
+            <div className="trip-confirm">
+              <p>要將「{remove.name}」從收藏移除嗎？</p>
+              <div className="trip-actions">
+                <button className="button button-danger" type="button" disabled={busy}
+                  onClick={() => void confirmRemoval()}>確認移除景點</button>
+                <button className="button button-outlined" type="button" disabled={busy}
+                  onClick={() => { setRemove(null); setError('') }}>取消</button>
+              </div>
+            </div>
+          )}
           <div className="places-filters">
             <label className="form-field">
               <span>
@@ -297,7 +333,7 @@ export default function PlacesPanel({
                   <li className="place-card" key={place.id}>
                     <div className="place-card-heading">
                       <h3>{place.name}</h3>
-                      <span>{placeCategories[place.category]}</span>
+                      <PlaceCategoryLabel category={place.category} />
                       {place.mustVisit && <span className="must-visit-tag">必去</span>}
                       {preferences.counts && (
                         <span aria-label="共用票數">
@@ -305,10 +341,7 @@ export default function PlacesPanel({
                         </span>
                       )}
                     </div>
-                    <p>
-                      {place.stayMinutes} 分鐘{place.location ? '' : ' · 待定位'}
-                      {weekdayHasHours(place) ? '' : ' · 營業時間待確認'}
-                    </p>
+                    <PlaceFacts place={place} />
                     {place.notes && <p>{place.notes}</p>}
                     <div className="place-card-actions">
                       {voted !== undefined && (
@@ -339,20 +372,10 @@ export default function PlacesPanel({
                         <button
                           className="text-button"
                           type="button"
-                          onClick={() => locate(place.location)}
+                          onClick={() => { setPicking(false); browse.locate(place.id) }}
                         >
                           <LocateFixed size={16} aria-hidden="true" /> 地圖定位
                         </button>
-                      )}
-                      {place.sourceUrl && (
-                        <a
-                          className="context-link"
-                          href={place.sourceUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                        >
-                          景點來源
-                        </a>
                       )}
                       {canWrite && (
                         <button
@@ -433,7 +456,12 @@ export default function PlacesPanel({
                       <button
                         className="text-button"
                         type="button"
-                        onClick={() => locate(place.location)}
+                          onClick={() => {
+                            if (place.location) {
+                              setPicking(false)
+                              browse.preview(place.location)
+                            }
+                          }}
                       >
                         <MapPin size={16} aria-hidden="true" /> 地圖定位
                       </button>
@@ -453,82 +481,7 @@ export default function PlacesPanel({
               </ul>
             </div>
           )}
-        </div>
-        <div className="places-main">
-          <Suspense
-            fallback={
-              <p role="status" className="places-empty">
-                正在開啟地圖…
-              </p>
-            }
-          >
-            <PlacesMap
-              location={editing ? editing.location : focus}
-              choose={canWrite ? selectPoint : undefined}
-            />
-          </Suspense>
-          {error && (
-            <p className="notice notice-error" role="alert">
-              {error}
-            </p>
-          )}
-          {editing && (
-            <PlaceEditor
-              draft={editing.draft}
-              existing={Boolean(editing.previous)}
-              busy={busy}
-              canWrite={canWrite}
-              duplicates={duplicates}
-              save={() => void save()}
-              update={(draft) => {
-                let location = editing.location
-                try {
-                  location = parsePlaceCoordinates(draft.latitude, draft.longitude)
-                } catch {
-                  /* 保留上一個可顯示的位置。 */
-                }
-                setEditing({ ...editing, draft, location })
-                setDuplicates([])
-                setError('')
-              }}
-              cancel={() => {
-                setEditing(null)
-                setError('')
-              }}
-            />
-          )}
-          {remove && canWrite && (
-            <div className="trip-confirm">
-              <p>要將「{remove.name}」從收藏移除嗎？</p>
-              <div className="trip-actions">
-                <button
-                  className="button button-danger"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void confirmRemoval()}
-                >
-                  確認移除景點
-                </button>
-                <button
-                  className="button button-outlined"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setRemove(null)
-                    setError('')
-                  }}
-                >
-                  取消
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+      </PlaceBrowse>
     </section>
   )
-}
-
-function weekdayHasHours(place: Place) {
-  return Object.values(place.hours).some((day) => day !== null)
 }

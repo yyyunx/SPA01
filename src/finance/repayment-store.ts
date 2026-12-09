@@ -18,8 +18,7 @@ import type { DocumentData, Firestore, QuerySnapshot } from 'firebase/firestore'
 import { currencies } from './money'
 import type { Currency } from './money'
 import type { SettlementPayment } from './settlement'
-import { readLedger } from './ledger-store'
-import { readFinanceSettings } from './finance-store'
+import { readLedgerWith } from './ledger-store'
 
 export type RepaymentAction = 'register' | 'confirm' | 'reject' | 'withdraw' | 'void' | 'reverse'
 export type RepaymentCommand =
@@ -115,11 +114,15 @@ export async function writeRepayment(
         if (!matches(receipt.data())) throw new Error('異動識別已使用，請核對原紀錄。')
         return id
       }
-      const oldState = await transaction.get(state),
-        previous = await transaction.get(reference),
-        settings = await transaction.get(doc(root, 'finance', 'settings'))
-      const actor = (await transaction.get(doc(root, 'tripMembers', actorId))).data(),
-        trip = (await transaction.get(root)).data()
+      const [oldState, previous, settings, actorSnapshot, tripSnapshot] = await Promise.all([
+        transaction.get(state),
+        transaction.get(reference),
+        transaction.get(doc(root, 'finance', 'settings')),
+        transaction.get(doc(root, 'tripMembers', actorId)),
+        transaction.get(root),
+      ])
+      const actor = actorSnapshot.data()
+      const trip = tripSnapshot.data()
       if (
         actor?.status !== 'active' ||
         !['owner', 'editor'].includes(actor.role) ||
@@ -136,7 +139,10 @@ export async function writeRepayment(
         const records = await Promise.all(
           [fromId, toId].map(async (uid) => ({
             uid,
-            data: (await transaction.get(doc(root, 'tripMembers', uid))).data(),
+            data:
+              uid === actorId
+                ? actor
+                : (await transaction.get(doc(root, 'tripMembers', uid))).data(),
           })),
         )
         if (
@@ -332,11 +338,8 @@ export async function readRepaymentHistory(db: Firestore, tripId: string, id: st
 }
 
 export async function readSettlementLedger(db: Firestore, tripId: string) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const ledger = await readLedger(db, tripId),
-      repayments = await readRepayments(db, tripId),
-      after = await readFinanceSettings(db, tripId)
-    if (after?.revision === ledger.settings.revision) return { ledger, repayments }
-  }
-  throw new Error('支出帳本已有變更，請重新讀取。')
+  const { ledger, related: repayments } = await readLedgerWith(db, tripId, () =>
+    readRepayments(db, tripId),
+  )
+  return { ledger, repayments }
 }

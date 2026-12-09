@@ -107,9 +107,14 @@ export async function applyMove(db: Firestore, tripId: string, preview: CrossDay
   const sourceRef = doc(tripRef, 'days', String(from))
   const targetRef = doc(tripRef, 'days', String(to))
   await runTransaction(db, async (transaction) => {
-    const trip = (await transaction.get(tripRef)).data()
-    const source = (await transaction.get(sourceRef)).data()
-    const destination = (await transaction.get(targetRef)).data()
+    const [tripSnapshot, sourceSnapshot, targetSnapshot] = await Promise.all([
+      transaction.get(tripRef),
+      transaction.get(sourceRef),
+      transaction.get(targetRef),
+    ])
+    const trip = tripSnapshot.data()
+    const source = sourceSnapshot.data()
+    const destination = targetSnapshot.data()
     if (
       source &&
       sameScheduleValue(source.move, operation) &&

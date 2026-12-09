@@ -208,8 +208,11 @@ test('自己的本機旅程登入後先預覽確認，再匯入為單一私人�
   await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
   await page.getByRole('button', { name: '新增景點', exact: true }).click()
   await page.getByLabel('景點名稱', { exact: true }).fill('自己的展館')
+  await page.getByText('位置與連結（選填）', { exact: true }).click()
   await page.getByLabel('緯度', { exact: true }).fill('23')
   await page.getByLabel('經度', { exact: true }).fill('120')
+  await page.getByLabel('地址（選填）', { exact: true }).fill('台南測試地址')
+  await page.getByLabel('Google Maps 連結（選填）', { exact: true }).fill('https://www.google.com/maps/search/?api=1&query=23,120')
   await page.getByRole('button', { name: '儲存景點', exact: true }).click()
   await page.getByRole('button', { name: '記下本人偏好', exact: true }).click()
   await page.getByRole('button', { name: '每日行程', exact: true }).click()
@@ -248,10 +251,13 @@ test('自己的本機旅程登入後先預覽確認，再匯入為單一私人�
   await open.click()
   await expect(page.getByRole('heading', { name: '接續自己的台南行', exact: true })).toBeVisible()
   await expect(page.getByRole('list', { name: '當日時間軸' })).toContainText('自己的展館')
+  await expect(page.getByRole('list', { name: '當日時間軸' }).getByRole('link', { name: '開啟 Google Maps 連結' }))
+    .toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=23,120')
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
   await expect(page.getByRole('list', { name: '已收藏景點' }).getByRole('listitem')).toHaveCount(
     1,
   )
+  await expect(page.getByRole('list', { name: '已收藏景點' })).toContainText('台南測試地址')
   await expect(page.getByRole('button', { name: '投一票', exact: true })).toBeVisible()
   await page.goto('/trips')
   await expect(page.getByRole('heading', { name: '接續自己的台南行', exact: true })).toHaveCount(

@@ -90,7 +90,7 @@ export async function getInvitation(db: Firestore, tripId: string, token: string
   }
 }
 
-export async function getInvitationPreview(db: Firestore, tripId: string, token: string) {
+async function getInvitationPreview(db: Firestore, tripId: string, token: string) {
   const snapshot = await getDocFromServer(doc(db, 'trips', tripId, 'invitePreviews', token))
   if (!snapshot.exists()) return null
   const { name, destination, startDay, endDay, inviterName } = snapshot.data()
@@ -109,6 +109,20 @@ export async function getInvitationPreview(db: Firestore, tripId: string, token:
     endDay: endDay as number,
     inviterName,
   }
+}
+
+export async function readInvitationDetails(db: Firestore, tripId: string, token: string) {
+  if (!/^[a-f0-9]{48}$/u.test(token)) return { invite: null, preview: null }
+  // 摘要由規則獨立檢查連結效期，與邀請本身同時讀取。
+  const [invitation, summary] = await Promise.allSettled([
+    getInvitation(db, tripId, token),
+    getInvitationPreview(db, tripId, token),
+  ])
+  if (invitation.status === 'rejected') throw invitation.reason
+  const invite = invitation.value
+  if (invite?.state !== 'available') return { invite, preview: null }
+  if (summary.status === 'rejected') throw summary.reason
+  return { invite, preview: summary.value }
 }
 
 export function newInvitationToken() {

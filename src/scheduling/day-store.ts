@@ -303,8 +303,13 @@ export async function saveDay(
       .map((item) => [item.id, encodeItem(item)]),
   )
   return runTransaction(db, async (transaction) => {
-    const trip = await transaction.get(root)
-    const current = await transaction.get(reference)
+    const [trip, current, inputs] = await Promise.all([
+      transaction.get(root),
+      transaction.get(reference),
+      scheduleRevision === undefined
+        ? undefined
+        : transaction.get(doc(root, 'meta', 'scheduleInputs')),
+    ])
     if (
       (current.data()?.revision ?? 0) !== baseRevision ||
       trip.data()?.timeZone !== timeZone ||
@@ -320,10 +325,8 @@ export async function saveDay(
       !preservesRescuePrefix(decodeSavedDay(current.data(), String(day)).draft, draft.items)
     )
       throw new DayReviewError('救援保留的已過活動須保留原始資料與順序。')
-    if (scheduleRevision !== undefined) {
-      const inputs = await transaction.get(doc(root, 'meta', 'scheduleInputs'))
-      if (inputs.data()?.revision !== scheduleRevision) throw new ScheduleInputsChangedError()
-    }
+    if (inputs && inputs.data()?.revision !== scheduleRevision)
+      throw new ScheduleInputsChangedError()
     const candidateIds = [
       ...new Set(
         items.flatMap((item) =>

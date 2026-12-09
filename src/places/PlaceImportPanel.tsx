@@ -25,6 +25,8 @@ const fields: (keyof PlaceImportFields)[] = [
   'longitude',
   'stayMinutes',
   'sourceUrl',
+  'address',
+  'mapsUrl',
 ]
 const labels: Record<keyof PlaceImportFields, string> = {
   name: '景點名稱',
@@ -33,6 +35,8 @@ const labels: Record<keyof PlaceImportFields, string> = {
   longitude: '經度',
   stayMinutes: '停留分鐘',
   sourceUrl: '來源網址',
+  address: '地址',
+  mapsUrl: 'Google Maps 連結',
 }
 
 function restore(key: string): { draft: Draft | null; notice: string; error: string } {
@@ -49,7 +53,12 @@ function restore(key: string): { draft: Draft | null; notice: string; error: str
       data.rows.length > 20
     )
       throw new Error()
-    const rows: Entry[] = data.rows.map((row: Entry, index: number) => {
+    const rows: Entry[] = data.rows.map((saved: Entry, index: number) => {
+      const row = saved?.fields
+        ? { ...saved, fields: {
+          ...saved.fields, address: saved.fields.address ?? '', mapsUrl: saved.fields.mapsUrl ?? '',
+        } }
+        : saved
       if (
         !row ||
         row.batchId !== data.batchId ||

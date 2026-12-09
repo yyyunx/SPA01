@@ -58,6 +58,7 @@ test('自己的景點與偏好可產生公平方案，預覽不改寫日程，�
   for (const name of ['我選的展館', '我選的公園']) {
     await add.click()
     await page.getByLabel('景點名稱', { exact: true }).fill(name)
+    await page.getByText('位置與連結（選填）', { exact: true }).click()
     await page.getByLabel('緯度', { exact: true }).fill('23')
     await page.getByLabel('經度', { exact: true }).fill('120')
     await page.getByRole('button', { name: '儲存景點', exact: true }).click()
@@ -95,7 +96,7 @@ test('從首頁建立空白自訂旅程，重新整理保留，虛構示範重�
   await fillTripForm(page, '自己的台南週末')
   await expect(page.getByRole('heading', { name: '自己的台南週末', exact: true })).toBeVisible()
   await expect(
-    page.getByText('這份旅程從空白開始，只記錄你自行輸入的資料。', { exact: true }),
+    page.getByText('資料僅儲存在此分頁', { exact: true }),
   ).toBeVisible()
   await expect(
     page.getByText('尚未收藏景點，先加入自己想去的地方。', { exact: true }),

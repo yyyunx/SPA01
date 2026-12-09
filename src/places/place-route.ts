@@ -29,6 +29,7 @@ export function usePlaceRoute(
   selection: PlaceRouteSelection | null | undefined,
   ready: boolean,
   select: ((id: string) => void) | undefined,
+  connect = true,
 ) {
   const markers = useRef(new Map<string, Marker>())
   const focused = useRef<PlaceRouteSelection | null>(null)
@@ -59,17 +60,20 @@ export function usePlaceRoute(
       const button = document.createElement('button')
       button.type = 'button'
       button.className = 'itinerary-map-stop'
-      button.textContent = String(stop.number)
+      button.textContent = connect ? String(stop.number) : '•'
       button.title = stop.label
       button.setAttribute('aria-label', stop.label)
-      button.addEventListener('click', () => choose(stop.id))
+      button.addEventListener('click', (event) => {
+        event.stopPropagation()
+        choose(stop.id)
+      })
       active.set(
         stop.id,
         new Marker({ element: button, offset: [offset * 46, 0] }).setLngLat(position).addTo(view),
       )
     }
     if (segment.length > 1) lines.push(segment)
-    if (lines.length) {
+    if (connect && lines.length) {
       view.addSource(routeId, {
         type: 'geojson',
         data: { type: 'MultiLineString', coordinates: lines },
@@ -99,7 +103,7 @@ export function usePlaceRoute(
       if (view.getLayer(routeId)) view.removeLayer(routeId)
       if (view.getSource(routeId)) view.removeSource(routeId)
     }
-  }, [map, ready, stops])
+  }, [map, ready, stops, connect])
 
   useEffect(() => {
     const view = map.current
@@ -111,10 +115,10 @@ export function usePlaceRoute(
     const target = markers.current.get(selection.id)
     if (!target || !target.getElement().getClientRects().length) return
     view.resize()
-    if (!view.getBounds().contains(target.getLngLat()))
+    if (!connect || !view.getBounds().contains(target.getLngLat()))
       view.jumpTo({ center: target.getLngLat() })
     focused.current = selection
     target.getElement().focus({ preventScroll: true })
     view.getContainer().scrollIntoView({ block: 'nearest' })
-  }, [map, ready, selection, stops])
+  }, [map, ready, selection, stops, connect])
 }

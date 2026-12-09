@@ -2,6 +2,25 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { PlacesMapProps } from '../places/PlacesMap'
 import type { PlaceRouteSelection, PlaceRouteStop } from '../places/place-route'
 import { sameScheduleValue } from './rebase-day'
+import { PlaceDirections } from '../places/PlaceFacts'
+import type { PlaceValues } from '../places/place'
+
+type ItineraryStop = PlaceRouteStop & {
+  place: Parameters<typeof PlaceDirections>[0]['place']
+}
+
+export function itineraryPlace(
+  item: { name: string; location: PlaceValues['location'] },
+  collectionPlace?: PlaceValues,
+) {
+  return {
+    name: item.name,
+    location: item.location ?? collectionPlace?.location ?? null,
+    sourceUrl: collectionPlace?.sourceUrl ?? '',
+    address: collectionPlace?.address,
+    mapsUrl: collectionPlace?.mapsUrl,
+  }
+}
 
 const PlacesMap = lazy(() =>
   import('../places/PlacesMap')
@@ -45,7 +64,7 @@ function LocationList({ stops, selection, select, focus }: MapProps & { focus: b
 }
 
 interface MapProps {
-  stops: readonly PlaceRouteStop[]
+  stops: readonly ItineraryStop[]
   selection: PlaceRouteSelection | null
   select: (id: string) => void
 }
@@ -59,6 +78,7 @@ export function ItineraryMapPanel({
   const [mappedStops, setMappedStops] = useState(stops)
   if (!sameScheduleValue(stops, mappedStops)) setMappedStops(stops)
   const mappable = stops.some((stop) => stop.location)
+  const selected = stops.find(({ id }) => id === selection?.id)
   const fallback = (focus: boolean) => (
     <LocationList stops={stops} selection={selection} select={select} focus={focus} />
   )
@@ -87,6 +107,13 @@ export function ItineraryMapPanel({
           <p className="itinerary-map-legend">當日項目的位置待補。</p>
           {fallback(false)}
         </>
+      )}
+      {selected && (
+        <div className="place-map-detail" aria-label="行程景點詳情">
+          <strong>{selected.place.name}</strong>
+          {selected.place.address && <p>{selected.place.address}</p>}
+          <PlaceDirections place={selected.place} />
+        </div>
       )}
     </section>
   )

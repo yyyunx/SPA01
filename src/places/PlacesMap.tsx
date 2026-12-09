@@ -20,6 +20,7 @@ export interface PlacesMapProps {
     selection: PlaceRouteSelection | null
     select: (id: string) => void
     fallback: (focus: boolean) => ReactNode
+    connect?: boolean
   }
 }
 
@@ -34,6 +35,7 @@ export function PlacesMap({ location, choose, route }: PlacesMapProps) {
   )
   const pick = useEffectEvent((point: PlaceLocation) => choose?.(point))
   const ready = status === 'ready' || status === 'degraded'
+  const itinerary = route && route.connect !== false
 
   useEffect(() => {
     if (!surface.current) return
@@ -57,7 +59,7 @@ export function PlacesMap({ location, choose, route }: PlacesMapProps) {
       view.on('load', () => {
         loaded = true
         window.clearTimeout(timer)
-        if (!failed) setStatus('ready')
+        setStatus(failed ? 'degraded' : 'ready')
       })
       view.on('error', () => {
         if (loaded) setStatus('degraded')
@@ -95,17 +97,17 @@ export function PlacesMap({ location, choose, route }: PlacesMapProps) {
     if (!marker.current)
       marker.current = new Marker({ color: '#086055' }).setLngLat(position).addTo(view)
     else marker.current.setLngLat(position)
-    if (!view.getBounds().contains(position)) view.jumpTo({ center: position, zoom: 12 })
+    view.jumpTo({ center: position, zoom: Math.max(view.getZoom(), 12) })
   }, [location, ready, attempt])
 
-  usePlaceRoute(map, route?.stops, route?.selection, ready, route?.select)
+  usePlaceRoute(map, route?.stops, route?.selection, ready, route?.select, route?.connect)
 
   return (
     <div
       className="places-map"
-      id={route ? undefined : 'places-browse-map'}
-      role={route ? undefined : 'region'}
-      aria-label={route ? undefined : '景點地圖'}
+      id={itinerary ? undefined : 'places-browse-map'}
+      role={itinerary ? undefined : 'region'}
+      aria-label={itinerary ? undefined : '景點地圖'}
     >
       <div className="places-map-surface">
         <div
@@ -125,7 +127,7 @@ export function PlacesMap({ location, choose, route }: PlacesMapProps) {
         {status === 'error' && (
           <div className="places-map-state">
             <p role="status">
-              {route
+              {route && route.connect !== false
                 ? '底圖暫時無法顯示，仍可查看當日位置清單。'
                 : '底圖暫時無法顯示，仍可搜尋或手動輸入座標。'}
             </p>

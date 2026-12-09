@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { PlaceEditor, draftPlace, placeValues } from '../places/PlaceEditor'
 import type { PlaceDraft } from '../places/PlaceEditor'
-import { duplicatePlaces, placeCategories } from '../places/place'
+import { duplicatePlaces, normalizePlaceName, parsePlaceCoordinates, placeCategories } from '../places/place'
+import type { PlaceLocation } from '../places/place'
+import { PlaceBrowse, usePlaceBrowse } from '../places/PlaceBrowse'
+import { PlaceCategoryLabel, PlaceFacts } from '../places/PlaceFacts'
 import { guestPreferenceOwner, setGuestVote, upsertGuestPlace } from './guest-trip'
 import type { GuestTrip } from './guest-trip'
 
@@ -21,9 +24,19 @@ export function GuestPlaces({
     draft: PlaceDraft
   } | null>(null)
   const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
+  const [picking, setPicking] = useState(false)
+  const browse = usePlaceBrowse()
+  const visible = trip.places.filter((place) =>
+    (!category || place.category === category) &&
+    normalizePlaceName(place.name + ' ' + (place.address ?? '')).includes(normalizePlaceName(query)),
+  )
+  let draftLocation: PlaceLocation | null = null
   let duplicates: string[] = []
   if (editing) {
     try {
+      draftLocation = parsePlaceCoordinates(editing.draft.latitude, editing.draft.longitude)
       duplicates = duplicatePlaces(
         placeValues(editing.draft),
         trip.places.filter(({ id }) => id !== editing.id),
@@ -38,7 +51,11 @@ export function GuestPlaces({
     setError('')
     try {
       const next = upsertGuestPlace(trip, editing.id, placeValues(editing.draft))
-      if (await commit(next, editing.revision)) setEditing(null)
+      if (await commit(next, editing.revision)) {
+        setEditing(null)
+        setPicking(false)
+        browse.clearPreview()
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '景點尚未儲存。')
     }
@@ -47,8 +64,8 @@ export function GuestPlaces({
     <section aria-label="本機景點收藏">
       <div className="demo-section-heading">
         <div>
-          <h2>自己的景點，自己的選擇</h2>
-          <p>座標及營業資訊由你自行輸入；留白會標示待確認，不會自動補造。</p>
+          <h2>景點收藏</h2>
+          <p>搜尋景點或手動加入，搭配地圖查看收藏。</p>
         </div>
         {!editing && (
           <button
@@ -56,6 +73,7 @@ export function GuestPlaces({
             className="button button-primary"
             disabled={busy || trip.places.length >= 60}
             onClick={() => {
+              browse.setView('list')
               setError('')
               setEditing({
                 id: crypto.randomUUID(),
@@ -79,39 +97,63 @@ export function GuestPlaces({
           景點輸入已有新版，草稿仍保留；請取消後重新核對。
         </p>
       )}
+      <PlaceBrowse places={visible} browse={browse} picking={picking && Boolean(editing)}
+        draftLocation={draftLocation} choose={(point) => {
+          if (!editing) return
+          setEditing({ ...editing, draft: {
+            ...editing.draft, latitude: String(point.lat), longitude: String(point.lng),
+          } })
+          setPicking(false)
+          browse.setView('list')
+        }}>
       {editing && (
         <PlaceEditor
+          key={editing.id}
           draft={editing.draft}
           existing={editing.existing}
           busy={busy}
           canWrite={!stale}
           duplicates={duplicates}
+          destination={trip.settings.destination}
+          preview={(point) => { setPicking(false); browse.preview(point) }}
+          pickOnMap={() => { setPicking(true); browse.setView('map') }}
           update={(draft) => setEditing({ ...editing, draft })}
           save={() => void save()}
-          cancel={() => setEditing(null)}
+          cancel={() => { setEditing(null); setPicking(false) }}
         />
       )}
       {trip.places.length === 0 && <p className="notice">尚未收藏景點，先加入自己想去的地方。</p>}
-      <p>本人偏好只表示你在此分頁自行記錄的選擇，不代表其他旅伴已投票。</p>
+      {trip.places.length > 0 && (
+        <div className="place-filter-row">
+          <label className="form-field">搜尋收藏
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </label>
+          <label className="form-field">景點分類
+            <select value={category} onChange={(event) => setCategory(event.target.value)}>
+              <option value="">全部分類</option>
+              {Object.entries(placeCategories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+      {trip.places.length > 0 && !visible.length && <p role="status">沒有符合條件的收藏。</p>}
+      <small className="place-muted">本人偏好只記錄在此分頁。</small>
       <ul className="demo-place-grid" aria-label="本機景點收藏">
-        {trip.places.map((place) => {
+        {visible.map((place) => {
           const preferred = trip.votes.some(
             ({ voterId, placeId }) => voterId === guestPreferenceOwner && placeId === place.id,
           )
           return (
             <li className="demo-place-card" key={place.id}>
               <p className="demo-place-category">
-                {placeCategories[place.category]}
+                <PlaceCategoryLabel category={place.category} />
                 {place.mustVisit && ' · 必去'}
               </p>
               <h3>{place.name}</h3>
-              <p>
-                停留 {place.stayMinutes} 分鐘 · {place.location ? '使用你提供的座標' : '位置待補'}
-              </p>
-              {place.sourceUrl && (
-                <a href={place.sourceUrl} target="_blank" rel="noreferrer">
-                  開啟提供的來源
-                </a>
+              <PlaceFacts place={place} />
+              {place.location && (
+                <button type="button" className="text-button"
+                  onClick={() => { setPicking(false); browse.locate(place.id) }}>地圖定位</button>
               )}
               <div>
                 <button
@@ -126,14 +168,15 @@ export function GuestPlaces({
                   type="button"
                   className="text-button"
                   disabled={busy}
-                  onClick={() =>
+                  onClick={() => {
+                    setPicking(false)
                     setEditing({
                       id: place.id,
                       existing: true,
                       revision: trip.revision,
                       draft: draftPlace(place),
                     })
-                  }
+                  }}
                 >
                   編輯景點
                 </button>
@@ -160,6 +203,7 @@ export function GuestPlaces({
           )
         })}
       </ul>
+      </PlaceBrowse>
     </section>
   )
 }

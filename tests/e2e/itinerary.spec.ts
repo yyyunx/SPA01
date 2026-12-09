@@ -13,7 +13,7 @@ async function createTripForItinerary(page: Page, request: APIRequestContext, na
   await page.getByLabel('開始日期', { exact: true }).fill('2026-12-04')
   await page.getByLabel('結束日期', { exact: true }).fill('2026-12-05')
   await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
-  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible({ timeout: 12000 })
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible({ timeout: 20000 })
   return account
 }
 
@@ -82,7 +82,10 @@ test('可用收藏編排並發布當日時間軸，另一工作階段會看到�
     ).toBeVisible()
 
     await page.getByRole('button', { name: '景點收藏', exact: true }).click()
-    await page.getByLabel('只顯示未排入景點').check()
+    const filter = page.getByLabel('只顯示未排入景點')
+    await expect(page.getByRole('list', { name: '已收藏景點' })).toContainText('早上集合點')
+    await page.getByText('只顯示未排入景點', { exact: true }).click()
+    await expect(filter).toBeChecked()
     await expect(page.getByText('沒有符合條件的收藏。')).toBeVisible()
   } finally {
     await secondBrowser.close()

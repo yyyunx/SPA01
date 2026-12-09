@@ -81,6 +81,21 @@ describe('私人旅程景點收藏', () => {
     })
     expect((await getDocFromServer(revision)).data()?.revision).toBe(1)
     await updateDoc(saved, { notes: '集合時打電話', updatedAt: serverTimestamp() })
+    const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=23,120'
+    await updateDoc(saved, { address: '測試地址', mapsUrl, updatedAt: serverTimestamp() })
+    const viewerPlace = doc(asUser(viewer), 'trips', id, 'places', 'place-1')
+    expect((await getDocFromServer(viewerPlace)).data()).toMatchObject({ address: '測試地址', mapsUrl })
+    await expect(updateDoc(viewerPlace, { mapsUrl: '', updatedAt: serverTimestamp() }))
+      .rejects.toMatchObject({ code: 'permission-denied' })
+    for (const invalid of [
+      { mapsUrl: 'https://www.google.com.evil.example/maps/place/1' },
+      { mapsUrl: 'javascript:alert(1)' },
+      { mapsUrl: 'https://www.google.com/url?q=example.com' },
+      { address: 'x'.repeat(241) },
+    ]) {
+      await expect(updateDoc(saved, { ...invalid, updatedAt: serverTimestamp() }))
+        .rejects.toMatchObject({ code: 'permission-denied' })
+    }
     expect((await getDocFromServer(revision)).data()?.revision).toBe(1)
     await expect(
       updateDoc(saved, { stayMinutes: 55, updatedAt: serverTimestamp() }),

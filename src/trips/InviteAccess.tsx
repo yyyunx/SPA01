@@ -7,12 +7,11 @@ import { useSession } from '../account/auth-session'
 import { getFirebaseServices } from '../lib/firebase'
 import { getTripFirestore } from '../lib/firestore'
 import {
-  getInvitation,
-  getInvitationPreview,
   InviteUnavailableError,
   inviteRoleDescription,
   inviteRoleName,
   inviteStateName,
+  readInvitationDetails,
   redeemInvitation,
 } from './invite-store'
 import type { Invitation } from './invite-store'
@@ -21,19 +20,19 @@ function InvitePreview({ tripId, token, user }: { tripId: string; token: string;
   const db = getTripFirestore()
   const navigate = useNavigate()
   const [invite, setInvite] = useState<Invitation | null | undefined>(undefined)
-  const [preview, setPreview] = useState<Awaited<ReturnType<typeof getInvitationPreview>>>(null)
+  const [preview, setPreview] =
+    useState<Awaited<ReturnType<typeof readInvitationDetails>>['preview']>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     let active = true
-    void getInvitation(db, tripId, token)
-      .then(async (result) => {
-        if (result?.state === 'available') {
-          const info = await getInvitationPreview(db, tripId, token)
-          if (active) setPreview(info)
+    void readInvitationDetails(db, tripId, token)
+      .then(({ invite, preview }) => {
+        if (active) {
+          setPreview(preview)
+          setInvite(invite)
         }
-        if (active) setInvite(result)
       })
       .catch((cause: unknown) => {
         if (active)

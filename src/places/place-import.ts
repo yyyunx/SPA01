@@ -10,6 +10,8 @@ export interface PlaceImportFields {
   longitude: string
   stayMinutes: string
   sourceUrl: string
+  address: string
+  mapsUrl: string
 }
 export interface PlaceImportRow {
   line: number
@@ -49,6 +51,8 @@ function initialFields(name = ''): PlaceImportFields {
     longitude: '',
     stayMinutes: base.stayMinutes,
     sourceUrl: '',
+    address: '',
+    mapsUrl: '',
   }
 }
 
@@ -115,6 +119,8 @@ const csvColumns: Record<string, keyof PlaceImportFields> = {
   lng: 'longitude',
   stayminutes: 'stayMinutes',
   sourceurl: 'sourceUrl',
+  address: 'address',
+  mapsurl: 'mapsUrl',
   景點名稱: 'name',
   名稱: 'name',
   分類: 'category',
@@ -122,6 +128,8 @@ const csvColumns: Record<string, keyof PlaceImportFields> = {
   經度: 'longitude',
   停留分鐘: 'stayMinutes',
   來源: 'sourceUrl',
+  地址: 'address',
+  地圖連結: 'mapsUrl',
 }
 
 function previewRow(
