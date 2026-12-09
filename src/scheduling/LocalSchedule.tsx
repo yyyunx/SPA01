@@ -5,7 +5,8 @@ import { BaselineComparison, BeforeAfterComparison } from './BeforeAfterComparis
 import { compareBaselineSchedules } from './baseline-comparison'
 import { compareFairSchedules } from './compare-schedules'
 import { ItineraryEditorFields, formatMinute, parseMinute } from './ItineraryEditor'
-import { ItineraryMapPanel } from './ItineraryMapPanel'
+import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
+import { PlaceDirections } from '../places/PlaceFacts'
 import { scheduleIssueText } from './itinerary-copy'
 import { evaluateDay } from './manual-day'
 import type { DayDraft } from './manual-day'
@@ -431,6 +432,7 @@ export function LocalSchedule({
                 number: index + 1,
                 label: `${index + 1}. ${item.name}`,
                 location: item.location,
+                place: itineraryPlace(item, places.find(({ id }) => id === item.placeId)),
               }))}
               selection={selection}
               select={(id) => setSelection({ id, from: 'map' })}
@@ -454,6 +456,9 @@ export function LocalSchedule({
                     {row.kind === 'fixed' ? '固定活動' : '景點停留'} · 移動 {row.travelMinutes}{' '}
                     分鐘 · 等待 {row.waitMinutes} 分鐘
                   </p>
+                  <PlaceDirections place={itineraryPlace(saved.items[index], places.find(
+                    ({ id }) => id === saved.items[index].placeId,
+                  ))} />
                   <button
                     type="button"
                     className="text-button"

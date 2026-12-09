@@ -28,6 +28,8 @@ export interface PlaceValues {
   category: PlaceCategory
   location: PlaceLocation | null
   sourceUrl: string
+  address?: string
+  mapsUrl?: string
   notes: string
   stayMinutes: number
   hours: Record<Weekday, OpeningDay>

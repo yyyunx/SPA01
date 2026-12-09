@@ -20,6 +20,11 @@ export default function GuestWorkspace() {
   const [view, setView] = useState<'places' | 'itinerary'>('places')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(''), 5000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
   const rescued = useCallback((next: GuestTrip) => {
     setTrip(next)
     setNotice('已套用本機救援行程。')
@@ -68,7 +73,6 @@ export default function GuestWorkspace() {
       <Link className="context-link" to="/">
         回到首頁
       </Link>
-      <p className="demo-eyebrow">自己的資料 · 先規劃，再決定是否登入</p>
       {error && !trip ? (
         <section>
           <h1>本機旅程暫時無法開啟</h1>
@@ -103,25 +107,26 @@ export default function GuestWorkspace() {
         />
       ) : (
         <section>
-          <h1>{trip.settings.name}</h1>
+          <header className="demo-hero guest-hero">
+            <div>
+              <p className="demo-eyebrow">訪客旅程</p>
+              <h1>{trip.settings.name}</h1>
+              <p>{trip.settings.destination} · {trip.days.length} 天 · {trip.settings.timeZone}</p>
+              <div className="guest-header-actions">
+                <Link className="button button-outlined" to="/guest/import">登入並預覽匯入</Link>
+                <span className="guest-save-state" role="status">{notice}</span>
+              </div>
+            </div>
+          </header>
           {error && (
             <p className="notice notice-error" role="alert">
               {error}
             </p>
           )}
-          <p>
-            {trip.settings.destination} · {trip.settings.timeZone}
-          </p>
-          <p className="notice demo-disclosure">這份旅程從空白開始，只記錄你自行輸入的資料。</p>
-          <p>資料保存在此分頁，重新整理可續用。關閉分頁或清除網站資料可能失去本機內容。</p>
-          <Link className="button button-outlined" to="/guest/import">
-            登入並預覽匯入
-          </Link>
-          {notice && (
-            <p className="notice notice-success" role="status">
-              {notice}
-            </p>
-          )}
+          <details className="guest-storage">
+            <summary>資料僅儲存在此分頁</summary>
+            <p>重新整理可續用。關閉分頁或清除網站資料可能遺失本機內容。登入後可預覽並匯入私人旅程。</p>
+          </details>
           <nav className="demo-tabs" aria-label="本機旅程工作區">
             <button
               type="button"

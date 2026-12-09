@@ -10,6 +10,7 @@ const result = spawnSync(
     'itinerary.spec',
     'place-import',
     'guest-recovery',
+    'place-discovery',
     ...process.argv.slice(2),
   ],
   { env: { ...process.env, TRIPSYNC_CROSS_BROWSER: '1' }, stdio: 'inherit' },

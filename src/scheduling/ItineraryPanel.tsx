@@ -12,12 +12,16 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { PlaceRouteSelection } from '../places/place-route'
+import { PlaceDirections } from '../places/PlaceFacts'
+import { listenPlaces } from '../places/place-store'
+import type { Place } from '../places/place-store'
+import { getTripFirestore } from '../lib/firestore'
 import { DayMovePanel } from './DayMovePanel'
 import type { ItineraryDate } from './DayMovePanel'
 import { newDay } from './day-store'
 import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
 import { formatMinute, ItineraryEditor, parseMinute } from './ItineraryEditor'
-import { ItineraryMapPanel } from './ItineraryMapPanel'
+import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
 import { ItineraryOrderHandle } from './ItineraryOrderHandle'
 import { destinationId, evaluateDay, originId } from './manual-day'
 import type { DayDraft, DayItem } from './manual-day'
@@ -87,19 +91,26 @@ export function ItineraryPanel({
   const [selection, setSelection] = useState<PlaceRouteSelection | null>(null)
   const [orderTarget, setOrderTarget] = useState<string | null>(null)
   const [orderNotice, setOrderNotice] = useState('')
+  const [places, setPlaces] = useState<Place[]>([])
+  const placesById = useMemo(() => new Map(places.map((place) => [place.id, place])), [places])
   const invalid = workspace.invalidDays.has(day)
   const active = canEdit && !invalid ? workspace.editors.get(day) : undefined
   const stored = workspace.saved?.get(day)
   const model = active?.draft ?? stored?.draft ?? newDay()
+  const hasPlaceStops = model.items.some(({ placeId }) => placeId !== null)
+  useEffect(() => {
+    if (hasPlaceStops) return listenPlaces(getTripFirestore(), tripId, setPlaces, () => setPlaces([]))
+  }, [hasPlaceStops, tripId])
   const stops = useMemo(
     () =>
-      model.items.map(({ id, name, location }, index) => ({
-        id,
-        location,
+      model.items.map((item, index) => ({
+        id: item.id,
+        location: item.location,
         number: index + 1,
-        label: `第 ${index + 1} 站 ${name}`,
+        label: `第 ${index + 1} 站 ${item.name}`,
+        place: itineraryPlace(item, placesById.get(item.placeId ?? '')),
       })),
-    [model.items],
+    [model.items, placesById],
   )
   useEffect(() => {
     if (selection?.from === 'map') {
@@ -506,6 +517,7 @@ export function ItineraryPanel({
                           ) : (
                             <p>位置待補</p>
                           )}
+                          <PlaceDirections place={stops[index].place} />
                           {row && (
                             <p>
                               {travelLegLabel(row.transit)}

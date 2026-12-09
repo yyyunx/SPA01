@@ -29,6 +29,36 @@
 .demo-hero p {
   line-height: 1.7;
 }
+.demo-hero.guest-hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+.guest-hero > div:first-child {
+  padding: clamp(1.1rem, 2.5vw, 1.85rem);
+}
+.guest-hero h1 {
+  margin: 0.4rem 0 0.5rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.85rem);
+}
+.guest-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.55rem;
+}
+.guest-save-state,
+.guest-storage {
+  font-size: 0.9rem;
+  color: #315649;
+}
+.guest-storage summary {
+  cursor: pointer;
+  width: fit-content;
+  padding-block: 0.45rem;
+}
+.guest-storage p {
+  margin-block: 0.25rem 0.6rem;
+}
 .demo-badge {
   display: inline-block;
   padding: 0.45rem 0.75rem;

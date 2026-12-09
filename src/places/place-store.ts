@@ -11,6 +11,7 @@ import {
 import type { DocumentData, DocumentReference, Firestore, Transaction } from 'firebase/firestore'
 import { placeCategories, weekdayKeys } from './place'
 import type { OpeningDay, PlaceValues, Weekday } from './place'
+import { googleMapsLink } from './place-links'
 
 export interface Place extends PlaceValues {
   id: string
@@ -25,6 +26,8 @@ export function decodePlace(id: string, raw: DocumentData): Place {
     category,
     location,
     sourceUrl,
+    address,
+    mapsUrl,
     notes,
     stayMinutes,
     hours,
@@ -60,6 +63,8 @@ export function decodePlace(id: string, raw: DocumentData): Place {
     category: category as PlaceValues['category'],
     location,
     sourceUrl,
+    ...(typeof address === 'string' && address ? { address } : {}),
+    ...(typeof mapsUrl === 'string' && googleMapsLink(mapsUrl) ? { mapsUrl } : {}),
     notes,
     stayMinutes,
     hours: Object.fromEntries(entries) as Record<Weekday, OpeningDay>,
@@ -82,6 +87,8 @@ export function encodePlace(place: PlaceValues) {
     category,
     location: location ? { lat: location.lat, lng: location.lng } : null,
     sourceUrl,
+    ...(place.address ? { address: place.address } : {}),
+    ...(place.mapsUrl ? { mapsUrl: place.mapsUrl } : {}),
     notes,
     stayMinutes,
     hours,
@@ -248,7 +255,12 @@ export async function savePlace(
         data.stayMinutes !== before.stayMinutes ||
         JSON.stringify(data.location) !== JSON.stringify(before.location) ||
         JSON.stringify(data.hours) !== JSON.stringify(before.hours)
-      transaction.update(reference, { ...data, updatedAt: now })
+      transaction.update(reference, {
+        ...data,
+        address: data.address ?? '',
+        mapsUrl: data.mapsUrl ?? '',
+        updatedAt: now,
+      })
     } else {
       if (previous) throw new Error('景點已由其他旅伴移除。')
       const count = (await transaction.get(capacity)).data()?.count ?? 0

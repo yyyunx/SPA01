@@ -185,6 +185,7 @@
 .places-editor {
   max-width: none;
   margin: 0;
+  padding: clamp(0.95rem, 2vw, 1.25rem);
 }
 .places-hours {
   border-top: 1px solid #dce8e4;
@@ -198,11 +199,139 @@
   margin-top: 0.65rem;
 }
 
+.place-view-switch {
+  display: none;
+}
+.place-browse .demo-place-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.place-browse .demo-place-card {
+  gap: 0.45rem;
+  padding: 0.95rem 1.05rem;
+}
+.place-browse .demo-place-card > .place-links {
+  justify-content: flex-start;
+  gap: 0.25rem 0.7rem;
+}
+.place-browse .places-map-canvas {
+  height: 100%;
+}
+.place-browse .places-main {
+  position: sticky;
+  top: 1rem;
+}
+.place-map-detail {
+  padding: 0.9rem 1.05rem;
+}
+.place-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.7rem;
+}
+.place-links svg,
+.place-muted svg,
+.place-category-label svg {
+  display: inline;
+  vertical-align: -0.13em;
+}
+.place-muted,
+.place-links small {
+  color: #425952;
+  font-size: 0.88rem;
+}
+.place-opening-times > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.place-opening-times dd {
+  margin: 0;
+}
+.place-search-row,
+.place-filter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.55rem;
+}
+.place-search-row > .button {
+  min-height: 2.75rem;
+}
+.place-search-results {
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid #dce8e4;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  background: #f2f7f4;
+}
+.place-search-results p {
+  margin: 0;
+}
+.place-search-results ul {
+  display: grid;
+  gap: 0.65rem;
+  max-height: 21rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0.15rem;
+  list-style: none;
+}
+.place-search-results li {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+.place-search-results a {
+  overflow-wrap: anywhere;
+}
+.places-editor .trip-form-fields {
+  gap: 0.7rem;
+}
+.places-editor h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+.place-browse .form-field select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font-weight: 500;
+}
+.places-editor .places-hours > .button {
+  margin-top: 0.65rem;
+}
 @media (max-width: 48rem) {
   .places-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .places-map {
     min-height: 17rem;
+  }
+  .place-view-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.8rem;
+  }
+  .place-view-switch [aria-pressed='true'] {
+    background: #e4eee4;
+    color: #164e45;
+  }
+  .place-browse[data-view='map'] .places-sidebar {
+    display: none;
+  }
+  .place-browse .places-main {
+    position: static;
   }
 }

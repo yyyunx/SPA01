@@ -482,6 +482,7 @@ function TripContent({
         <Suspense fallback={<p role="status">正在開啟景點收藏…</p>}>
           <PlacesPanel
             tripId={trip.id}
+            destination={trip.destination}
             uid={member.uid}
             voterLabel={memberLabel(trip.id, member.uid, member.displayName)}
             canWrite={fresh && !archived && member.role !== 'viewer'}

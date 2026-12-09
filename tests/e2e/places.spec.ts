@@ -19,7 +19,12 @@ test('底圖失效時仍可搜尋有來源的示範景點，收藏後可在旅�
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await openNewTrip(page, request)
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '景點收藏', exact: true })).toBeVisible()
+  const mapSwitch = page.getByRole('button', { name: '景點地圖', exact: true })
+  if (await mapSwitch.isVisible()) await mapSwitch.click()
   await expect(page.getByText('底圖暫時無法顯示', { exact: false })).toBeVisible()
+  const listSwitch = page.getByRole('button', { name: '景點清單', exact: true })
+  if (await listSwitch.isVisible()) await listSwitch.click()
   await page.getByRole('searchbox', { name: '搜尋景點' }).fill('安平古堡')
   const result = page
     .getByRole('list', { name: '示範景點' })
@@ -62,10 +67,17 @@ test('兩個已登入的旅伴同步看到新收藏，檢視者沒有修改操�
     await page.getByRole('button', { name: '新增景點', exact: true }).click()
     await page.getByLabel('景點名稱', { exact: true }).fill('集合位置')
     await page.getByLabel('主要分類').selectOption('activity')
+    await page.getByText('位置與連結（選填）', { exact: true }).click()
     await page.getByLabel('緯度', { exact: true }).fill('23.001')
     await page.getByLabel('經度', { exact: true }).fill('120.160')
+    await page.getByLabel('地址（選填）').fill('測試地址')
+    await page.getByLabel('Google Maps 連結（選填）').fill('https://www.google.com/maps/search/?api=1&query=23.001,120.16')
     await page.getByRole('button', { name: '儲存景點' }).click()
     await expect(guest.getByRole('heading', { name: '集合位置' })).toBeVisible()
+    const collection = guest.getByRole('list', { name: '已收藏景點' })
+    await expect(collection).toContainText('測試地址')
+    await expect(collection.getByRole('link', { name: '開啟 Google Maps 連結' }))
+      .toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=23.001,120.16')
     await guest.getByLabel('分類篩選').selectOption('food')
     await expect(guest.getByText('沒有符合條件的收藏。')).toBeVisible()
     await guest.getByLabel('分類篩選').selectOption('activity')
@@ -83,20 +95,23 @@ test('兩個已登入的旅伴同步看到新收藏，檢視者沒有修改操�
 test('實際 OpenFreeMap 圖磚可顯示並以瀏覽器點擊選出座標', async ({ page, request }) => {
   test.skip(process.env.TRIPSYNC_REAL_MAP !== '1', '透過 TRIPSYNC_REAL_MAP=1 執行外部地圖驗收。')
   test.setTimeout(60000)
-  const realTile = page.waitForResponse(
-    (response) =>
-      response.ok() &&
-      new URL(response.url()).hostname === 'tiles.openfreemap.org' &&
-      /\.(pbf|mvt)(?:\?|$)/u.test(response.url()),
-    { timeout: 35000 },
-  )
+  let realTile = false
+  page.on('response', (response) => {
+    if (response.ok() && new URL(response.url()).hostname === 'tiles.openfreemap.org' &&
+      /\.(pbf|mvt)(?:\?|$)/u.test(response.url())) realTile = true
+  })
   await openNewTrip(page, request)
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
+  await page.getByRole('button', { name: '新增景點', exact: true }).click()
+  await page.getByText('位置與連結（選填）', { exact: true }).click()
+  await page.getByRole('button', { name: '在地圖選擇位置' }).click()
   const map = page.getByRole('region', { name: '景點地圖' })
-  await expect(map.locator('[data-map-ready]')).toHaveAttribute('data-map-ready', 'true', {
-    timeout: 20000,
-  })
-  await realTile
+  const ready = map.locator('[data-map-ready="true"]')
+  const retry = map.getByRole('button', { name: '重新載入地圖' })
+  await expect(ready.or(retry).first()).toBeVisible({ timeout: 16000 })
+  if (!(await ready.isVisible())) await retry.click()
+  await expect(ready).toBeVisible({ timeout: 16000 })
+  await expect.poll(() => realTile, { timeout: 12000 }).toBe(true)
   await map.locator('canvas').click()
   await expect(page.getByLabel('緯度', { exact: true })).toHaveValue(/^2[23]\.\d+$/u)
   await expect(page.getByLabel('經度', { exact: true })).toHaveValue(/^120\.\d+$/u)
@@ -105,4 +120,9 @@ test('實際 OpenFreeMap 圖磚可顯示並以瀏覽器點擊選出座標', asyn
   await expect(
     page.getByRole('list', { name: '已收藏景點' }).getByText('底圖選點驗收'),
   ).toBeVisible()
+  const mapSwitch = page.getByRole('button', { name: '景點地圖', exact: true })
+  if (await mapSwitch.isVisible()) await mapSwitch.click()
+  await map.getByRole('button', { name: '底圖選點驗收', exact: true }).click()
+  await expect(page.getByRole('article', { name: '地圖景點詳情' })
+    .getByRole('link', { name: '在 Google Maps 開啟座標' })).toBeVisible()
 })

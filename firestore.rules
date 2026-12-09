@@ -650,12 +650,19 @@ service cloud.firestore {
         && validOpeningDay(hours.sat) && validOpeningDay(hours.sun);
     }
 
+    function validPlaceMapsUrl(value) {
+      return value is string && value.size() <= 1024 && (value == '' || value.matches(
+        '^https://((www[.]|maps[.])?google[.]com([.]tw)?/maps([/?#][^\\s]*)?|maps[.]app[.]goo[.]gl/[A-Za-z0-9]+/?([?#][^\\s]*)?|goo[.]gl/maps/[A-Za-z0-9]+/?([?#][^\\s]*)?)$'));
+    }
+
     function validPlace(place) {
       return place.keys().hasOnly(['name', 'category', 'location', 'sourceUrl', 'notes', 'stayMinutes',
-          'hours', 'mustVisit', 'createdBy', 'createdAt', 'updatedAt'])
+          'hours', 'mustVisit', 'createdBy', 'createdAt', 'updatedAt', 'address', 'mapsUrl'])
         && validLabel(place.name, 100)
         && place.category in ['culture', 'nature', 'food', 'shopping', 'activity', 'other']
         && validPlaceLocation(place.location)
+        && place.get('address', '') is string && place.get('address', '').size() <= 240
+        && validPlaceMapsUrl(place.get('mapsUrl', ''))
         && place.sourceUrl is string && place.sourceUrl.size() <= 1024
         && (place.sourceUrl == '' || place.sourceUrl.matches('^https?://[^/@?#\\s]+([/?#][^\\s]*)?$'))
         && place.notes is string && place.notes.size() <= 600
@@ -1312,7 +1319,7 @@ service cloud.firestore {
             && request.resource.data.createdAt == resource.data.createdAt
             && (placeInputChanged(resource.data, request.resource.data)
               ? placeMatchesScheduleVersion(tripId, placeId, 'edit')
-              : request.resource.data.diff(resource.data).affectedKeys().hasAny(['sourceUrl', 'notes']))
+              : request.resource.data.diff(resource.data).affectedKeys().hasAny(['sourceUrl', 'notes', 'address', 'mapsUrl']))
         );
         allow delete: if canEditTrip(tripId) && placeMatchesScheduleVersion(tripId, placeId, 'delete')
           && placeMatchesCapacity(tripId, placeId, -1);

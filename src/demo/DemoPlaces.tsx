@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { normalizePlaceName, placeCategories } from '../places/place'
+import { PlaceBrowse, usePlaceBrowse } from '../places/PlaceBrowse'
+import { PlaceCategoryLabel, PlaceFacts } from '../places/PlaceFacts'
 import { demoPlaceCatalog, updateDemoVote } from './demo-trip'
 import type { DemoTrip } from './demo-trip'
 
@@ -16,14 +18,19 @@ export function DemoPlaces({
 }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
+  const browse = usePlaceBrowse()
   const query = normalizePlaceName(search)
   const results = query
     ? demoPlaceCatalog().filter((place) => normalizePlaceName(place.name).includes(query))
     : []
+  const visible = trip.places.filter((p) =>
+    (!category || p.category === category) && (!query || normalizePlaceName(p.name).includes(query)),
+  )
   return (
     <section aria-label="示範景點收藏">
       <h2>把想去的地方放在一起</h2>
       <p>名稱與座標沿用臺南市政府景點資料；示範停留時間為虛構設定，營業時間待確認。</p>
+      <PlaceBrowse places={visible} browse={browse}>
       <label className="form-field demo-search">
         搜尋示範景點
         <input
@@ -74,27 +81,20 @@ export function DemoPlaces({
         </section>
       )}
       <ul className="demo-place-grid" aria-label="已收藏示範景點">
-        {trip.places
-          .filter(
-            (p) =>
-              (!category || p.category === category) &&
-              (!query || normalizePlaceName(p.name).includes(query)),
-          )
-          .map((place) => {
+        {visible.map((place) => {
             const votes = trip.votes.filter(({ placeId }) => placeId === place.id)
             const voted = votes.some(({ voterId }) => voterId === member)
             return (
               <li className="demo-place-card" key={place.id}>
                 <p className="demo-place-category">
-                  {placeCategories[place.category]}
+                  <PlaceCategoryLabel category={place.category} />
                   {place.mustVisit && ' · 必去'}
                 </p>
                 <h3>{place.name}</h3>
-                <p>停留 {place.stayMinutes} 分鐘 · 營業時間待確認</p>
-                <a href={place.sourceUrl} target="_blank" rel="noreferrer">
-                  查看景點來源
-                </a>
+                <PlaceFacts place={place} />
                 <div>
+                  {place.location && <button type="button" className="text-button"
+                    onClick={() => browse.locate(place.id)}>地圖定位</button>}
                   <strong>{votes.length} 票</strong>
                   <button
                     type="button"
@@ -127,6 +127,7 @@ export function DemoPlaces({
             )
           })}
       </ul>
+      </PlaceBrowse>
     </section>
   )
 }

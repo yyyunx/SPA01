@@ -1,0 +1,55 @@
+import { ExternalLink, Landmark, MapPin, ShoppingBag, Trees, Utensils, Ticket } from 'lucide-react'
+import type { PlaceCategory, PlaceValues } from './place'
+import { displayOpeningDay, placeCategories, weekdayKeys, weekdays } from './place'
+import { placeMapSearch, placeSourceLink } from './place-links'
+import './places.css'
+
+const categoryIcons = {
+  culture: Landmark, nature: Trees, food: Utensils, shopping: ShoppingBag,
+  activity: Ticket, other: MapPin,
+}
+
+export function PlaceCategoryLabel({ category }: { category: PlaceCategory }) {
+  const Icon = categoryIcons[category]
+  return <span className="place-category-label"><Icon size={15} aria-hidden="true" /> {placeCategories[category]}</span>
+}
+
+export function PlaceDirections({ place }: { place: Parameters<typeof placeMapSearch>[0] }) {
+  const link = placeMapSearch(place)
+  return (
+    <div className="place-links">
+      {link.kind === 'search' && <small>找不到已確認的景點連結</small>}
+      <a className="context-link" href={link.url} target="_blank" rel="noreferrer">
+        <ExternalLink size={14} aria-hidden="true" />{' '}
+        {link.kind === 'provided' ? '開啟 Google Maps 連結' :
+          link.kind === 'coordinates' ? '在 Google Maps 開啟座標' : '在 Google Maps 搜尋'}
+      </a>
+    </div>
+  )
+}
+
+export function PlaceFacts({ place }: { place: PlaceValues }) {
+  const source = placeSourceLink(place.sourceUrl)
+  const knownHours = weekdayKeys.filter((day) => place.hours[day] !== null)
+  return (
+    <>
+      {place.address && <p className="place-muted"><MapPin size={14} aria-hidden="true" /> {place.address}</p>}
+      <p className="place-muted">
+        停留 {place.stayMinutes} 分鐘 · {place.location ? '有座標' : '待定位'}
+        {!knownHours.length && ' · 營業時間待確認'}
+      </p>
+      {knownHours.length > 0 && (
+        <details className="place-muted">
+          <summary>查看營業時間</summary>
+          <dl className="place-opening-times">
+            {weekdayKeys.map((day) => (
+              <div key={day}><dt>{weekdays[day]}</dt><dd>{displayOpeningDay(place.hours[day]) || '待確認'}</dd></div>
+            ))}
+          </dl>
+        </details>
+      )}
+      <PlaceDirections place={place} />
+      {source && <a className="context-link" href={source} target="_blank" rel="noreferrer">景點來源</a>}
+    </>
+  )
+}
