@@ -1,0 +1,28 @@
+{
+  "round": 2,
+  "evaluator": "AI 評估者 R2（非真實人類測試）",
+  "commit": "03424bf704ce21cf8308074e4696378b69cfc854",
+  "origin": "http://127.0.0.1:5174",
+  "status": "prepared_waiting_browser_surface",
+  "method": "heuristic-evaluation Skill；使用者指定 Nielsen 十原則，嚴重度 0–4 優先",
+  "roles": ["多人旅程擁有者", "每天使用的熟手", "一般旅伴"],
+  "environment_observations": [
+    "子代理的 cua.listBrowsers() 回傳空陣列，無法選取 IAB。",
+    "cua.getState() 可見原生 Chrome 新分頁視窗 1835498。",
+    "唯一一次 cua.getApp({windowId:1835498}) 讀取逾時（300 秒），沒有送出點按、輸入或捲動。",
+    "依主代理協調，原生 Chrome 由第 1 輪先獨占，第 2 輪等待時段。"
+  ],
+  "fixture_setup": "僅在 demo-tripsync Auth Emulator 建立本輪三種角色的虛構帳號；這是準備，不是註冊或登入可用性通過證據。未建立或修改正式使用者資料。",
+  "findings": [],
+  "tested_tasks": [],
+  "planned_tasks": [
+    "登入後私人旅程空白狀態、建立、選擇日期、編輯、取消、封存確認",
+    "邀請 editor/viewer、連結撤銷、角色異動、多人狀態更新",
+    "手動景點、搜尋分類、CSV/Google Maps 批次匯入與錯誤修正、本人投票、必去",
+    "每日可用時段、交通設定、固定活動、手動排序、拖曳及跨日移動",
+    "公平性及三方案比較、四法基準、排程前後差異、未排入原因",
+    "六種 Trip Rescue、預覽、取消、套用、固定與已完成保護",
+    "地圖與時間軸互相定位、交通估算與覆寫說明"
+  ],
+  "limitations": ["尚未完成產品介面實測，不得由原始碼或既有測試推測並登錄產品缺陷。"]
+}

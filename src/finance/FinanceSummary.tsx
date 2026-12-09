@@ -1,4 +1,5 @@
 import { ArrowRight, TriangleAlert } from 'lucide-react'
+import { memberLabel } from '../trips/member-label'
 import { expenseCategories } from './expense'
 import type { ExpenseCategory } from './expense'
 import { formatMoney } from './money'
@@ -7,18 +8,24 @@ import type { summarizeExpenses } from './settlement'
 
 export function FinanceSummary({
   summary,
+  tripId,
   currency,
   count,
   viewerId,
   fictional = false,
 }: {
+  tripId?: string
   summary: ReturnType<typeof summarizeExpenses>
   currency: Currency
   count: number
   viewerId: string
   fictional?: boolean
 }) {
-  const names = new Map(summary.members.map(({ uid, name }) => [uid, name]))
+  const names = new Map(
+    summary.members.map(
+      ({ uid, name }) => [uid, tripId ? memberLabel(tripId, uid, name) : name] as const,
+    ),
+  )
   return (
     <>
       <div className="finance-stats">
@@ -124,10 +131,10 @@ export function FinanceSummary({
                   </tr>
                 </thead>
                 <tbody>
-                  {summary.members.map(({ uid, name, paid, owed, balance }) => (
+                  {summary.members.map(({ uid, paid, owed, balance }) => (
                     <tr key={uid}>
                       <th scope="row">
-                        {name}
+                        {names.get(uid)}
                         {uid === viewerId && <span className="finance-you">你</span>}
                       </th>
                       <td>{formatMoney(paid, currency)}</td>

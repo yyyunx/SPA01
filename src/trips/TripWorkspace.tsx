@@ -10,6 +10,7 @@ import { ItineraryPanel } from '../scheduling/ItineraryPanel'
 import { useTripDays } from '../scheduling/use-trip-days'
 import { InvitePanel } from './InvitePanel'
 import { MemberPanel } from './MemberPanel'
+import { memberLabel } from './member-label'
 import { archiveTrip, changeMember, memberRoleName } from './member-store'
 import type { TripMember } from './member-store'
 import { TripForm, emptyTripDraft } from './TripForm'
@@ -294,6 +295,7 @@ function TripContent({
               </span>
             )}
           </div>
+          <p>你的旅伴身分 · {memberLabel(trip.id, member.uid, member.displayName)}</p>
           {trip.description && <p className="trip-description">{trip.description}</p>}
           {!draft && !panel && !confirm && (
             <div className="trip-actions">
@@ -481,6 +483,7 @@ function TripContent({
           <PlacesPanel
             tripId={trip.id}
             uid={member.uid}
+            voterLabel={memberLabel(trip.id, member.uid, member.displayName)}
             canWrite={fresh && !archived && member.role !== 'viewer'}
             canMarkMustVisit={manage}
             scheduledIds={schedule.scheduledIds}

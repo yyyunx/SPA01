@@ -35,8 +35,8 @@ test('真實雙人還款：待確認不入帳、部分及全額結清、反向�
     await page.getByRole('button', { name: '新增支出', exact: true }).click()
     await page.getByLabel('支出名稱', { exact: true }).fill('晚餐')
     await page.getByLabel('支出金額', { exact: true }).fill('100.00')
-    await page.getByRole('checkbox', { name: '旅程擁有者', exact: true }).check()
-    await page.getByRole('checkbox', { name: '旅伴', exact: true }).check()
+    await page.getByRole('checkbox', { name: /^旅程擁有者 · [0-9A-Z]{13}$/u }).check()
+    await page.getByRole('checkbox', { name: /^旅伴 · [0-9A-Z]{13}$/u }).check()
     await page.getByRole('button', { name: '儲存支出', exact: true }).click()
     const panel = (screen: typeof page) =>
       screen.getByRole('region', { name: '還款與結清', exact: true })

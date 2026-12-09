@@ -1,0 +1,183 @@
+Browser tab: 3, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5173/demo".
+0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5173/demo
+	1 container root
+		2 link Description: 跳到主要內容, Value: 127.0.0.1:5173/demo#main
+		3 container
+			4 link Description: TripSync 首頁, Value: 127.0.0.1:5173/
+			5 container 主要導覽
+				6 link Description: 登入, Value: 127.0.0.1:5173/login
+				7 link Description: 註冊, Value: 127.0.0.1:5173/register
+		8 container main
+			9 link Description: 回到首頁, Value: 127.0.0.1:5173/
+			10 container
+				11 text 台南 · 三天兩夜
+				12 heading 台南三天兩夜好友之旅, Value: 1
+					13 text 台南三天兩夜好友之旅
+				14 text 先照顧每個人的想去，再讓一天走得剛剛好。 虛構示範 · 免登入
+			15 text 五位旅伴、投票、訂位、住宿、消費與還款均為虛構；40 個景點名稱與座標有官方來源。停留、分類與金額為示範設定，營業時間及價格待確認。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。
+			16 text 只看總票數可能忽略少數偏好。先比較三種方案，再試第二天下雨救援，最後看看分帳及還款結果；所有指標均即時計算。
+			17 button (collapsed) 真實多人操作, Secondary Actions: Expand
+				18 text 真實多人操作
+			19 button 重設虛構示範, ID: demo-reset-open
+			20 container
+				21 text 體驗旅伴偏好
+				22 pop up button (collapsed, settable) 體驗旅伴偏好, Value: 小安（虛構） · 美食與人氣街區, Secondary Actions: Expand
+					23 menu
+						24 (selected) 小安（虛構） · 美食與人氣街區
+						25 小晴（虛構） · 古蹟與博物館
+						26 阿哲（虛構） · 購物與文創
+						27 小禾（虛構） · 自然與戶外，想去較遠的台江遊客中心
+						28 慢慢（虛構） · 悠閒散步與少移動
+			29 text 切換的是虛構角色，投票不會成為真實旅伴資料。
+			30 container 示範工作區
+				31 checkbox 每日行程, Value: 1
+				32 checkbox 景點收藏, Value: 0
+				33 checkbox 旅費分帳, Value: 0
+			34 container 示範每日行程
+				35 container 切換示範日期
+					36 checkbox 12月4日, Value: 1
+					37 checkbox 12月5日, Value: 0
+					38 checkbox 12月6日, Value: 0
+				39 text DAY  1  ·  台南
+				40 heading 今天，照著大家的步調走。, Value: 2
+					41 text 今天，照著大家的步調走。
+				42 button 智慧排程
+				43 button 行程救援
+				44 button 編輯示範行程
+					45 text 編輯
+					46 text 示範
+					47 text 行程
+				48 text 旅行前 → DAY 1：小安想吃、阿哲想買，小晴想看古蹟；小禾想去較遠的台江遊客中心。只看總票數可能漏掉自然派。試試智慧排程，比較三種行程方案與四法基準，看看每位旅伴的偏好滿足率。
+				49 button (collapsed) 調整排程候選 · 20／20, Secondary Actions: Expand
+					50 text 調整排程候選 · 
+					51 text 20
+					52 text ／20
+				53 checkbox 收合行程地圖, Value: 1
+				167 container Description: 當日行程地圖, ID: itinerary-map
+					168 heading 當日行程地圖, Value: 3
+						169 text 當日行程地圖
+					170 container
+						171 text 順序示意
+					172 text · 直線連接相鄰站點
+					173 container
+						174 text 正在載入底圖…
+						175 text 底圖由 
+						176 link Description: OpenFreeMap, Value: openfreemap.org/
+						177 text  提供，圖資來自
+						178 link Description: OpenStreetMap, Value: openstreetmap.org/copyright
+						179 text 。
+				54 content list 示範當日時間軸
+					55 container demo-stop-demo-meet-0
+						56 text 1
+						57 container
+							58 text 09:00 – 09:15
+						59 heading 好友抵達集合（虛構）, Value: 3
+							60 text 好友抵達集合（虛構）
+						61 container
+							62 text 固定活動  · 移動  0 分鐘 · 等待  0  分鐘
+						63 button 在地圖查看 好友抵達集合（虛構）
+							64 text 在地圖查看 
+							65 text 好友抵達集合（虛構）
+					66 container demo-stop-demo-visit-0-demo-place-1345
+						67 text 2
+						68 container
+							69 text 09:27 – 10:27
+						70 heading 海安路藝術街, Value: 3
+							71 text 海安路藝術街
+						72 container
+							73 text 景點停留  · 移動  12 分鐘 · 等待  0  分鐘
+						74 button 在地圖查看 海安路藝術街
+							75 text 在地圖查看 
+							76 text 海安路藝術街
+					77 container demo-stop-demo-visit-0-demo-place-674
+						78 text 3
+						79 container
+							80 text 10:37 – 11:37
+						81 heading 赤崁樓, Value: 3
+							82 text 赤崁樓
+						83 container
+							84 text 景點停留  · 移動  10 分鐘 · 等待  0  分鐘
+						85 button 在地圖查看 赤崁樓
+							86 text 在地圖查看 
+							87 text 赤崁樓
+					88 container demo-stop-demo-lunch
+						89 text 4
+						90 container
+							91 text 12:00 – 13:00
+						92 heading 午餐集合（虛構訂位）, Value: 3
+							93 text 午餐集合（虛構訂位）
+						94 container
+							95 text 固定活動  · 移動  14 分鐘 · 等待  9  分鐘
+						96 button 在地圖查看 午餐集合（虛構訂位）
+							97 text 在地圖查看 
+							98 text 午餐集合（虛構訂位）
+					99 container demo-stop-demo-visit-0-demo-place-680
+						100 text 5
+						101 container
+							102 text 13:10 – 14:10
+						103 heading 國定古蹟臺南地方法院(司法博物館), Value: 3
+							104 text 國定古蹟臺南地方法院(司法博物館)
+						105 container
+							106 text 景點停留  · 移動  10 分鐘 · 等待  0  分鐘
+						107 button 在地圖查看 國定古蹟臺南地方法院(司法博物館)
+							108 text 在地圖查看 
+							109 text 國定古蹟臺南地方法院(司法博物館)
+					110 container demo-stop-demo-visit-0-demo-place-800
+						111 text 6
+						112 container
+							113 text 14:20 – 15:00
+						114 heading 孔廟文化園區「臺南孔子廟」, Value: 3
+							115 text 孔廟文化園區「臺南孔子廟」
+						116 container
+							117 text 景點停留  · 移動  10 分鐘 · 等待  0  分鐘
+						118 button 在地圖查看 孔廟文化園區「臺南孔子廟」
+							119 text 在地圖查看 
+							120 text 孔廟文化園區「臺南孔子廟」
+					121 container demo-stop-demo-visit-0-demo-place-739
+						122 text 7
+						123 container
+							124 text 15:09 – 15:49
+						125 heading 原林百貨, Value: 3
+							126 text 原林百貨
+						127 container
+							128 text 景點停留  · 移動  9 分鐘 · 等待  0  分鐘
+						129 button 在地圖查看 原林百貨
+							130 text 在地圖查看 
+							131 text 原林百貨
+					132 container demo-stop-demo-stay-0
+						133 text 8
+						134 container
+							135 text 16:00 – 16:30
+						136 heading 第一晚住宿入住（虛構，林百貨附近）, Value: 3
+							137 text 第一晚住宿入住（虛構，林百貨附近）
+						138 container
+							139 text 固定活動  · 移動  0 分鐘 · 等待  11  分鐘
+						140 button 在地圖查看 第一晚住宿入住（虛構，林百貨附近）
+							141 text 在地圖查看 
+							142 text 第一晚住宿入住（虛構，林百貨附近）
+					143 container demo-stop-demo-visit-0-demo-place-759
+						144 text 9
+						145 container
+							146 text 16:38 – 17:18
+						147 heading 原台南合同廳舍(消防史料館), Value: 3
+							148 text 原台南合同廳舍(消防史料館)
+						149 container
+							150 text 景點停留  · 移動  8 分鐘 · 等待  0  分鐘
+						151 button 在地圖查看 原台南合同廳舍(消防史料館)
+							152 text 在地圖查看 
+							153 text 原台南合同廳舍(消防史料館)
+					154 container demo-stop-demo-visit-0-demo-place-760
+						155 text 10
+						156 container
+							157 text 17:27 – 18:07
+						158 heading 吳園(原台南公會堂), Value: 3
+							159 text 吳園(原台南公會堂)
+						160 container
+							161 text 景點停留  · 移動  9 分鐘 · 等待  0  分鐘
+						162 button 在地圖查看 吳園(原台南公會堂)
+							163 text 在地圖查看 
+							164 text 吳園(原台南公會堂)
+		165 container
+			166 text TripSync 多人旅遊規劃
+
+The focused UI element is 85 button 在地圖查看 赤崁樓

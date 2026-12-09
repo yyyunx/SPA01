@@ -1,0 +1,280 @@
+Browser tab: 3, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5173/demo".
+0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5173/demo
+	1 container root
+		2 link Description: 跳到主要內容, Value: 127.0.0.1:5173/demo#main
+		3 container
+			4 link Description: TripSync 首頁, Value: 127.0.0.1:5173/
+			5 container 主要導覽
+				6 link Description: 登入, Value: 127.0.0.1:5173/login
+				7 link Description: 註冊, Value: 127.0.0.1:5173/register
+		11 container main
+			12 link Description: 回到首頁, Value: 127.0.0.1:5173/
+			13 container
+				14 text 台南 · 三天兩夜
+				15 heading 台南三天兩夜好友之旅, Value: 1
+					16 text 台南三天兩夜好友之旅
+				17 text 先照顧每個人的想去，再讓一天走得剛剛好。 虛構示範 · 免登入
+			18 text 五位旅伴、投票、訂位、住宿、消費與還款均為虛構；40 個景點名稱與座標有官方來源。停留、分類與金額為示範設定，營業時間及價格待確認。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。
+			19 text 只看總票數可能忽略少數偏好。先比較三種方案，再試第二天下雨救援，最後看看分帳及還款結果；所有指標均即時計算。
+			20 button (collapsed) 真實多人操作, Secondary Actions: Expand
+				21 text 真實多人操作
+			22 button 重設虛構示範, ID: demo-reset-open
+			113 text 已儲存於此瀏覽器。
+			23 container
+				24 text 體驗旅伴偏好
+				25 pop up button (collapsed, settable) 體驗旅伴偏好, Value: 小安（虛構） · 美食與人氣街區, Secondary Actions: Expand
+					26 menu
+						27 (selected) 小安（虛構） · 美食與人氣街區
+						28 小晴（虛構） · 古蹟與博物館
+						29 阿哲（虛構） · 購物與文創
+						30 小禾（虛構） · 自然與戶外，想去較遠的台江遊客中心
+						31 慢慢（虛構） · 悠閒散步與少移動
+			32 text 切換的是虛構角色，投票不會成為真實旅伴資料。
+			33 container 示範工作區
+				34 checkbox 每日行程, Value: 1
+				35 checkbox 景點收藏, Value: 0
+				36 checkbox 旅費分帳, Value: 0
+			37 container 示範每日行程
+				38 container 切換示範日期
+					39 checkbox (disabled) 12月4日, Value: 0
+					40 checkbox (disabled) 12月5日, Value: 1
+					41 checkbox (disabled) 12月6日, Value: 0
+				42 text DAY  2  ·  台南
+				43 heading 今天，照著大家的步調走。, Value: 2
+					44 text 今天，照著大家的步調走。
+				114 text 六事件均為本機虛構情境，使用正式救援演算法；不會同步到其他旅伴。
+				115 container 行程救援
+					116 heading 行程救援, Value: 3
+						117 text 行程救援
+					118 text 回報事件，重新安排當日剩餘行程。
+					119 button 關閉救援預覽
+					120 container 事件資訊
+						121 text 事件資訊
+						122 container
+							123 text 目前時間
+							124 time field (settable) 目前時間, Value: 09:00
+								125 container
+									126 stepper
+									127 stepper
+									128 stepper
+								129 pop up button 顯示時間挑選器 顯示時間挑選器
+						130 container
+							131 text 發生事件
+							132 pop up button (collapsed, settable) Description: 發生事件, Value: 行程延誤, Secondary Actions: Expand
+								133 menu
+									134 (selected) 行程延誤
+									135 提前結束
+									136 臨時休館
+									137 取消可調整項目
+									138 突然下雨
+									139 交通時間增加
+						140 container
+							141 text 目前緯度
+							142 text field (settable) 目前緯度, Value: 23.00076
+						143 container
+							144 text 目前經度
+							145 text field (settable) 目前經度, Value: 120.16173
+						146 container
+							147 text 目前進行中活動 ·  安平早晨集合（虛構）
+						148 container
+							149 text 延誤後可用時間
+							150 time field (settable) 延誤後可用時間, Value: 10:00
+								151 container
+									152 stepper
+									153 stepper
+									154 stepper
+								155 pop up button 顯示時間挑選器 顯示時間挑選器
+						156 container 救援候選 20／20
+							157 container
+								158 text 救援候選  20 ／20
+							159 content list
+								160 checkbox (disabled, settable, integer) Description: 安平古堡 · 必去, Value: 1
+								161 checkbox (settable, integer) Description: 安平樹屋, Value: 1
+								162 checkbox (settable, integer) Description: 原英商德記洋行, Value: 1
+								163 checkbox (settable, integer) Description: 朱玖瑩故居, Value: 1
+								164 checkbox (settable, integer) Description: 安平小砲臺, Value: 1
+								165 checkbox (settable, integer) Description: 億載金城 (二鯤鯓砲台), Value: 1
+								166 checkbox (settable, integer) Description: 安平港及運河周邊景點, Value: 1
+								167 checkbox (settable, integer) Description: 台江生態文化園區, Value: 1
+								168 checkbox (settable, integer) Description: 觀夕平台, Value: 1
+								169 checkbox (settable, integer) Description: 安平老街(延平老街), Value: 1
+								170 checkbox (settable, integer) Description: 漁光島, Value: 1
+								171 checkbox (settable, integer) Description: 黃金海岸, Value: 1
+								172 checkbox (settable, integer) Description: 台南文化創意產業園區, Value: 1
+								173 checkbox (settable, integer) Description: 知事官邸生活館, Value: 1
+								174 checkbox (settable, integer) Description: 原臺南愛國婦人會館, Value: 1
+								175 checkbox (settable, integer) Description: 延平郡王祠, Value: 1
+								176 checkbox (settable, integer) Description: 水仙宮, Value: 1
+								177 checkbox (settable, integer) Description: 普濟殿, Value: 1
+								178 checkbox (settable, integer) Description: 兌悅門, Value: 1
+								179 checkbox (settable, integer) Description: 風神廟, Value: 1
+								180 checkbox (disabled, settable, integer) Description: 藍晒圖文創園區, Value: 0
+								181 checkbox (disabled, settable, integer) Description: 神農街, Value: 0
+								182 checkbox (disabled, settable, integer) Description: 花園夜市, Value: 0
+								183 checkbox (disabled, settable, integer) Description: 四草綠色隧道, Value: 0
+								184 checkbox (disabled, settable, integer) Description: 台江國家公園管理處遊客中心暨行政中心園區, Value: 0
+								185 checkbox (disabled, settable, integer) Description: 台南都會公園, Value: 0
+								186 checkbox (disabled, settable, integer) Description: 臺南家具產業博物館, Value: 0
+								187 checkbox (disabled, settable, integer) Description: 保安車站, Value: 0
+								188 checkbox (disabled, settable, integer) Description: 水交社文化園區, Value: 0
+								189 checkbox (disabled, settable, integer) Description: 十鼓文創園區, Value: 0
+								190 checkbox (disabled, settable, integer) Description: 大東東夜市, Value: 0
+								191 checkbox (disabled, settable, integer) Description: 大東夜市, Value: 0
+						192 button 預覽救援草稿
+					259 text 已產生剩餘行程草稿。
+					260 container
+						261 text 重排錨點  10:00  · 變動成本  0.331
+					262 container
+						263 text 移動  82  →  99  分鐘 · 等待 243  →  16  分鐘 · 景點 3  →  6  站
+					264 container
+						265 text 保留已過與進行中活動 ·  安平早晨集合（虛構）
+					266 heading 救援差異, Value: 4
+						267 text 救援差異
+					268 content list 救援差異
+						269 container
+							270 text 安平樹屋  ·  移時  · 09:26  → 10:11
+						271 container
+							272 text 漁光島  ·  移時  · 10:22  → 14:29
+						273 container
+							274 text 觀夕平台  ·  保留  · 13:15  → 13:15
+						275 container
+							276 text 安平老街(延平老街)  ·  新增  · 新增  → 11:02
+						277 container
+							278 text 安平古堡  ·  新增  · 新增  → 15:25
+						279 container
+							280 text 兌悅門  ·  新增  · 新增  → 16:44
+					281 heading 剩餘行程, Value: 4
+						282 text 剩餘行程
+					283 content list 剩餘行程
+						284 container
+							285 text 10:11 – 10:51  ·  安平樹屋  ·  估算交通 11 分鐘 · 直線 0.4 公里
+						286 container
+							287 text 11:02 – 11:47  ·  安平老街(延平老街)  ·  估算交通 11 分鐘 · 直線 0.4 公里
+						288 container
+							289 text 12:00 – 13:00  ·  安平餐廳午餐（虛構訂位，不可移除）  · 固定活動  ·  估算交通 0 分鐘 · 直線 0.0 公里
+						290 container
+							291 text 13:15 – 14:15  ·  觀夕平台  ·  估算交通 15 分鐘 · 直線 1.9 公里
+						292 container
+							293 text 14:29 – 15:09  ·  漁光島  ·  估算交通 14 分鐘 · 直線 1.4 公里
+						294 container
+							295 text 15:25 – 16:25  ·  安平古堡  ·  估算交通 16 分鐘 · 直線 2.2 公里
+						296 container
+							297 text 16:44 – 17:44  ·  兌悅門  ·  估算交通 19 分鐘 · 直線 3.5 公里
+						298 container
+							299 text 18:00 – 18:30  ·  第二晚住宿集合（虛構，林百貨附近）  · 固定活動  ·  估算交通 13 分鐘 · 直線 1.2 公里
+					300 container
+						301 text 安平樹屋 ·  營業時間待確認。
+					302 container
+						303 text 安平老街(延平老街) ·  營業時間待確認。
+					304 container
+						305 text 觀夕平台 ·  營業時間待確認。
+					306 container
+						307 text 漁光島 ·  營業時間待確認。
+					308 container
+						309 text 安平古堡 ·  營業時間待確認。
+					310 container
+						311 text 兌悅門 ·  營業時間待確認。
+					312 container
+						313 text 普濟殿  · 時間重疊。 超出當天可用時間。
+					314 container
+						315 text 億載金城 (二鯤鯓砲台)  · 時間重疊。 超出當天可用時間。
+					316 container
+						317 text 原英商德記洋行  · 時間重疊。 超出當天可用時間。
+					318 container
+						319 text 安平小砲臺  · 時間重疊。 超出當天可用時間。
+					320 container
+						321 text 水仙宮  · 時間重疊。 超出當天可用時間。
+					322 container
+						323 text 風神廟  · 時間重疊。 超出當天可用時間。
+					324 container
+						325 text 原臺南愛國婦人會館  · 時間重疊。 超出當天可用時間。
+					326 container
+						327 text 台南文化創意產業園區  · 時間重疊。 超出當天可用時間。
+					328 container
+						329 text 知事官邸生活館  · 時間重疊。 兩站之間的交通時間不足。 超出當天可用時間。
+					330 container
+						331 text 朱玖瑩故居  · 時間重疊。 超出當天可用時間。
+					332 container
+						333 text 延平郡王祠  · 時間重疊。 兩站之間的交通時間不足。 超出當天可用時間。
+					334 container
+						335 text 台江生態文化園區  · 時間重疊。 超出當天可用時間。
+					336 container
+						337 text 安平港及運河周邊景點  · 時間重疊。 超出當天可用時間。
+					338 container
+						339 text 黃金海岸  · 時間重疊。 兩站之間的交通時間不足。 超出當天可用時間。
+					340 container
+						341 text 確認後將更新 本機 行程，並保存本次事件與差異紀錄。
+					342 button 確認套用救援
+				51 text DAY 2：安平散步遇上下雨？試試行程救援，手選漁光島等戶外景點，保留 12:00 午餐訂位，觀察替代景點、移動與變動成本。六種事件都可操作；每次最多 20 候選。
+				56 checkbox 查看行程地圖, Value: 0
+				57 content list 示範當日時間軸
+					193 container demo-stop-demo-meet-1
+						194 text 1
+						195 container
+							196 text 09:00 – 09:15
+						197 heading 安平早晨集合（虛構）, Value: 3
+							198 text 安平早晨集合（虛構）
+						199 container
+							200 text 固定活動  · 移動  0 分鐘 · 等待  0  分鐘
+						201 button 在地圖查看 安平早晨集合（虛構）
+							202 text 在地圖查看 
+							203 text 安平早晨集合（虛構）
+					204 container demo-stop-demo-visit-1-demo-place-806
+						205 text 2
+						206 container
+							207 text 09:26 – 10:06
+						208 heading 安平樹屋, Value: 3
+							209 text 安平樹屋
+						210 container
+							211 text 景點停留  · 移動  11 分鐘 · 等待  0  分鐘
+						212 button 在地圖查看 安平樹屋
+							213 text 在地圖查看 
+							214 text 安平樹屋
+					215 container demo-stop-demo-visit-1-demo-place-5520
+						216 text 3
+						217 container
+							218 text 10:22 – 11:02
+						219 heading 漁光島, Value: 3
+							220 text 漁光島
+						221 container
+							222 text 景點停留  · 移動  16 分鐘 · 等待  0  分鐘
+						223 button 在地圖查看 漁光島
+							224 text 在地圖查看 
+							225 text 漁光島
+					226 container demo-stop-demo-lunch-1
+						227 text 4
+						228 container
+							229 text 12:00 – 13:00
+						230 heading 安平餐廳午餐（虛構訂位，不可移除）, Value: 3
+							231 text 安平餐廳午餐（虛構訂位，不可移除）
+						232 container
+							233 text 固定活動  · 移動  16 分鐘 · 等待  42  分鐘
+						234 button 在地圖查看 安平餐廳午餐（虛構訂位，不可移除）
+							235 text 在地圖查看 
+							236 text 安平餐廳午餐（虛構訂位，不可移除）
+					237 container demo-stop-demo-visit-1-demo-place-810
+						238 text 5
+						239 container
+							240 text 13:15 – 14:15
+						241 heading 觀夕平台, Value: 3
+							242 text 觀夕平台
+						243 container
+							244 text 景點停留  · 移動  15 分鐘 · 等待  0  分鐘
+						245 button 在地圖查看 觀夕平台
+							246 text 在地圖查看 
+							247 text 觀夕平台
+					248 container demo-stop-demo-stay-1
+						249 text 6
+						250 container
+							251 text 18:00 – 18:30
+						252 heading 第二晚住宿集合（虛構，林百貨附近）, Value: 3
+							253 text 第二晚住宿集合（虛構，林百貨附近）
+						254 container
+							255 text 固定活動  · 移動  24 分鐘 · 等待  201  分鐘
+						256 button 在地圖查看 第二晚住宿集合（虛構，林百貨附近）
+							257 text 在地圖查看 
+							258 text 第二晚住宿集合（虛構，林百貨附近）
+		9 container
+			10 text TripSync 多人旅遊規劃
+
+The focused UI element is 0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5173/demo

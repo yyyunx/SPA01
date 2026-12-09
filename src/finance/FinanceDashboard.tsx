@@ -94,6 +94,7 @@ export function FinanceDashboard({
       )}
       {summary && (
         <FinanceSummary
+          tripId={tripId}
           summary={summary}
           currency={currency}
           count={ready.ledger.expenses.length}

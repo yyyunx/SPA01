@@ -17,10 +17,7 @@ test('旅伴開著頁面時可看到降權，移除後清除資料，封存後�
   page,
   request,
 }) => {
-  const [owner, traveler] = await Promise.all([
-    createAccount(request),
-    createAccount(request),
-  ])
+  const [owner, traveler] = await Promise.all([createAccount(request), createAccount(request)])
   await page.goto('/trips')
   await loginAs(page, owner)
   await page.getByRole('button', { name: '建立旅程', exact: true }).click()
@@ -42,13 +39,13 @@ test('旅伴開著頁面時可看到降權，移除後清除資料，封存後�
     await expect(guest.getByLabel('目前角色')).toHaveText('編輯者')
 
     await page.getByRole('button', { name: '管理成員', exact: true }).click()
-    await page.getByLabel('旅伴的角色', { exact: true }).selectOption('viewer')
+    await page.getByLabel(/^旅伴 · [0-9A-Z]{13}的角色$/u).selectOption('viewer')
     await expect(guest.getByLabel('目前角色')).toHaveText('檢視者')
     await expect(guest.getByRole('heading', { name: '角色驗收旅程' })).toBeVisible()
     const guestList = await otherBrowser.newPage()
     await guestList.goto('/trips')
     await expect(guestList.getByRole('link', { name: /角色驗收旅程/ })).toBeVisible()
-    await page.getByRole('button', { name: '移除旅伴', exact: true }).click()
+    await page.getByRole('button', { name: /^移除 旅伴 · [0-9A-Z]{13}$/u }).click()
     await page.getByRole('button', { name: '確認移除', exact: true }).click()
     await expect(guest.getByRole('heading', { name: '旅程存取已結束' })).toBeVisible()
     await expect(guest.getByRole('heading', { name: '角色驗收旅程' })).toHaveCount(0)

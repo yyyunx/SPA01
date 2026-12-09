@@ -1,0 +1,205 @@
+Browser tab: 1, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5175/trips/2qcpvO6Hn9Z2OE6e5WKp".
+1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5175/trips/2qcpvO6Hn9Z2OE6e5WKp
+	2 container root
+		3 link Description: 跳到主要內容, Value: 127.0.0.1:5175/trips/2qcpvO6Hn9Z2OE6e5WKp#main
+		4 container
+			5 link Description: TripSync 首頁, Value: 127.0.0.1:5175/
+			6 container 主要導覽
+				11 link Description: 我的旅程, Value: 127.0.0.1:5175/trips
+				12 link Description: 帳號設定, Value: 127.0.0.1:5175/profile
+		13 container main
+			14 link Description: 所有旅程, Value: 127.0.0.1:5175/trips
+			15 container HE 三天兩夜隔離評估
+				16 text 台南
+				17 heading HE 三天兩夜隔離評估, Value: 1, ID: trip-title
+					18 text HE 三天兩夜隔離評估
+				19 container
+					20 text 2026-12-12 至 2026-12-14 Asia/Taipei
+				21 container 目前角色
+					22 text 擁有者
+				23 button 編輯旅程, ID: edit-trip-button
+				24 button 邀請旅伴, ID: open-trip-invite
+				25 button 管理成員, ID: open-trip-members
+				26 button 封存旅程, ID: trip-membership-action
+			27 container 旅程工作區
+				28 checkbox 每日行程, Value: 0
+				29 checkbox 景點收藏, Value: 0
+				30 checkbox 旅費分帳, Value: 1
+			31 container 旅費分帳
+				32 container
+					33 text 旅行的每一筆
+					34 heading 旅費分帳, Value: 2
+						35 text 旅費分帳
+					36 text 先確認旅程幣別，再記錄實際支出與參與者。
+				37 container 旅程預算
+					38 text 旅程總預算
+					39 text TWD 2,500.00
+					40 text 新台幣 · TWD
+					41 button 編輯財務設定
+				42 container 旅費摘要
+					43 container
+						44 heading 旅費摘要, Value: 3
+							45 text 旅費摘要
+						46 text 根據完整已儲存帳本計算，建議轉帳不等於實際付款。
+						47 button 重新讀取摘要
+					48 container 支出合計
+						49 text 支出合計
+						50 text TWD 1,200.00
+						51 text 2  筆 實際消費
+					52 container 預算剩餘
+						53 text 預算剩餘
+						54 text TWD 1,300.00
+						55 text 依旅程總預算與已登記支出計算。
+					56 heading 費用花在哪裡, Value: 4
+						57 text 費用花在哪裡
+					58 content list 分類支出
+						59 container
+							60 text 餐飲 TWD 1,200.00 約  100 %
+					61 heading 建議如何補給, Value: 4
+						62 text 建議如何補給
+					63 text 依目前淨額配對，款項由旅伴自行處理。
+					64 text 目前沒有需要補給的旅伴。
+					65 heading 每位旅伴的帳務, Value: 4
+						66 text 每位旅伴的帳務
+					67 container 旅伴帳務表
+						68 table
+							69 row
+								70 cell
+									71 text 旅伴
+								72 cell
+									73 text 已付支出
+								74 cell
+									75 text 應分攤
+								76 cell
+									77 text 淨額
+							78 row
+								79 cell
+									80 text 旅伴
+								81 cell
+									82 text TWD 200.00
+								83 cell
+									84 text TWD 500.00
+								85 cell
+									86 text 已平衡  TWD 0.00
+							87 row
+								88 cell
+									89 text 旅程擁有者 你
+								90 cell
+									91 text TWD 1,000.00
+								92 cell
+									93 text TWD 700.00
+								94 cell
+									95 text 已平衡  TWD 0.00
+					96 text 所有旅伴的正負淨額合計為零。
+					97 container 我的個人預算
+						98 heading 我的個人預算, Value: 3
+							99 text 我的個人預算
+						100 text 只供本人存取，其他旅程成員（含擁有者）無權讀寫。使用額依本人應分攤消費，代墊與還款不減少使用額。
+						101 container
+							102 text 個人上限： 未設定個人上限
+						103 container 本人應負擔
+							104 text 本人應負擔
+							105 text TWD 700.00
+						106 container 個人剩餘
+							107 text 個人剩餘
+							108 text 未設定個人上限
+						109 button 設定個人預算
+					110 container 還款與結清
+						111 container
+							112 heading 還款與結清, Value: 3
+								113 text 還款與結清
+							114 text 登記實際款項，由收款人確認才入帳。原始消費與還款分開保存，不串接金流。
+							115 button 登記還款
+						116 text 帳務紀錄供有帳務權限的旅伴讀取，確認及更正依雙方身分限制。
+						117 container 我的結清狀態
+							118 text 目前結清
+							119 container
+								120 text 已確認付出  TWD 0.00  · 收到 TWD 300.00 （含反向更正）
+						121 content list 還款紀錄
+							122 container
+								123 heading 旅伴 → 旅程擁有者 · TWD 200.00, Value: 4
+									124 text 旅伴  →  旅程擁有者  · TWD 200.00
+								125 text 已確認  · 2026-12-09
+								126 button 要求反向更正
+								127 button 查看還款歷史
+							128 container
+								129 heading 旅伴 → 旅程擁有者 · TWD 100.00, Value: 4
+									130 text 旅伴  →  旅程擁有者  · TWD 100.00
+								131 text 已確認  · 2026-12-09
+								132 button 要求反向更正
+								133 button 查看還款歷史
+				134 container 支出與分攤
+					135 container
+						136 heading 支出紀錄, Value: 3
+							137 text 支出紀錄
+						138 text 實際消費與還款分開記錄，均分餘額依穩定的旅伴順序分配。
+					163 container
+						164 heading 記下一筆實際支出, Value: 3
+							165 text 記下一筆實際支出
+						166 container
+							167 text 支出名稱
+							168 text field (settable) 支出名稱
+						169 container
+							170 text 支出金額
+							171 text field (settable) 支出金額
+							172 text TWD ，依最小貨幣單位精確計算。
+						173 container
+							174 text 支出分類
+							175 pop up button (collapsed, settable) Description: 支出分類, Value: 餐飲, Secondary Actions: Expand
+								176 menu
+									177 (selected) 餐飲
+									178 交通
+									179 住宿
+									180 活動
+									181 購物
+									182 其他
+						183 container
+							184 text 消費日期
+							185 date field (settable) 消費日期, Value: 2026-12-09
+								186 container
+									187 stepper
+									188 stepper
+									189 stepper
+								190 pop up button 顯示日期選擇器 顯示日期選擇器
+						191 container
+							192 text 付款人
+							193 pop up button (collapsed, settable) Description: 付款人, Value: 旅程擁有者, Secondary Actions: Expand
+								194 menu
+									195 (selected) 旅程擁有者
+									196 旅伴
+									197 旅伴
+						198 container 參與分攤的旅伴
+							199 text 參與分攤的旅伴
+							200 text 付款人可只代墊，不必參與這筆消費。
+							201 checkbox (settable, integer) Description: 旅程擁有者, Value: 1
+							202 checkbox (settable, integer) Description: 旅伴, Value: 0
+							203 checkbox (settable, integer) Description: 旅伴, Value: 0
+						204 button 儲存支出
+						205 button 取消支出草稿
+					140 container
+						141 text 已載入  2  筆，共  2  筆支出。
+					142 content list 支出紀錄
+						143 container
+							144 text 餐飲  · 2026-12-09
+							145 heading HE 住宿代墊（虛構）, Value: 4
+								146 text HE 住宿代墊（虛構）
+							147 text TWD 1,000.00 旅程擁有者  付款
+							148 button (collapsed) 查看 2 位旅伴的分攤, Secondary Actions: Expand
+								149 text 查看 
+								150 text 2
+								151 text  位旅伴的分攤
+							152 button (disabled) 更正支出
+						153 container
+							154 text 餐飲  · 2026-12-09
+							155 heading HE 車資代墊（虛構）, Value: 4
+								156 text HE 車資代墊（虛構）
+							157 text TWD 200.00 旅伴  付款  · 僅代墊
+							158 button (collapsed) 查看 1 位旅伴的分攤, Secondary Actions: Expand
+								159 text 查看 
+								160 text 1
+								161 text  位旅伴的分攤
+							162 button (disabled) 更正支出
+		9 container
+			10 text TripSync 多人旅遊規劃
+
+The focused UI element is 164 heading 記下一筆實際支出, Value: 3

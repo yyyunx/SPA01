@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { memberLabel } from '../trips/member-label'
 import type { TripMember } from '../trips/member-store'
 import { expenseCategories } from './expense'
 import type { ExpenseCategory } from './expense'
@@ -20,6 +21,7 @@ export interface ExpenseFormDraft {
 
 export function ExpenseEditor({
   draft,
+  tripId,
   members,
   locked,
   canSave,
@@ -32,6 +34,7 @@ export function ExpenseEditor({
   fictional = false,
 }: {
   draft: ExpenseFormDraft
+  tripId?: string
   members: readonly Pick<TripMember, 'uid' | 'displayName'>[]
   locked: boolean
   canSave: boolean
@@ -48,9 +51,15 @@ export function ExpenseEditor({
     heading.current?.focus()
   }, [draft.id])
   const active = new Set(members.map(({ uid }) => uid))
-  const names = new Map(members.map(({ uid, displayName }) => [uid, displayName]))
+  const names = new Map(
+    members.map(
+      ({ uid, displayName }) =>
+        [uid, tripId ? memberLabel(tripId, uid, displayName) : displayName] as const,
+    ),
+  )
   for (const [id, name] of Object.entries(draft.original?.memberNames ?? {}))
-    if (!names.has(id)) names.set(id, name + '（已離團）')
+    if (!names.has(id))
+      names.set(id, (tripId ? memberLabel(tripId, id, name) : name) + '（已離團）')
   let shares: Record<string, number> | null = null
   try {
     shares = splitExpense(parseMoney(draft.amount, draft.currency), [...draft.participants])

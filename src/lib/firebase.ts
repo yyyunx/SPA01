@@ -1,5 +1,11 @@
 import { initializeApp } from 'firebase/app'
-import { connectAuthEmulator, getAuth } from 'firebase/auth'
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  connectAuthEmulator,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from 'firebase/auth'
 
 function initializeServices() {
   const emulated = import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true'
@@ -16,7 +22,10 @@ function initializeServices() {
   }
 
   const app = initializeApp(options)
-  const auth = getAuth(app)
+  // 保留既有登入工作階段，Email／密碼流程無需初始化第三方登入的 iframe。
+  const auth = initializeAuth(app, {
+    persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+  })
   if (emulated) {
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   }

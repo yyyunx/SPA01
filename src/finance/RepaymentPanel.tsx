@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getTripFirestore } from '../lib/firestore'
+import { memberLabel } from '../trips/member-label'
 import { observeRoster } from '../trips/member-store'
 import type { TripMember } from '../trips/member-store'
 import { formatMoney, parseMoney } from './money'
@@ -121,7 +122,7 @@ export function RepaymentPanel({
         text: entries
           .map((e) => {
             const explanation = e.reason
-            return `第 ${e.revision} 版 · ${actions[e.action as RepaymentAction]} · ${record.memberNames[e.actorId] ?? '旅程擁有者'}${explanation ? ' · ' + explanation : ''}`
+            return `第 ${e.revision} 版 · ${actions[e.action as RepaymentAction]} · ${memberLabel(tripId, e.actorId, record.memberNames[e.actorId] ?? '旅程擁有者')}${explanation ? ' · ' + explanation : ''}`
           })
           .join('\n'),
       })
@@ -192,7 +193,7 @@ export function RepaymentPanel({
                 >
                   {peers.map((m) => (
                     <option key={m.uid} value={m.uid}>
-                      {m.displayName}
+                      {memberLabel(tripId, m.uid, m.displayName)}
                     </option>
                   ))}
                 </select>
@@ -223,9 +224,18 @@ export function RepaymentPanel({
           )}
           {attempt && (
             <p>
-              {attempt.record.memberNames[attempt.record.fromId]} →{' '}
-              {attempt.record.memberNames[attempt.record.toId]} ·{' '}
-              {formatMoney(attempt.record.amountMinor, currency)} ·{' '}
+              {memberLabel(
+                tripId,
+                attempt.record.fromId,
+                attempt.record.memberNames[attempt.record.fromId],
+              )}{' '}
+              →{' '}
+              {memberLabel(
+                tripId,
+                attempt.record.toId,
+                attempt.record.memberNames[attempt.record.toId],
+              )}{' '}
+              · {formatMoney(attempt.record.amountMinor, currency)} ·{' '}
               {attempt.action === 'reverse'
                 ? '更正將新增相反方向紀錄，待另一方同意後生效。'
                 : '請核對款項及目前紀錄。'}
@@ -319,7 +329,8 @@ export function RepaymentPanel({
             return (
               <li key={record.id}>
                 <h4>
-                  {record.memberNames[record.fromId]} → {record.memberNames[record.toId]} ·{' '}
+                  {memberLabel(tripId, record.fromId, record.memberNames[record.fromId])} →{' '}
+                  {memberLabel(tripId, record.toId, record.memberNames[record.toId])} ·{' '}
                   {formatMoney(record.amountMinor, currency)}
                 </h4>
                 <p>

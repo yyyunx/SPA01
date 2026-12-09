@@ -29,6 +29,8 @@
 
 邀請旅伴：擁有者在私人旅程「邀請旅伴」選角色，產生一次性連結，私下交給預定旅伴；旅伴登入後確認加入。連結七天有效、可撤銷、只能成功兌換一次；未驗證 Email 不作身分證明，不會按同名或同信箱自動授權。
 
+產生連結前可核對各角色的編排、投票及帳務權限。新連結讓登入的持有人核對發出當時的旅程名稱、目的地、日期及擁有者暱稱，再決定是否加入。舊連結仍可依原流程兌換。旅程標題下方顯示自己的旅伴身分，付款、分攤、還款、投票及成員管理使用同一旅程辨識碼核對同名旅伴。
+
 ## 目前可操作的私人功能
 
 Firebase 帳號管理、私人旅程、角色邀請與即時協作、收藏投票、手動多日編排、地圖時間軸、團體公平性與多目標排程、六種事件的 Trip Rescue、救援版本與原子歷史、本機自訂旅程匯入，以及單幣別支出和結算摘要。支援部分／完整還款與雙方覆核更正。私人資料由 Firestore Security Rules 驗證，虛構示範不代表雲端協作。
@@ -58,11 +60,18 @@ React 工作區共用純 TypeScript 的限制驗證、排程／公平性／救�
 - `npm run typecheck` 及 `npm run lint`
 - `npm test` 執行單元測試。
 - `npm run test:emulators` 啟動 Firebase Auth、Firestore 模擬器，執行規則與瀏覽器測試。首次需用 `npx playwright install chromium` 安裝瀏覽器。CI 使用 Java 21。
+- 模擬器運行時，`npm run test:cross-browser` 可在 Firefox、桌面 WebKit 與手機 WebKit 執行代表性流程。首次需用 `npx playwright install firefox webkit`。
 - `npm run build` 產生 Hosting 可使用的靜態檔案。
 
 Emulator 測試需 Java 21。示範可單獨用 `npx playwright test tests/e2e/demo.spec.ts` 驗證，不需啟動 Auth 或 Firestore。測試以桌面 Chromium 及 Pixel 7 模擬裝置執行；手機模擬不能冒充實機測量。
 
 四法固定輸入與完整效能結果見 [T15 驗證報告](docs/validation/t15/README.md)。測量如實保留退步、限制、未達標與環境，不宣稱啟發式搜尋能證明無解。
+
+可用性問題、修正對照、回歸結果及覆蓋限制見 [Heuristic Evaluation 複評](docs/validation/heuristic-evaluation/RE-EVALUATION.md)。
+
+## 授權狀態
+
+目前根目錄沒有專案 LICENSE，`package.json` 的既有授權欄位為 `ISC`。本次交付保留原有設定與工具的獨立授權檔，專案授權條款待權利人確認。
 
 ## 部署邊界
 

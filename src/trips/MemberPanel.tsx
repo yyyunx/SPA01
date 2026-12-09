@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getTripFirestore } from '../lib/firestore'
+import { memberLabel } from './member-label'
 import type { InviteRole } from './invite-store'
 import { changeMember, memberRoleName, observeRoster } from './member-store'
 import type { MemberChange, TripMember } from './member-store'
@@ -70,14 +71,15 @@ export function MemberPanel({
           {members.map((member) => (
             <li key={member.uid}>
               <div>
-                <strong>{member.displayName}</strong> · {memberRoleName[member.role]}
+                <strong>{memberLabel(tripId, member.uid, member.displayName)}</strong> ·{' '}
+                {memberRoleName[member.role]}
                 <br />
                 <span>加入日期 {dateFormat.format(member.joinedAt.toDate())}</span>
               </div>
               {member.role !== 'owner' && canManage && (
                 <div className="trip-actions member-controls">
                   <select
-                    aria-label={member.displayName + '的角色'}
+                    aria-label={memberLabel(tripId, member.uid, member.displayName) + '的角色'}
                     value={member.role}
                     disabled={busy}
                     onChange={(event) =>
@@ -92,6 +94,7 @@ export function MemberPanel({
                   </select>
                   <button
                     className="text-button"
+                    aria-label={`移除 ${memberLabel(tripId, member.uid, member.displayName)}`}
                     type="button"
                     disabled={busy}
                     onClick={() => setToRemove(member)}
@@ -106,7 +109,10 @@ export function MemberPanel({
       )}
       {toRemove && canManage && (
         <div className="trip-confirm">
-          <p>移除 {toRemove.displayName} 後，這位旅伴將失去旅程存取權。</p>
+          <p>
+            移除 {memberLabel(tripId, toRemove.uid, toRemove.displayName)}{' '}
+            後，這位旅伴將失去旅程存取權。
+          </p>
           <div className="trip-actions">
             <button
               className="button button-danger"

@@ -415,7 +415,11 @@ export function RescueWorkspace({
         <div className="smart-schedule-preview">
           <p role="status">{result.message}</p>
           <p>
-            重排錨點 {formatMinute(result.anchor)} · 變動成本 {result.difference.cost.toFixed(3)}
+            重排起點 {formatMinute(result.anchor)} · 行程變動分數{' '}
+            {result.difference.cost.toFixed(3)}
+          </p>
+          <p>
+            分數越低，代表剩餘行程改動越小。分數依新增、移除、改時的站數與時間位移加權，可比較同一事件的草稿，無金額單位。
           </p>
           <p>
             移動 {result.metrics.before.travel} → {result.metrics.after.travel} 分鐘 · 等待{' '}

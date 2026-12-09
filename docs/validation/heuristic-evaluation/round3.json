@@ -1,0 +1,161 @@
+{
+  "round": "R3",
+  "operator": "root (IAB), sub-agent round3 prepared an independent task plan and initial login-error observation",
+  "status": "completed_finance_core_and_roles; untested branches explicitly listed",
+  "roles": [
+    "新手",
+    "熟手",
+    "擁有者",
+    "一般旅伴"
+  ],
+  "tasks_observed": [
+    "登入、登出及邀請後返回",
+    "原生日期鍵盤輸入、空日期阻止儲存",
+    "建立三日私人旅程與空狀態",
+    "擁有者產生一次性editor邀請、第二及第三帳號加入",
+    "旅程預算負數錯誤保留輸入、修正儲存",
+    "1000元雙人均分、200元旅伴代墊但僅擁有者負擔",
+    "即時兩帳號摘要1200/700/500及淨額300",
+    "個人上限600、負擔500、剩餘100",
+    "100部分還款待確認不入帳、收款人確認後剩200",
+    "200餘款登記確認後雙方結清、個人預算剩100不變",
+    "兩名預設旅伴相同名稱及不同UID選項",
+    "第二列旅伴降為viewer後該帳號編輯及帳務入口消失",
+    "登入後返回首頁、點登入不輸入憑證即回profile"
+  ],
+  "not_verified": [
+    "重設密碼連結完成",
+    "還款拒絕/撤回/反向更正端到端",
+    "離線中財務草稿",
+    "viewer直接URL/SDK層授權攻擊（非本次可用性範圍）"
+  ],
+  "findings": [
+    {
+      "local_id": "R3-A",
+      "heuristics": [
+        "H5",
+        "H6",
+        "H2"
+      ],
+      "roles": [
+        "擁有者",
+        "一般旅伴"
+      ],
+      "severity": 3,
+      "description": "未設定暱稱的兩名成員同樣顯示旅伴；付款人兩選項、分攤兩checkbox及兩個角色選單無可見區分，無法確定金錢/角色操作對象。DOM選項對應兩個不同UID，並非同一筆重複顯示。",
+      "location": [
+        "src/finance/ExpenseEditor.tsx",
+        "src/trips/MemberPanel.tsx",
+        "src/account/profile-store.ts"
+      ],
+      "steps": [
+        "三個Emulator帳號不填暱稱，owner建立旅程，兩個editor持一次性邀請加入",
+        "owner旅費分帳→新增支出→付款人/分攤；管理成員→角色選單",
+        "看到兩個旅伴，沒有可見的個別識別"
+      ],
+      "recommendation": "在旅程內要求/提供可辨識的成員暱稱或不暴露Email的穩定差異識別，付款/分攤/角色/移除及確認頁一致顯示；不得靠前端任意UID授權。",
+      "evidence": [
+        "evidence/r3-10-duplicate-names.txt",
+        "evidence/r3-10-duplicate-names.jpg",
+        "evidence/r3-11-duplicate-member-controls.txt"
+      ]
+    },
+    {
+      "local_id": "R3-B",
+      "heuristics": [
+        "H2",
+        "H5",
+        "H6"
+      ],
+      "roles": [
+        "一般旅伴",
+        "新手"
+      ],
+      "severity": 2,
+      "description": "受邀者登入後的確認頁只有你將以編輯者身分加入，缺旅程名稱/目的地/日期/邀請者，難以在加入前核對是否為預定旅程。",
+      "location": [
+        "src/trips/InviteAccess.tsx"
+      ],
+      "steps": [
+        "owner產生邀請",
+        "另一隔離來源登入editor，停在確認加入旅程頁",
+        "檢視確認內容，只顯示角色"
+      ],
+      "recommendation": "顯示經Rules限定的最小旅程/邀請者摘要，並保留拒絕/返回選項，不公開完整旅程私人內容。",
+      "evidence": [
+        "evidence/r3-03-invite-preview.txt",
+        "evidence/r3-03-invite-preview.jpg"
+      ]
+    },
+    {
+      "local_id": "R3-C",
+      "heuristics": [
+        "H1",
+        "H4",
+        "H7"
+      ],
+      "roles": [
+        "新手",
+        "熟手",
+        "擁有者",
+        "一般旅伴"
+      ],
+      "severity": 2,
+      "description": "已登入者從私人旅程回首頁仍見登入/註冊，缺我的旅程；點登入無需憑證即跳到個人資料，首頁狀態提示與實際session不一致。",
+      "location": [
+        "src/app/App.tsx",
+        "src/app/AccountLinks.tsx"
+      ],
+      "steps": [
+        "登入並開私人旅程",
+        "點TripSync首頁",
+        "首頁nav僅登入/註冊；點登入直接回profile"
+      ],
+      "recommendation": "在保留公開示範快速載入的前提下，讓已登入狀態與我的旅程入口一致，避免讓使用者誤認登出。",
+      "evidence": [
+        "evidence/r3-13-authenticated-home.txt",
+        "evidence/r3-13-authenticated-home.jpg",
+        "evidence/r3-14-session-still-active.txt"
+      ]
+    },
+    {
+      "local_id": "R3-D",
+      "heuristics": [
+        "H6",
+        "H10"
+      ],
+      "roles": [
+        "擁有者",
+        "新手"
+      ],
+      "severity": 2,
+      "description": "邀請角色選單只有編輯者/檢視者名稱，當下未解釋可編排及查看帳務等差異，擁有者在授權前需自行猜測。",
+      "location": [
+        "src/trips/InvitePanel.tsx"
+      ],
+      "steps": [
+        "owner邀請旅伴",
+        "觀察預設編輯者及檢視者兩選項",
+        "沒有角色能力/帳務範圍的鄰近說明"
+      ],
+      "recommendation": "在角色選擇附近提供簡短權限摘要，尤其可否編排行程及查看帳務；遵守現有Rules矩陣，不擴權。",
+      "evidence": [
+        "evidence/r3-02-invite-role.txt",
+        "evidence/r3-02-invite-role.jpg"
+      ]
+    }
+  ],
+  "positive": [
+    "有登入/載入/加入/儲存/核對帳本等狀態",
+    "預算負數阻止儲存且保留內容",
+    "支出分攤預覽與只代墊提示",
+    "部分還款不先沖抵、收款雙重核對、結清狀態即時",
+    "個人預算與還款清楚分離",
+    "viewer撤權後移除編排與帳務入口"
+  ],
+  "tool_notes": [
+    "子代理原生及IAB能力受限/逾時，不能稱為三個獨立UI操作者",
+    "日期locator.fill在此CUA未輸入；改原生鍵盤分段成功，不列產品Bug",
+    "原始碼僅用來定位已實測元件，未修改產品"
+  ]
+}

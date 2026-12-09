@@ -1,0 +1,44 @@
+Browser tab: 4, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5174/guest/import".
+1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/guest/import
+	2 container root
+		3 link Description: 跳到主要內容, Value: 127.0.0.1:5174/guest/import#main
+		4 container
+			5 link Description: TripSync 首頁, Value: 127.0.0.1:5174/
+			6 container 主要導覽
+				12 link Description: 我的旅程, Value: 127.0.0.1:5174/trips
+				13 link Description: 帳號設定, Value: 127.0.0.1:5174/profile
+		14 container main
+			15 link Description: 回到自己的本機旅程, Value: 127.0.0.1:5174/guest
+			16 text 從自己的規劃，接續到私人帳號
+			17 heading 匯入自己的本機旅程, Value: 1
+				18 text 匯入自己的本機旅程
+			19 container
+				20 text 匯入到目前登入的帳號 ·  he-r2-owner-417f79ae@example.test
+			21 text 確認前請核對內容與帳號。完成後可邀請真正的旅伴，本機原稿也會保留。
+			22 container 匯入內容預覽
+				23 heading HE 自訂訪客兩日遊, Value: 2
+					24 text HE 自訂訪客兩日遊
+				25 container
+					26 text 台南  · 2026-12-14、2026-12-15 ·  Asia/Taipei
+				27 text 本機偏好與救援歷史不會匯入，私人旅程只先加入目前帳號。
+				28 container
+					29 heading 自己的收藏 · 1 個, Value: 3
+						30 text 自己的收藏 ·  1  個
+					31 content list
+						32 container
+							33 text HE 測試景點 A（虛構） 45  分鐘  · 有本人提供的座標
+				34 container
+					35 heading 每日安排 · 2 天, Value: 3
+						36 text 每日安排 ·  2  天
+					37 content list
+						38 container
+							39 text 12月14日 1  項安排 HE 測試景點 A（虛構）
+						40 container
+							41 text 12月15日 0  項安排 尚未安排行程，可於匯入後繼續規劃。
+				42 checkbox (settable, integer) Description: 確認以此帳號建立私人旅程, Value: 0
+				43 button (disabled) 確認匯入私人帳號
+				44 link Description: 取消並保留本機旅程, Value: 127.0.0.1:5174/guest
+		10 container
+			11 text TripSync 多人旅遊規劃
+
+The focused UI element is 1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/guest/import

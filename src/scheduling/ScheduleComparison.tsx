@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import type { ReactNode } from 'react'
 import { scheduleIssueText } from './itinerary-copy'
 import { formatPreferenceRate } from './PreferenceSummary'
 import { scheduleWeightPresets } from './schedule-preferences'
@@ -10,12 +11,14 @@ export function ScheduleComparison<T extends SchedulePreview>({
   required,
   disabled,
   pick,
+  actions,
 }: {
   options: readonly PreviewOption<T>[]
   active: T | null
   required: number
   disabled: boolean
   pick: (plan: T) => void
+  actions?: ReactNode
 }) {
   const heading = useId()
   const group = useId()
@@ -75,6 +78,15 @@ export function ScheduleComparison<T extends SchedulePreview>({
                     <dd>{evaluation.totalWait} 分鐘</dd>
                   </div>
                 </dl>
+                {active === proposal && actions && (
+                  <>
+                    <p role="status">已選 {scheduleWeightPresets[preset].label} · 尚未儲存</p>
+                    {!proposal.result.canApply && (
+                      <p role="alert">此草稿還有排程限制，請查看下方原因。</p>
+                    )}
+                    {actions}
+                  </>
+                )}
                 {unplaced.length > 0 && (
                   <details>
                     <summary>未排入 {unplaced.length} 站</summary>

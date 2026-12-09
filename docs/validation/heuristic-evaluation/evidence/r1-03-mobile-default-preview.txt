@@ -1,0 +1,391 @@
+Browser tab: 3, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5173/demo".
+0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5173/demo
+	1 container root
+		2 link Description: 跳到主要內容, Value: 127.0.0.1:5173/demo#main
+		3 container
+			4 link Description: TripSync 首頁, Value: 127.0.0.1:5173/
+			5 container 主要導覽
+				6 link Description: 登入, Value: 127.0.0.1:5173/login
+				7 link Description: 註冊, Value: 127.0.0.1:5173/register
+		11 container main
+			12 link Description: 回到首頁, Value: 127.0.0.1:5173/
+			13 container
+				14 text 台南 · 三天兩夜
+				15 heading 台南三天兩夜好友之旅, Value: 1
+					16 text 台南三天兩夜好友之旅
+				17 text 先照顧每個人的想去，再讓一天走得剛剛好。 虛構示範 · 免登入
+			18 text 五位旅伴、投票、訂位、住宿、消費與還款均為虛構；40 個景點名稱與座標有官方來源。停留、分類與金額為示範設定，營業時間及價格待確認。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。
+			19 text 只看總票數可能忽略少數偏好。先比較三種方案，再試第二天下雨救援，最後看看分帳及還款結果；所有指標均即時計算。
+			20 button (collapsed) 真實多人操作, Secondary Actions: Expand
+				21 text 真實多人操作
+			22 button 重設虛構示範, ID: demo-reset-open
+			23 container
+				24 text 體驗旅伴偏好
+				25 pop up button (collapsed, settable) 體驗旅伴偏好, Value: 小安（虛構） · 美食與人氣街區, Secondary Actions: Expand
+					26 menu
+						27 (selected) 小安（虛構） · 美食與人氣街區
+						28 小晴（虛構） · 古蹟與博物館
+						29 阿哲（虛構） · 購物與文創
+						30 小禾（虛構） · 自然與戶外，想去較遠的台江遊客中心
+						31 慢慢（虛構） · 悠閒散步與少移動
+			32 text 切換的是虛構角色，投票不會成為真實旅伴資料。
+			33 container 示範工作區
+				34 checkbox 每日行程, Value: 1
+				35 checkbox 景點收藏, Value: 0
+				36 checkbox 旅費分帳, Value: 0
+			37 container 示範每日行程
+				38 container 切換示範日期
+					39 checkbox 12月4日, Value: 1
+					40 checkbox 12月5日, Value: 0
+					41 checkbox 12月6日, Value: 0
+				42 text DAY  1  ·  台南
+				43 heading 今天，照著大家的步調走。, Value: 2
+					44 text 今天，照著大家的步調走。
+				45 button 智慧排程
+				46 button 行程救援
+				47 button 編輯示範行程
+					48 text 編輯
+					49 text 示範
+					50 text 行程
+				51 text 旅行前 → DAY 1：小安想吃、阿哲想買，小晴想看古蹟；小禾想去較遠的台江遊客中心。只看總票數可能漏掉自然派。試試智慧排程，比較三種行程方案與四法基準，看看每位旅伴的偏好滿足率。
+				52 button (collapsed) 調整排程候選 · 20／20, Secondary Actions: Expand
+					53 text 調整排程候選 · 
+					54 text 20
+					55 text ／20
+				113 container 示範智慧草稿
+					114 container 方案比較
+						115 heading 方案比較, Value: 4
+							116 text 方案比較
+						117 text 本次有 3 個符合限制的不同方案。
+						118 container 選擇要預覽的方案
+							119 text 選擇要預覽的方案
+							120 container
+								121 radio button (settable, integer) Description: 偏好均衡, Value: 1
+								122 definition list
+									123 container 最低／平均滿足率
+										124 text 最低／平均滿足率
+									125 container
+										126 text 30% ／ 44.1%
+									127 container 安排景點
+										128 text 安排景點
+									129 container
+										130 text 6  站
+									131 container 必去保留
+										132 text 必去保留
+									133 container
+										134 text 1 ／ 1
+									135 container 移動
+										136 text 移動
+									137 container
+										138 text 170  分鐘
+									139 container 等待
+										140 text 等待
+									141 container
+										142 text 20  分鐘
+								143 button (collapsed) 未排入 14 站, Secondary Actions: Expand
+									144 text 未排入 
+									145 text 14
+									146 text  站
+							147 container
+								148 radio button (settable, integer) Description: 少移動, Value: 0
+								149 definition list
+									150 container 最低／平均滿足率
+										151 text 最低／平均滿足率
+									152 container
+										153 text 0% ／ 46.1%
+									154 container 安排景點
+										155 text 安排景點
+									156 container
+										157 text 7  站
+									158 container 必去保留
+										159 text 必去保留
+									160 container
+										161 text 1 ／ 1
+									162 container 移動
+										163 text 移動
+									164 container
+										165 text 82  分鐘
+									166 container 等待
+										167 text 等待
+									168 container
+										169 text 20  分鐘
+								170 button (collapsed) 未排入 13 站, Secondary Actions: Expand
+									171 text 未排入 
+									172 text 13
+									173 text  站
+							174 container
+								175 radio button (settable, integer) Description: 多安排行程, Value: 0
+								176 definition list
+									177 container 最低／平均滿足率
+										178 text 最低／平均滿足率
+									179 container
+										180 text 0% ／ 50.7%
+									181 container 安排景點
+										182 text 安排景點
+									183 container
+										184 text 7  站
+									185 container 必去保留
+										186 text 必去保留
+									187 container
+										188 text 1 ／ 1
+									189 container 移動
+										190 text 移動
+									191 container
+										192 text 129  分鐘
+									193 container 等待
+										194 text 等待
+									195 container
+										196 text 24  分鐘
+								197 button (collapsed) 未排入 13 站, Secondary Actions: Expand
+									198 text 未排入 
+									199 text 13
+									200 text  站
+					201 container 行程前後比較
+						202 heading 行程前後比較, Value: 4
+							203 text 行程前後比較
+						204 container
+							205 text 原序為完整已存行程；草稿依最新輸入重新計算。未選候選的移除也會列出。僅預覽，尚未覆寫 示範 行程。
+						206 definition list
+							207 container 移動分鐘
+								208 text 移動分鐘
+							209 container
+								210 text 28  →  170 （ +142 ）
+							211 container 等待分鐘
+								212 text 等待分鐘
+							213 container
+								214 text 217  →  20 （ -197 ）
+							215 container 候選景點
+								216 text 候選景點
+							217 container
+								218 text 2  →  6 （ +4 ）
+							219 container 全部活動
+								220 text 全部活動
+							221 container
+								222 text 5  →  9 （ +4 ）
+							223 container 必去保留
+								224 text 必去保留
+							225 container
+								226 text 1  →  1 （ 0 ）
+							227 container 保留票數
+								228 text 保留票數
+							229 container
+								230 text 5  →  11 （ +6 ）
+							231 container 高票保留（至少 2 票）
+								232 text 高票保留（至少 2 票）
+							233 container
+								234 text 2  →  4 （ +2 ）
+							235 container 硬限制衝突
+								236 text 硬限制衝突
+							237 container
+								238 text 0  →  0 （ 0 ）
+						239 container 原序與草稿路線示意
+						240 container
+							241 text ┄ 原序 ━ 草稿
+						242 text 示意線不是道路導航，缺少座標的路段不繪製。
+						243 content list
+							244 container
+								245 text 好友抵達集合（虛構） 保留 原序： 第 1 站 · 09:00–09:15 草稿： 第 1 站 · 09:00–09:15
+							246 container
+								247 text 原林百貨 順序／時間調整 原序： 第 2 站 · 09:15–09:55 草稿： 第 7 站 · 15:09–15:49
+							248 container
+								249 text 午餐集合（虛構訂位） 順序／時間調整 原序： 第 3 站 · 12:00–13:00 草稿： 第 4 站 · 12:00–13:00
+							250 container
+								251 text 赤崁樓 順序／時間調整 原序： 第 4 站 · 13:14–14:14 草稿： 第 3 站 · 10:37–11:37
+							252 container
+								253 text 第一晚住宿入住（虛構，林百貨附近） 順序／時間調整 原序： 第 5 站 · 16:00–16:30 草稿： 第 8 站 · 16:00–16:30
+							254 container
+								255 text 海安路藝術街 新增 原序： 未安排 草稿： 第 2 站 · 09:27–10:27
+							256 container
+								257 text 國定古蹟臺南地方法院(司法博物館) 新增 原序： 未安排 草稿： 第 5 站 · 13:10–14:10
+							258 container
+								259 text 孔廟文化園區「臺南孔子廟」 新增 原序： 未安排 草稿： 第 6 站 · 14:20–15:00
+							260 container
+								261 text 台江國家公園管理處遊客中心暨行政中心園區 新增 原序： 未安排 草稿： 第 9 站 · 18:15–18:35
+					389 button (collapsed) 四法比較與方法說明, Secondary Actions: Expand
+						390 text 四法比較與方法說明
+					264 heading 草稿預覽, Value: 4
+						265 text 草稿預覽
+					266 container 團體公平性
+						267 heading 團體公平性, Value: 4
+							268 text 團體公平性
+						269 definition list
+							270 container 團體最低偏好滿足率
+								271 text 團體最低偏好滿足率
+							272 text 30%
+							273 container 團體平均偏好滿足率
+								274 text 團體平均偏好滿足率
+							275 text 44.1%
+							276 container 我的偏好滿足率
+								277 text 我的偏好滿足率
+							278 text 57.1%
+						279 container
+							280 text 已涵蓋  11 ／ 27 筆本機偏好。 評分同時考量最低滿足率、景點價值、移動與等待。
+						391 button (collapsed) 偏好滿足率與資料存取, Secondary Actions: Expand
+							392 text 偏好滿足率與資料存取
+					283 container
+						284 text 移動  170  分鐘 · 等待  20  分鐘 ·  9  項安排
+					285 container
+						286 text 局部搜尋採用  1  輪調整。 未找到更好的鄰近安排。
+					287 button (collapsed) 查看搜尋調整, Secondary Actions: Expand
+						288 text 查看搜尋調整
+					289 content list 智慧草稿時間軸
+						290 container
+							291 text 09:00 – 09:15 好友抵達集合（虛構） 固定活動 抵達  09:00  · 估算交通 0 分鐘 · 直線 0.0 公里
+						292 container
+							293 text 09:27 – 10:27 海安路藝術街 抵達  09:27  · 估算交通 12 分鐘 · 直線 0.4 公里 2  張有效票 · 初次插入得分  0.035 營業時間待確認。
+						294 container
+							295 text 10:37 – 11:37 赤崁樓 抵達  10:37  · 估算交通 10 分鐘 · 直線 0.3 公里 2  張有效票 · 初次插入得分  0.016 營業時間待確認。
+						296 container
+							297 text 12:00 – 13:00 午餐集合（虛構訂位） 固定活動 抵達  11:51  · 估算交通 14 分鐘 · 直線 0.5 公里  · 等待 9 分鐘
+						298 container
+							299 text 13:10 – 14:10 國定古蹟臺南地方法院(司法博物館) 抵達  13:10  · 估算交通 10 分鐘 · 直線 0.3 公里 1  張有效票 · 初次插入得分  0.069 營業時間待確認。
+						300 container
+							301 text 14:20 – 15:00 孔廟文化園區「臺南孔子廟」 抵達  14:20  · 估算交通 10 分鐘 · 直線 0.3 公里 2  張有效票 · 初次插入得分  0.054 營業時間待確認。
+						302 container
+							303 text 15:09 – 15:49 原林百貨 抵達  15:09  · 估算交通 9 分鐘 · 直線 0.3 公里 3  張有效票 · 初次插入得分  0.023 營業時間待確認。
+						304 container
+							305 text 16:00 – 16:30 第一晚住宿入住（虛構，林百貨附近） 固定活動 抵達  15:49  · 估算交通 0 分鐘 · 直線 0.0 公里  · 等待 11 分鐘
+						306 container
+							307 text 18:15 – 18:35 台江國家公園管理處遊客中心暨行政中心園區 抵達  18:15  · 估算交通 105 分鐘 · 直線 6.6 公里 1  張有效票 · 初次插入得分  0.04 營業時間待確認。
+					308 heading 未排入本次草稿, Value: 4
+						309 text 未排入本次草稿
+					310 content list
+						311 container
+							312 text 四草綠色隧道
+							313 content list
+								314 text 四草綠色隧道 → 好友抵達集合（虛構） · 時間重疊。
+								315 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						316 container
+							317 text 神農街
+							318 content list
+								319 text 神農街 → 好友抵達集合（虛構） · 時間重疊。
+								320 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						321 container
+							322 text 花園夜市
+							323 content list
+								324 text 花園夜市 → 好友抵達集合（虛構） · 時間重疊。
+								325 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						326 container
+							327 text 普濟殿
+							328 content list
+								329 text 普濟殿 → 好友抵達集合（虛構） · 時間重疊。
+								330 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						331 container
+							332 text 兌悅門
+							333 content list
+								334 text 兌悅門 → 好友抵達集合（虛構） · 時間重疊。
+								335 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						336 container
+							337 text 水仙宮
+							338 content list
+								339 text 水仙宮 → 好友抵達集合（虛構） · 時間重疊。
+								340 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						341 container
+							342 text 風神廟
+							343 content list
+								344 text 風神廟 → 好友抵達集合（虛構） · 時間重疊。
+								345 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						346 container
+							347 text 藍晒圖文創園區
+							348 content list
+								349 text 藍晒圖文創園區 → 好友抵達集合（虛構） · 時間重疊。
+								350 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						351 container
+							352 text 原臺南愛國婦人會館
+							353 content list
+								354 text 原臺南愛國婦人會館 → 好友抵達集合（虛構） · 時間重疊。
+								355 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						356 container
+							357 text 原台南合同廳舍(消防史料館)
+							358 content list
+								359 text 原台南合同廳舍(消防史料館) → 好友抵達集合（虛構） · 時間重疊。
+								360 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						361 container
+							362 text 吳園(原台南公會堂)
+							363 content list
+								364 text 吳園(原台南公會堂) → 好友抵達集合（虛構） · 時間重疊。
+								365 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						366 container
+							367 text 台南文化創意產業園區
+							368 content list
+								369 text 台南文化創意產業園區 → 好友抵達集合（虛構） · 時間重疊。
+								370 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						371 container
+							372 text 知事官邸生活館
+							373 content list
+								374 text 知事官邸生活館 → 好友抵達集合（虛構） · 時間重疊。
+								375 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+						376 container
+							377 text 延平郡王祠
+							378 content list
+								379 text 延平郡王祠 → 好友抵達集合（虛構） · 時間重疊。
+								380 text 台江國家公園管理處遊客中心暨行政中心園區 · 超出當天可用時間。
+					381 button 套用示範草稿
+						382 text 套用
+						383 text 示範
+						384 text 草稿
+					385 button 關閉示範草稿
+						386 text 關閉
+						387 text 示範
+						388 text 草稿
+				56 checkbox 查看行程地圖, Value: 0
+				57 content list 示範當日時間軸
+					58 container demo-stop-demo-meet-0
+						59 text 1
+						60 container
+							61 text 09:00 – 09:15
+						62 heading 好友抵達集合（虛構）, Value: 3
+							63 text 好友抵達集合（虛構）
+						64 container
+							65 text 固定活動  · 移動  0 分鐘 · 等待  0  分鐘
+						66 button 在地圖查看 好友抵達集合（虛構）
+							67 text 在地圖查看 
+							68 text 好友抵達集合（虛構）
+					69 container demo-stop-demo-visit-0-demo-place-739
+						70 text 2
+						71 container
+							72 text 09:15 – 09:55
+						73 heading 原林百貨, Value: 3
+							74 text 原林百貨
+						75 container
+							76 text 景點停留  · 移動  0 分鐘 · 等待  0  分鐘
+						77 button 在地圖查看 原林百貨
+							78 text 在地圖查看 
+							79 text 原林百貨
+					80 container demo-stop-demo-lunch
+						81 text 3
+						82 container
+							83 text 12:00 – 13:00
+						84 heading 午餐集合（虛構訂位）, Value: 3
+							85 text 午餐集合（虛構訂位）
+						86 container
+							87 text 固定活動  · 移動  0 分鐘 · 等待  125  分鐘
+						88 button 在地圖查看 午餐集合（虛構訂位）
+							89 text 在地圖查看 
+							90 text 午餐集合（虛構訂位）
+					91 container demo-stop-demo-visit-0-demo-place-674
+						92 text 4
+						93 container
+							94 text 13:14 – 14:14
+						95 heading 赤崁樓, Value: 3
+							96 text 赤崁樓
+						97 container
+							98 text 景點停留  · 移動  14 分鐘 · 等待  0  分鐘
+						99 button 在地圖查看 赤崁樓
+							100 text 在地圖查看 
+							101 text 赤崁樓
+					102 container demo-stop-demo-stay-0
+						103 text 5
+						104 container
+							105 text 16:00 – 16:30
+						106 heading 第一晚住宿入住（虛構，林百貨附近）, Value: 3
+							107 text 第一晚住宿入住（虛構，林百貨附近）
+						108 container
+							109 text 固定活動  · 移動  14 分鐘 · 等待  92  分鐘
+						110 button 在地圖查看 第一晚住宿入住（虛構，林百貨附近）
+							111 text 在地圖查看 
+							112 text 第一晚住宿入住（虛構，林百貨附近）
+		9 container
+			10 text TripSync 多人旅遊規劃
+
+The focused UI element is 391 button (collapsed) 偏好滿足率與資料存取, Secondary Actions: Expand

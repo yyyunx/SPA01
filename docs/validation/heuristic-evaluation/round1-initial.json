@@ -1,0 +1,27 @@
+{
+  "round": 1,
+  "evaluator": "AI he_round1",
+  "date": "2026-12-09",
+  "commit": "03424bf",
+  "origin": "http://127.0.0.1:5173",
+  "roles": [
+    "第一次使用的新手",
+    "每天使用的熟手"
+  ],
+  "status": "blocked_before_product_observation",
+  "skillRead": "C:/Users/User/.codex/skills/heuristic-evaluation/SKILL.md",
+  "productTasksObserved": [],
+  "findings": [],
+  "findingCountMeaning": "尚無實測資料，不代表沒有問題",
+  "toolLimitations": [
+    "iab unavailable and browser inventory empty in child agent",
+    "native Chrome getApp timed out after approximately 515 seconds with expired continuation",
+    "Reset child runtime during exclusive CUA slot; iab still unavailable in 2.17 seconds"
+  ],
+  "evidence": [
+    "evidence/r1-tool-limitations.md"
+  ],
+  "nativeInputPerformed": false,
+  "productionDataTouched": false,
+  "productCodeModified": false
+}

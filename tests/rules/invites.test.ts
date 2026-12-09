@@ -57,6 +57,51 @@ function redeemBatch(db: Firestore, id: string, uid: string, role = 'viewer') {
 }
 
 describe('一次性邀請', () => {
+  it('摘要只對登入的有效連結持有人開放，限制欄位及內容，撤銷後收回', async () => {
+    const { id, owner, tripData, ownerData, complete } = privateTripFixture()
+    await complete()
+    const invite = doc(owner, 'trips', id, 'invites', token)
+    const preview = doc(owner, 'trips', id, 'invitePreviews', token)
+    const { name, destination, startDay, endDay } = tripData
+    const summary = { name, destination, startDay, endDay, inviterName: ownerData.displayName }
+    await expect(setDoc(preview, summary)).rejects.toMatchObject({ code: 'permission-denied' })
+    await expect(
+      writeBatch(owner)
+        .set(invite, available)
+        .set(preview, { ...summary, email: 'private@example.test' })
+        .commit(),
+    ).rejects.toMatchObject({ code: 'permission-denied' })
+    await expect(
+      writeBatch(owner)
+        .set(invite, available)
+        .set(preview, { ...summary, name: '錯誤旅程' })
+        .commit(),
+    ).rejects.toMatchObject({ code: 'permission-denied' })
+    await writeBatch(owner).set(invite, available).set(preview, summary).commit()
+    const guest = asUser(crypto.randomUUID())
+    const guestPreview = doc(guest, 'trips', id, 'invitePreviews', token)
+    expect((await getDocFromServer(guestPreview)).data()).toEqual(summary)
+    for (const reference of [
+      doc(asUser(), 'trips', id, 'invitePreviews', token),
+      doc(guest, 'trips', id, 'invitePreviews', 'b'.repeat(48)),
+      doc(guest, 'trips', id),
+    ]) {
+      await expect(getDocFromServer(reference)).rejects.toMatchObject({
+        code: 'permission-denied',
+      })
+    }
+    await expect(
+      getDocsFromServer(collection(guest, 'trips', id, 'invitePreviews')),
+    ).rejects.toMatchObject({ code: 'permission-denied' })
+    await expect(updateDoc(preview, { name: '不同旅程' })).rejects.toMatchObject({
+      code: 'permission-denied',
+    })
+    await updateDoc(invite, { state: 'revoked', resolvedAt: serverTimestamp() })
+    await expect(getDocFromServer(guestPreview)).rejects.toMatchObject({
+      code: 'permission-denied',
+    })
+  })
+
   it('擁有者可發出邀請，登入持有人只可精確讀取，匿名及掃列被拒', async () => {
     const { id, owner, invite } = await invitedTrip()
     const guest = asUser(crypto.randomUUID())

@@ -166,12 +166,12 @@ test('本機六類救援可預覽套用，日程歷史原子保存、拒絕舊�
   await rescue.getByLabel('發生事件', { exact: true }).selectOption('delay')
   await rescue.getByLabel('延誤後可用時間', { exact: true }).fill('10:00')
   await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
-  await expect(rescue.getByText(/重排錨點 10:00/u)).toBeVisible()
+  await expect(rescue.getByText(/重排起點 10:00/u)).toBeVisible()
   await rescue.getByLabel('發生事件', { exact: true }).selectOption('early-finish')
   await rescue.getByLabel('目前時間', { exact: true }).fill('11:10')
   await rescue.getByLabel('實際結束時間', { exact: true }).fill('11:05')
   await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
-  await expect(rescue.getByText(/重排錨點 11:05/u)).toBeVisible()
+  await expect(rescue.getByText(/重排起點 11:05/u)).toBeVisible()
   await expect(rescue.getByRole('list', { name: '剩餘行程' })).toContainText(
     '12:00–12:30 · 已訂午餐',
   )

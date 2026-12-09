@@ -477,6 +477,17 @@ service cloud.firestore {
         && data.createdAt is timestamp && request.time < data.createdAt + duration.value(7, 'd');
     }
 
+    function validInvitePreview(tripId, token) {
+      let trip = get(tripPath(tripId)).data;
+      let invite = invitePath(tripId, token);
+      let preview = request.resource.data;
+      return preview.keys().hasOnly(['name', 'destination', 'startDay', 'endDay', 'inviterName'])
+        && preview.name == trip.name && preview.destination == trip.destination
+        && preview.startDay == trip.startDay && preview.endDay == trip.endDay
+        && preview.inviterName == get(tripMemberPath(tripId, request.auth.uid)).data.displayName
+        && !exists(invite) && canRedeemInvite(getAfter(invite).data);
+    }
+
     function invitationTransition(before, after, state) {
       return after.diff(before).affectedKeys().hasOnly(['state', 'resolvedAt'])
         && before.state == 'available' && after.state == state && after.resolvedAt == request.time;
@@ -1258,6 +1269,14 @@ service cloud.firestore {
           || (invitationTransition(resource.data, request.resource.data, 'used')
             && validNewJoin(tripId, request.auth.uid, token) && joinVersionBump(tripId, request.auth.uid))
         );
+      }
+
+      match /invitePreviews/{token} {
+        allow get: if authenticatedTraveler() && validInviteToken(token)
+          && get(tripPath(tripId)).data.status == 'active'
+          && canRedeemInvite(get(invitePath(tripId, token)).data);
+        allow create: if isTripOwner(tripId) && tripWritable(tripId)
+          && validInviteToken(token) && validInvitePreview(tripId, token);
       }
 
       match /joinEvidence/{uid} {

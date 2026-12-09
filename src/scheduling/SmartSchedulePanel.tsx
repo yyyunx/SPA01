@@ -261,6 +261,32 @@ export function SmartSchedulePanel({
           required={inputs?.candidates.filter(({ required }) => required).length ?? 0}
           disabled={applying}
           pick={setProposal}
+          actions={
+            <div className="trip-actions" role="group" aria-label="智慧草稿操作">
+              <button
+                className="button button-primary"
+                type="button"
+                disabled={
+                  !proposal?.result.canApply ||
+                  !connected ||
+                  Boolean(staleDay) ||
+                  expired ||
+                  applying
+                }
+                onClick={() => void apply()}
+              >
+                {applying ? '正在套用…' : '套用到共用行程'}
+              </button>
+              <button
+                className="button button-outlined"
+                type="button"
+                disabled={applying}
+                onClick={dismiss}
+              >
+                關閉方案預覽
+              </button>
+            </div>
+          }
         />
       )}
       {proposal && (
@@ -279,16 +305,6 @@ export function SmartSchedulePanel({
             </>
           )}
           <SmartScheduleSummary proposal={proposal} />
-          <button
-            className="button button-primary"
-            type="button"
-            disabled={
-              !proposal.result.canApply || !connected || Boolean(staleDay) || expired || applying
-            }
-            onClick={() => void apply()}
-          >
-            {applying ? '正在套用…' : '套用到共用行程'}
-          </button>
         </>
       )}
     </section>

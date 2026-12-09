@@ -1,0 +1,29 @@
+{
+  "round": "R1",
+  "operator": "root, real IAB browser; independent evidence review by he_round1",
+  "status": "observed_public_demo_core; partial_rescue_and_responsive",
+  "tasks_observed": [
+    "首頁與唯一旗艦示範入口",
+    "三方案、四法、前後比較與公平性說明",
+    "切換少移動方案並套用本機草稿",
+    "375px預覽操作距離及無水平溢出",
+    "延誤、休館、取消、下雨、交通增加的成功預覽",
+    "提前結束不合法時間錯誤",
+    "交通45分鐘救援套用後時間軸更新",
+    "地圖載入、時間軸定位標記、標記返回時間軸焦點",
+    "搜尋景點、投票後0→1及撤回入口",
+    "無搜尋結果提示"
+  ],
+  "not_verified": [
+    "提前結束有效時間成功預覽",
+    "本機救援歷史讀回",
+    "所有角色逐一重跑所有公開流程",
+    "真實手機觸控及Safari",
+    "Demo重設確認與復原"
+  ],
+  "evidence": "evidence/r1-*",
+  "notes": [
+    "r1-06b-rescue-early-valid.txt檔名不代表通過，實際是錯誤訊息；保留原始證據",
+    "時間欄位CUA輸入不穩定，未歸因為產品Bug"
+  ]
+}

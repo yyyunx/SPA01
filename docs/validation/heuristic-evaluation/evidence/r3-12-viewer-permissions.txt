@@ -1,0 +1,40 @@
+Browser tab: 2, Title: "TripSync｜多人旅遊規劃", URL: "http://localhost:5175/trips/2qcpvO6Hn9Z2OE6e5WKp".
+1 AXWebArea TripSync｜多人旅遊規劃, URL: localhost:5175/trips/2qcpvO6Hn9Z2OE6e5WKp
+	2 container root
+		3 link Description: 跳到主要內容, Value: localhost:5175/trips/2qcpvO6Hn9Z2OE6e5WKp#main
+		4 container
+			5 link Description: TripSync 首頁, Value: localhost:5175/
+			6 container 主要導覽
+				12 link Description: 我的旅程, Value: localhost:5175/trips
+				13 link Description: 帳號設定, Value: localhost:5175/profile
+		14 container main
+			15 link Description: 所有旅程, Value: localhost:5175/trips
+			16 container HE 三天兩夜隔離評估
+				17 text 台南
+				18 heading HE 三天兩夜隔離評估, Value: 1, ID: trip-title
+					19 text HE 三天兩夜隔離評估
+				20 container
+					21 text 2026-12-12 至 2026-12-14 Asia/Taipei
+				22 container 目前角色
+					23 text 檢視者
+				24 button 查看成員, ID: open-trip-members
+				25 button 退出旅程, ID: trip-membership-action
+			26 container 旅程工作區
+				27 checkbox 每日行程, Value: 1
+				28 checkbox 景點收藏, Value: 0
+			29 container 旅行日期
+				30 container 切換日期
+					31 checkbox 12月12日, Value: 1
+					32 checkbox 12月13日, Value: 0
+					33 checkbox 12月14日, Value: 0
+				34 container 12月12日的行程
+					35 container
+						36 text Asia/Taipei
+						37 heading 12月12日的行程, Value: 2, ID: itinerary-day-heading
+							38 text 12月12日 的行程
+					39 button (collapsed) 救援歷史, Secondary Actions: Expand
+					40 text 這天還沒有行程項目。
+		10 container
+			11 text TripSync 多人旅遊規劃
+
+The focused UI element is 18 heading HE 三天兩夜隔離評估, Value: 1, ID: trip-title

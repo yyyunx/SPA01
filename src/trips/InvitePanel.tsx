@@ -4,6 +4,7 @@ import { getTripFirestore } from '../lib/firestore'
 import {
   invitationUrl,
   inviteRoleName,
+  inviteRoleDescription,
   inviteStateName,
   InviteUnavailableError,
   issueInvitation,
@@ -97,6 +98,7 @@ export function InvitePanel({
         邀請角色
         <select
           ref={roleControl}
+          aria-describedby="invite-role-description"
           value={role}
           onChange={(event) => setRole(event.target.value as InviteRole)}
           disabled={busy || !canWrite}
@@ -105,6 +107,8 @@ export function InvitePanel({
           <option value="viewer">檢視者</option>
         </select>
       </label>
+      <p id="invite-role-description">{inviteRoleDescription[role]}</p>
+      <p>加入前可看到旅程名稱、目的地、日期及擁有者暱稱。請只分享給預定旅伴。</p>
       <div className="trip-actions">
         <button
           className="button button-primary"

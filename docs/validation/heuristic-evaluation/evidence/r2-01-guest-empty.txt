@@ -1,0 +1,32 @@
+Browser tab: 4, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5174/guest".
+0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/guest
+	1 container root
+		2 link Description: 跳到主要內容, Value: 127.0.0.1:5174/guest#main
+		3 container
+			4 link Description: TripSync 首頁, Value: 127.0.0.1:5174/
+			5 container 主要導覽
+				6 link Description: 登入, Value: 127.0.0.1:5174/login
+				7 link Description: 註冊, Value: 127.0.0.1:5174/register
+		44 container main
+			45 link Description: 回到首頁, Value: 127.0.0.1:5174/
+			46 text 自己的資料 · 先規劃，再決定是否登入
+			47 container
+				48 heading HE 自訂訪客兩日遊, Value: 1
+					49 text HE 自訂訪客兩日遊
+				50 text 台南  ·  Asia/Taipei 這份旅程從空白開始，只記錄你自行輸入的資料。 資料保存在此分頁，重新整理可續用。關閉分頁或清除網站資料可能失去本機內容。
+				51 link Description: 登入並預覽匯入, Value: 127.0.0.1:5174/guest/import
+				52 container 本機旅程工作區
+					53 checkbox 景點收藏, Value: 1
+					54 checkbox 每日行程, Value: 0
+				55 container 本機景點收藏
+					56 heading 自己的景點，自己的選擇, Value: 2
+						57 text 自己的景點，自己的選擇
+					58 text 座標及營業資訊由你自行輸入；留白會標示待確認，不會自動補造。
+					59 button 新增景點
+					60 text 尚未收藏景點，先加入自己想去的地方。
+					61 text 本人偏好只表示你在此分頁自行記錄的選擇，不代表其他旅伴已投票。
+					62 content list 本機景點收藏
+		42 container
+			43 text TripSync 多人旅遊規劃
+
+The focused UI element is 0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/guest

@@ -73,10 +73,7 @@ test('兩位旅伴可記帳並處理更正競爭，失權清除帳務且歷史�
   request,
 }, testInfo) => {
   test.setTimeout(90000)
-  const [owner, editor] = await Promise.all([
-    createAccount(request),
-    createAccount(request),
-  ])
+  const [owner, editor] = await Promise.all([createAccount(request), createAccount(request)])
   await page.goto('/trips')
   await loginAs(page, owner)
   await page.getByRole('button', { name: '建立旅程', exact: true }).click()
@@ -105,8 +102,8 @@ test('兩位旅伴可記帳並處理更正競爭，失權清除帳務且歷史�
     await page.getByRole('button', { name: '新增支出', exact: true }).click()
     await page.getByLabel('支出名稱', { exact: true }).fill('純代墊午餐')
     await page.getByLabel('支出金額', { exact: true }).fill('1.00')
-    await page.getByRole('checkbox', { name: '旅程擁有者', exact: true }).uncheck()
-    await page.getByRole('checkbox', { name: '旅伴', exact: true }).check()
+    await page.getByRole('checkbox', { name: /^旅程擁有者 · [0-9A-Z]{13}$/u }).uncheck()
+    await page.getByRole('checkbox', { name: /^旅伴 · [0-9A-Z]{13}$/u }).check()
     await expect(page.getByText('付款人僅代墊，未參與分攤。', { exact: true })).toBeVisible()
     await page.screenshot({
       path: '.scratch/t13-' + testInfo.project.name + '-preview.png',
@@ -123,7 +120,7 @@ test('兩位旅伴可記帳並處理更正競爭，失權清除帳務且歷史�
       screen.getByRole('region', { name: '旅費摘要', exact: true })
     await expect(
       summary(peer).getByRole('list', { name: '建議轉帳', exact: true }),
-    ).toContainText('旅伴 → 旅程擁有者')
+    ).toContainText(/旅伴 · [0-9A-Z]{13} → 旅程擁有者 · [0-9A-Z]{13}/u)
     await expect(
       summary(peer).getByRole('list', { name: '建議轉帳', exact: true }),
     ).toContainText('TWD 1.00')
@@ -171,11 +168,11 @@ test('兩位旅伴可記帳並處理更正競爭，失權清除帳務且歷史�
         .filter({ hasText: '交通' }),
     ).toContainText('TWD 3.50')
     await page.getByRole('button', { name: '管理成員', exact: true }).click()
-    await page.getByLabel('旅伴的角色', { exact: true }).selectOption('viewer')
+    await page.getByLabel(/^旅伴 · [0-9A-Z]{13}的角色$/u).selectOption('viewer')
     await expect(peer.getByText('目前無權查看帳務。', { exact: true })).toBeVisible()
     await expect(peer.getByRole('list', { name: '支出紀錄' })).toHaveCount(0)
     await expect(peer.getByRole('region', { name: '旅費摘要', exact: true })).toHaveCount(0)
-    await page.getByRole('button', { name: '移除旅伴', exact: true }).click()
+    await page.getByRole('button', { name: /^移除 旅伴 · [0-9A-Z]{13}$/u }).click()
     await page.getByRole('button', { name: '確認移除', exact: true }).click()
     await expect(peer.getByRole('heading', { name: '旅程存取已結束' })).toBeVisible()
     await page.getByRole('button', { name: '關閉成員管理', exact: true }).click()
@@ -183,13 +180,13 @@ test('兩位旅伴可記帳並處理更正競爭，失權清除帳務且歷史�
       .getByRole('button', { name: '更正支出', exact: true })
       .click()
     await expect(
-      page.getByRole('checkbox', { name: '旅伴（已離團）', exact: true }),
+      page.getByRole('checkbox', { name: /^旅伴 · [0-9A-Z]{13}（已離團）$/u }),
     ).toBeChecked()
     await page.getByLabel('支出金額', { exact: true }).fill('1.25')
     await page.getByRole('button', { name: '儲存支出', exact: true }).click()
     await expect(receipt(page, '純代墊午餐')).toContainText('TWD 1.25')
     await receipt(page, '純代墊午餐').getByText('查看 1 位旅伴的分攤', { exact: true }).click()
-    await expect(receipt(page, '純代墊午餐')).toContainText('旅伴 · TWD 1.25')
+    await expect(receipt(page, '純代墊午餐')).toContainText(/旅伴 · [0-9A-Z]{13} · TWD 1\.25/u)
   } finally {
     await otherBrowser.close()
   }

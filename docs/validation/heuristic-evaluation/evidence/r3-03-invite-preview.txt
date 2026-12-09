@@ -1,0 +1,21 @@
+Browser tab: 2, Title: "TripSync｜多人旅遊規劃", URL: "http://localhost:5175/invite/2qcpvO6Hn9Z2OE6e5WKp/[TEST_TOKEN_REDACTED]".
+0 AXWebArea TripSync｜多人旅遊規劃, URL: localhost:5175/invite/2qcpvO6Hn9Z2OE6e5WKp/[TEST_TOKEN_REDACTED]
+	1 container root
+		2 link Description: 跳到主要內容, Value: localhost:5175/invite/2qcpvO6Hn9Z2OE6e5WKp/[TEST_TOKEN_REDACTED]#main
+		3 container
+			4 link Description: TripSync 首頁, Value: localhost:5175/
+			5 container 主要導覽
+				6 link Description: 登入, Value: localhost:5175/login
+				7 link Description: 註冊, Value: localhost:5175/register
+		11 container 旅程邀請
+			12 link Description: TripSync 首頁, Value: localhost:5175/
+			13 heading 旅程邀請, Value: 1, ID: account-title
+				14 text 旅程邀請
+			15 container
+				16 text 你將以  編輯者  身分加入。
+			17 button 確認加入旅程
+			18 link Description: 返回我的旅程, Value: localhost:5175/trips
+		9 container
+			10 text TripSync 多人旅遊規劃
+
+The focused UI element is 0 AXWebArea TripSync｜多人旅遊規劃, URL: localhost:5175/invite/2qcpvO6Hn9Z2OE6e5WKp/[TEST_TOKEN_REDACTED]

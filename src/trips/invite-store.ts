@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore'
 import type { DocumentData, Firestore } from 'firebase/firestore'
 import { readMemberSummary } from '../account/profile-store'
-import { getTrip } from './trip-store'
+import { decodeTrip, getTrip } from './trip-store'
 
 export type InviteRole = 'editor' | 'viewer'
 export type InviteState = 'available' | 'expired' | 'used' | 'revoked'
@@ -28,6 +28,10 @@ export interface Invitation {
 
 const inviteLifetimeMilliseconds = 7 * 24 * 60 * 60 * 1000
 export const inviteRoleName: Record<InviteRole, string> = { editor: '編輯者', viewer: '檢視者' }
+export const inviteRoleDescription: Record<InviteRole, string> = {
+  editor: '可編排行程、新增景點、投票及使用分帳。邀請及成員管理由擁有者處理。',
+  viewer: '可查看行程、景點與共用票數。編排、投票及帳務功能僅供有編輯權限的成員使用。',
+}
 export const inviteStateName: Record<InviteState, string> = {
   available: '可使用',
   expired: '邀請已過期',
@@ -86,6 +90,27 @@ export async function getInvitation(db: Firestore, tripId: string, token: string
   }
 }
 
+export async function getInvitationPreview(db: Firestore, tripId: string, token: string) {
+  const snapshot = await getDocFromServer(doc(db, 'trips', tripId, 'invitePreviews', token))
+  if (!snapshot.exists()) return null
+  const { name, destination, startDay, endDay, inviterName } = snapshot.data()
+  if (
+    typeof name !== 'string' ||
+    typeof destination !== 'string' ||
+    typeof inviterName !== 'string' ||
+    !Number.isInteger(startDay) ||
+    !Number.isInteger(endDay)
+  )
+    throw new InviteUnavailableError('邀請摘要資料無效。')
+  return {
+    name,
+    destination,
+    startDay: startDay as number,
+    endDay: endDay as number,
+    inviterName,
+  }
+}
+
 export function newInvitationToken() {
   const random = crypto.getRandomValues(new Uint8Array(24))
   return Array.from(random, (byte) => byte.toString(16).padStart(2, '0')).join('')
@@ -97,7 +122,8 @@ export async function issueInvitation(
   role: InviteRole,
   token: string,
 ) {
-  const reference = doc(db, 'trips', tripId, 'invites', token)
+  const root = doc(db, 'trips', tripId)
+  const reference = doc(root, 'invites', token)
   await runTransaction(db, async (transaction) => {
     const existing = await transaction.get(reference)
     if (existing.exists()) {
@@ -106,7 +132,20 @@ export async function issueInvitation(
       throw new InviteUnavailableError('原先的邀請已變更，請重新產生連結。')
     }
 
+    const tripSnapshot = await transaction.get(root)
+    const { ownerId, name, destination, startDay, endDay } = decodeTrip(
+      tripId,
+      tripSnapshot.data() ?? {},
+    )
+    const inviter = await transaction.get(doc(root, 'tripMembers', ownerId))
     transaction.set(reference, { role, state: 'available', createdAt: serverTimestamp() })
+    transaction.set(doc(root, 'invitePreviews', token), {
+      name,
+      destination,
+      startDay,
+      endDay,
+      inviterName: inviter.data()?.displayName,
+    })
   })
 }
 

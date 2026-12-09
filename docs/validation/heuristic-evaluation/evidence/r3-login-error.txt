@@ -1,0 +1,3 @@
+Browser tab: 1, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5175/login".
+There has been no change in the accessibility tree.
+The focused UI element is 0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5175/login

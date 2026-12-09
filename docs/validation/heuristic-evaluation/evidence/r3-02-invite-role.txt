@@ -1,0 +1,53 @@
+Browser tab: 1, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5175/trips/2qcpvO6Hn9Z2OE6e5WKp".
+1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5175/trips/2qcpvO6Hn9Z2OE6e5WKp
+	2 container root
+		3 link Description: 跳到主要內容, Value: 127.0.0.1:5175/trips/2qcpvO6Hn9Z2OE6e5WKp#main
+		4 container
+			5 link Description: TripSync 首頁, Value: 127.0.0.1:5175/
+			6 container 主要導覽
+				12 link Description: 我的旅程, Value: 127.0.0.1:5175/trips
+				13 link Description: 帳號設定, Value: 127.0.0.1:5175/profile
+		14 container main
+			15 link Description: 所有旅程, Value: 127.0.0.1:5175/trips
+			16 container HE 三天兩夜隔離評估
+				17 text 台南
+				18 heading HE 三天兩夜隔離評估, Value: 1, ID: trip-title
+					19 text HE 三天兩夜隔離評估
+				20 container
+					21 text 2026-12-12 至 2026-12-14 Asia/Taipei
+				22 container 目前角色
+					23 text 擁有者
+			46 container 邀請旅伴
+				47 heading 邀請旅伴, Value: 2, ID: invite-panel-title
+					48 text 邀請旅伴
+				49 text 連結有效 7 天，可由一個登入帳號（持有此連結即可加入，請只交給預定旅伴）使用。
+				50 container
+					51 text 邀請角色
+					52 pop up button (collapsed, settable) 邀請角色, Value: 編輯者, Secondary Actions: Expand
+						53 menu
+							54 (selected) 編輯者
+							55 檢視者
+				56 button 產生一次性連結
+				57 button 關閉邀請
+			28 container 旅程工作區
+				29 checkbox 每日行程, Value: 1
+				30 checkbox 景點收藏, Value: 0
+				31 checkbox 旅費分帳, Value: 0
+			32 container 旅行日期
+				33 container 切換日期
+					34 checkbox 12月12日, Value: 1
+					35 checkbox 12月13日, Value: 0
+					36 checkbox 12月14日, Value: 0
+				37 container 12月12日的行程
+					38 container
+						39 text Asia/Taipei
+						40 heading 12月12日的行程, Value: 2, ID: itinerary-day-heading
+							41 text 12月12日 的行程
+						42 button 編輯當日行程
+						43 button (collapsed) 智慧排程, Secondary Actions: Expand
+					44 button (collapsed) 救援歷史, Secondary Actions: Expand
+					45 text 這天還沒有行程項目。
+		10 container
+			11 text TripSync 多人旅遊規劃
+
+The focused UI element is 52 pop up button (collapsed, settable) 邀請角色, Value: 編輯者, Secondary Actions: Expand

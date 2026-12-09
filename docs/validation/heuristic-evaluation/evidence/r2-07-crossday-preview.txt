@@ -1,0 +1,98 @@
+Browser tab: 4, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5174/trips/BhztBwd4nPNhpuydkXLD".
+1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/trips/BhztBwd4nPNhpuydkXLD
+	2 container root
+		3 link Description: 跳到主要內容, Value: 127.0.0.1:5174/trips/BhztBwd4nPNhpuydkXLD#main
+		4 container
+			5 link Description: TripSync 首頁, Value: 127.0.0.1:5174/
+			6 container 主要導覽
+				12 link Description: 我的旅程, Value: 127.0.0.1:5174/trips
+				13 link Description: 帳號設定, Value: 127.0.0.1:5174/profile
+		14 container main
+			15 link Description: 所有旅程, Value: 127.0.0.1:5174/trips
+			16 container HE 自訂訪客兩日遊
+				17 text 台南
+				18 heading HE 自訂訪客兩日遊, Value: 1, ID: trip-title
+					19 text HE 自訂訪客兩日遊
+				20 container
+					21 text 2026-12-14 至 2026-12-15 Asia/Taipei
+				22 container 目前角色
+					23 text 擁有者
+				24 button 編輯旅程, ID: edit-trip-button
+				25 button 邀請旅伴, ID: open-trip-invite
+				26 button 管理成員, ID: open-trip-members
+				27 button 封存旅程, ID: trip-membership-action
+			28 container 旅程工作區
+				29 checkbox 每日行程, Value: 1
+				30 checkbox 景點收藏, Value: 0
+				31 checkbox 旅費分帳, Value: 0
+			32 container 旅行日期
+				33 container 切換日期
+					34 checkbox 12月14日, Value: 1
+					35 checkbox 12月15日, Value: 0
+				36 container 12月14日的行程
+					37 container
+						38 text Asia/Taipei
+						39 heading 12月14日的行程, Value: 2, ID: itinerary-day-heading
+							40 text 12月14日 的行程
+					44 button (collapsed) 救援歷史, Secondary Actions: Expand
+					74 container 移動「HE 測試景點 A（虛構）」
+						75 heading 移動「HE 測試景點 A（虛構）」, Value: 3, ID: itinerary-move-title
+							76 text 移動「 HE 測試景點 A（虛構） 」
+						77 container
+							78 text 目的日期
+							79 pop up button (collapsed, settable) 目的日期, Value: 12月15日, Secondary Actions: Expand
+								80 menu
+									81 選擇日期
+									82 (selected) 12月15日
+						100 container 跨日移動預覽
+							101 container
+								102 text 移動後排在  12月15日 09:00 – 09:45 。
+						83 button 重新預覽跨日移動
+						103 button 確認跨日移動
+						84 button 取消移動
+					45 container itinerary-timeline
+						46 text 09:00 – 18:00 移動  0  分鐘 等待  0  分鐘
+						47 content list 檢查結果
+							48 container
+								49 text 提醒  · HE 測試景點 A（虛構） ·  營業時間待確認。
+						50 content list 當日時間軸
+							51 container
+								52 text 09:00 09:45
+								53 heading HE 測試景點 A（虛構）, Value: 3
+									54 text HE 測試景點 A（虛構）
+								55 checkbox Description: 在地圖定位HE 測試景點 A（虛構）, Value: 0, ID: itinerary-stop-guest-20801-71ad82d5-b2b7-4f80-a900-d00e075d02f3
+									56 text 第 
+									57 text 1
+									58 text  站
+								59 text 路段未納入
+					61 container Description: 當日行程地圖, ID: itinerary-map
+						62 heading 當日行程地圖, Value: 3
+							63 text 當日行程地圖
+						64 container
+							65 text 順序示意
+						66 text · 直線連接相鄰站點
+						67 container
+							85 container 地圖標記
+								86 container
+									87 container Map
+									88 checkbox Description: 第 1 站 HE 測試景點 A（虛構）, Value: 0
+								89 container
+									90 button Zoom in
+									91 button Zoom out
+									92 container
+										93 button (expanded) Description: Toggle attribution, Secondary Actions: Collapse
+										94 link Description: MapLibre, Value: maplibre.org/
+										95 text  | 
+										96 link Description: OpenFreeMap, Value: openfreemap.org/
+										97 link Description: © OpenMapTiles, Value: openmaptiles.org/
+										98 text  Data from 
+										99 link Description: OpenStreetMap, Value: openstreetmap.org/copyright
+							69 text 底圖由 
+							70 link Description: OpenFreeMap, Value: openfreemap.org/
+							71 text  提供，圖資來自
+							72 link Description: OpenStreetMap, Value: openstreetmap.org/copyright
+							73 text 。
+		10 container
+			11 text TripSync 多人旅遊規劃
+
+The focused UI element is 1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/trips/BhztBwd4nPNhpuydkXLD

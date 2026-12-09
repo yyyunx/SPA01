@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Plus, ReceiptText } from 'lucide-react'
 import { getTripFirestore } from '../lib/firestore'
+import { memberLabel } from '../trips/member-label'
 import { observeRoster } from '../trips/member-store'
 import type { TripMember } from '../trips/member-store'
 import type { FinanceSettings } from './finance-store'
@@ -233,6 +234,7 @@ export function ExpensePanel({
       {!records && !failed && <p role="status">正在讀取支出…</p>}
       {editing && members && (
         <ExpenseEditor
+          tripId={tripId}
           draft={editing}
           members={members}
           locked={busy || failed}
@@ -276,7 +278,7 @@ export function ExpensePanel({
                     <strong>{formatMoney(record.amountMinor, record.currency)}</strong>
                   </div>
                   <p>
-                    {record.memberNames[record.payerId]} 付款
+                    {memberLabel(tripId, record.payerId, record.memberNames[record.payerId])} 付款
                     {!record.participantIds.includes(record.payerId) ? ' · 僅代墊' : ''}
                   </p>
                   <details>
@@ -284,7 +286,8 @@ export function ExpensePanel({
                     <ul>
                       {Object.entries(parts).map(([id, amount]) => (
                         <li key={id}>
-                          {record.memberNames[id]} · {formatMoney(amount, record.currency)}
+                          {memberLabel(tripId, id, record.memberNames[id])} ·{' '}
+                          {formatMoney(amount, record.currency)}
                         </li>
                       ))}
                     </ul>

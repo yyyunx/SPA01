@@ -1,0 +1,133 @@
+Browser tab: 4, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5174/guest".
+0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/guest
+	1 container root
+		2 link Description: 跳到主要內容, Value: 127.0.0.1:5174/guest#main
+		3 container
+			4 link Description: TripSync 首頁, Value: 127.0.0.1:5174/
+			5 container 主要導覽
+				6 link Description: 登入, Value: 127.0.0.1:5174/login
+				7 link Description: 註冊, Value: 127.0.0.1:5174/register
+		44 container main
+			45 link Description: 回到首頁, Value: 127.0.0.1:5174/
+			46 text 自己的資料 · 先規劃，再決定是否登入
+			47 container
+				48 heading HE 自訂訪客兩日遊, Value: 1
+					49 text HE 自訂訪客兩日遊
+				50 text 台南  ·  Asia/Taipei 這份旅程從空白開始，只記錄你自行輸入的資料。 資料保存在此分頁，重新整理可續用。關閉分頁或清除網站資料可能失去本機內容。
+				51 link Description: 登入並預覽匯入, Value: 127.0.0.1:5174/guest/import
+				63 text 已儲存於此分頁。
+				52 container 本機旅程工作區
+					53 checkbox 景點收藏, Value: 0
+					54 checkbox 每日行程, Value: 1
+				64 container 本機每日行程
+					65 container 切換本機日期
+						66 checkbox (disabled) 12月14日, Value: 1
+						67 checkbox (disabled) 12月15日, Value: 0
+					68 text DAY  1  ·  台南
+					69 heading 今天，照著自己的步調走。, Value: 2
+						70 text 今天，照著自己的步調走。
+					71 text 正在編輯本機草稿，尚未儲存。請先儲存或取消，再切換日期。
+					72 container
+						73 container 編排設定
+							74 heading 編排設定, Value: 3, ID: itinerary-options
+								75 text 編排設定
+							76 container
+								77 text 可用時間開始
+								78 time field (settable) 可用時間開始, Value: 09:00
+									79 container
+										80 stepper
+										81 stepper
+										82 stepper
+									83 pop up button 顯示時間挑選器 顯示時間挑選器
+							84 container
+								85 text 可用時間結束
+								86 time field (settable) 可用時間結束, Value: 18:00
+									87 container
+										88 stepper
+										89 stepper
+										90 stepper
+									91 pop up button 顯示時間挑選器 顯示時間挑選器
+							92 checkbox 午夜結束, Value: 0
+							93 container
+								94 text 交通模式
+								95 pop up button (collapsed, settable) 交通模式, Value: 步行, Secondary Actions: Expand
+									96 menu
+										97 (selected) 步行
+										98 車行
+							99 container
+								100 text 起點
+								101 pop up button (collapsed, settable) 起點, Value: 未指定, Secondary Actions: Expand
+									102 menu
+										103 (selected) 未指定
+										104 HE 測試景點 A（虛構）
+							105 container
+								106 text 終點
+								107 pop up button (collapsed, settable) 終點, Value: 未指定, Secondary Actions: Expand
+									108 menu
+										109 (selected) 未指定
+										110 HE 測試景點 A（虛構）
+						111 container 加入景點或活動
+							112 heading 加入景點或活動, Value: 3, ID: itinerary-add
+								113 text 加入景點或活動
+							114 container
+								115 text 選擇收藏景點
+								116 pop up button (collapsed, settable) 選擇收藏景點, Value: 選擇景點, Secondary Actions: Expand
+									117 menu
+										118 (selected) 選擇景點
+										119 HE 測試景點 A（虛構）
+							120 button (disabled) 加入時間軸
+							141 container
+								142 button (expanded) 新增固定活動, Secondary Actions: Collapse
+									143 text 新增固定活動
+								144 text 固定活動名稱
+								145 text field (settable) 固定活動名稱
+								146 text 固定開始時間
+								147 time field (settable) 固定開始時間, Value: 09:00
+									148 container
+										149 stepper
+										150 stepper
+										151 stepper
+									152 pop up button 顯示時間挑選器 顯示時間挑選器
+								153 text 活動分鐘
+								154 stepper (settable, integer) 活動分鐘, Value: 30
+								155 text 活動位置
+								156 pop up button (collapsed, settable) 活動位置, Value: 未指定, Secondary Actions: Expand
+									157 menu
+										158 (selected) 未指定
+										159 HE 測試景點 A（虛構）
+								160 button (disabled) 加入固定活動
+							161 button (collapsed) 手動覆寫交通時間, Secondary Actions: Expand
+								162 text 手動覆寫交通時間
+					128 content list
+						129 container
+							130 text HE 測試景點 A（虛構） HE 測試景點 A（虛構） 的開始時間
+							131 time field (settable) HE 測試景點 A（虛構）的開始時間
+								132 container
+									133 stepper
+									134 stepper
+									135 stepper
+								136 pop up button 顯示時間挑選器 顯示時間挑選器
+							137 button (disabled) 往前移
+							138 button 往後移
+							139 button 移除項目
+						163 container
+							164 text HE 九點集合（虛構） HE 九點集合（虛構） 的開始時間
+							165 time field (settable) HE 九點集合（虛構）的開始時間, Value: 09:00
+								166 container
+									167 stepper
+									168 stepper
+									169 stepper
+								170 pop up button 顯示時間挑選器 顯示時間挑選器
+							171 button 往前移
+							172 button (disabled) 往後移
+							173 button 移除項目
+					140 text 營業時間待確認。
+					174 text 缺少位置資料，請補上座標或手動覆寫交通分鐘。
+					175 text 時間重疊。
+					123 button (disabled) 儲存本機行程
+						124 text 儲存 本機 行程
+					127 button 取消編排
+		42 container
+			43 text TripSync 多人旅遊規劃
+
+The focused UI element is 0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/guest

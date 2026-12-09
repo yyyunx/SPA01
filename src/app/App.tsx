@@ -8,9 +8,8 @@ import {
   SlidersHorizontal,
   Users,
 } from 'lucide-react'
-import { Link, Outlet, Route as PageRoute, Routes, useLocation } from 'react-router-dom'
+import { Link, Outlet, Route as PageRoute, Routes } from 'react-router-dom'
 import { accountPages } from '../account/account-routes'
-import { PublicAccountLinks } from './AccountLinks'
 
 const Account = lazy(() => import('../account/Account'))
 const TripWorkspace = lazy(() => import('../trips/TripWorkspace'))
@@ -21,10 +20,6 @@ const GuestWorkspace = lazy(() => import('../guest/GuestWorkspace'))
 const GuestImportWorkspace = lazy(() => import('../guest/GuestImportWorkspace'))
 
 function Shell() {
-  const { pathname } = useLocation()
-  const privateWorkspace = /^\/(?:trips(?:\/|$)|profile(?:\/|$)|guest\/import(?:\/|$))/u.test(
-    pathname,
-  )
   return (
     <>
       <a className="skip-link" href="#main">
@@ -39,13 +34,15 @@ function Shell() {
             TripSync
           </Link>
           <nav aria-label="主要導覽">
-            {privateWorkspace ? (
-              <Suspense fallback={<span className="header-link">確認帳號中…</span>}>
-                <SessionLinks />
-              </Suspense>
-            ) : (
-              <PublicAccountLinks />
-            )}
+            <Suspense
+              fallback={
+                <span className="header-link" role="status">
+                  確認帳號中…
+                </span>
+              }
+            >
+              <SessionLinks />
+            </Suspense>
           </nav>
         </div>
       </header>

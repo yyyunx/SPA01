@@ -1,0 +1,14 @@
+Browser tab: 4, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5174/guest".
+1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/guest
+	2 container root
+		3 link Description: 跳到主要內容, Value: 127.0.0.1:5174/guest#main
+		4 container
+			5 link Description: TripSync 首頁, Value: 127.0.0.1:5174/
+			6 container 主要導覽
+				7 link Description: 登入, Value: 127.0.0.1:5174/login
+				8 link Description: 註冊, Value: 127.0.0.1:5174/register
+		9 text 正在開啟本機旅程…
+		10 container
+			11 text TripSync 多人旅遊規劃
+
+The focused UI element is 1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/guest

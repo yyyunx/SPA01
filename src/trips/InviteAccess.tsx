@@ -8,7 +8,9 @@ import { getFirebaseServices } from '../lib/firebase'
 import { getTripFirestore } from '../lib/firestore'
 import {
   getInvitation,
+  getInvitationPreview,
   InviteUnavailableError,
+  inviteRoleDescription,
   inviteRoleName,
   inviteStateName,
   redeemInvitation,
@@ -19,13 +21,18 @@ function InvitePreview({ tripId, token, user }: { tripId: string; token: string;
   const db = getTripFirestore()
   const navigate = useNavigate()
   const [invite, setInvite] = useState<Invitation | null | undefined>(undefined)
+  const [preview, setPreview] = useState<Awaited<ReturnType<typeof getInvitationPreview>>>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     let active = true
     void getInvitation(db, tripId, token)
-      .then((result) => {
+      .then(async (result) => {
+        if (result?.state === 'available') {
+          const info = await getInvitationPreview(db, tripId, token)
+          if (active) setPreview(info)
+        }
         if (active) setInvite(result)
       })
       .catch((cause: unknown) => {
@@ -79,9 +86,23 @@ function InvitePreview({ tripId, token, user }: { tripId: string; token: string;
       )}
       {invite?.state === 'available' && (
         <div className="form-stack">
+          {preview ? (
+            <section aria-label="邀請旅程摘要">
+              <h2>{preview.name}</h2>
+              <p>
+                {preview.destination} · {inviteDate(preview.startDay)} 至{' '}
+                {inviteDate(preview.endDay)}
+              </p>
+              <p>邀請者 · {preview.inviterName}（擁有者）</p>
+              <p>這是發出邀請時的摘要。</p>
+            </section>
+          ) : (
+            <p>這是舊版邀請。請先向邀請者確認旅程，或請對方重新產生含摘要的連結。</p>
+          )}
           <p>
             你將以 <strong>{inviteRoleName[invite.role]}</strong> 身分加入。
           </p>
+          <p>{inviteRoleDescription[invite.role]}</p>
           <button
             type="button"
             className="button button-primary"
@@ -97,6 +118,10 @@ function InvitePreview({ tripId, token, user }: { tripId: string; token: string;
       </Link>
     </AccountFrame>
   )
+}
+
+function inviteDate(day: number) {
+  return new Date(day * 86400000).toISOString().slice(0, 10)
 }
 
 function InviteSession({ services }: { services: ReturnType<typeof getFirebaseServices> }) {

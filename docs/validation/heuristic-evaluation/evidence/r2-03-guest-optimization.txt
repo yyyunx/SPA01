@@ -1,0 +1,151 @@
+Browser tab: 4, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5174/guest".
+0 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/guest
+	1 container root
+		2 link Description: 跳到主要內容, Value: 127.0.0.1:5174/guest#main
+		3 container
+			4 link Description: TripSync 首頁, Value: 127.0.0.1:5174/
+			5 container 主要導覽
+				6 link Description: 登入, Value: 127.0.0.1:5174/login
+				7 link Description: 註冊, Value: 127.0.0.1:5174/register
+		44 container main
+			45 link Description: 回到首頁, Value: 127.0.0.1:5174/
+			46 text 自己的資料 · 先規劃，再決定是否登入
+			47 container
+				48 heading HE 自訂訪客兩日遊, Value: 1
+					49 text HE 自訂訪客兩日遊
+				50 text 台南  ·  Asia/Taipei 這份旅程從空白開始，只記錄你自行輸入的資料。 資料保存在此分頁，重新整理可續用。關閉分頁或清除網站資料可能失去本機內容。
+				51 link Description: 登入並預覽匯入, Value: 127.0.0.1:5174/guest/import
+				63 text 已儲存於此分頁。
+				52 container 本機旅程工作區
+					53 checkbox 景點收藏, Value: 0
+					54 checkbox 每日行程, Value: 1
+				64 container 本機每日行程
+					65 container 切換本機日期
+						66 checkbox 12月14日, Value: 1
+						67 checkbox 12月15日, Value: 0
+					68 text DAY  1  ·  台南
+					69 heading 今天，照著自己的步調走。, Value: 2
+						70 text 今天，照著自己的步調走。
+					71 button 智慧排程
+					72 button 行程救援
+					73 button 編輯本機行程
+						74 text 編輯
+						75 text 本機
+						76 text 行程
+					80 container 本機智慧草稿
+						81 container 方案比較
+							82 heading 方案比較, Value: 4
+								83 text 方案比較
+							84 text 本次有 1 個符合限制的不同方案。
+							85 container 選擇要預覽的方案
+								86 text 選擇要預覽的方案
+								87 container
+									88 radio button (settable, integer) Description: 偏好均衡, Value: 1
+									89 definition list
+										90 container 最低／平均滿足率
+											91 text 最低／平均滿足率
+										92 container
+											93 text 無偏好資料 ／ 無偏好資料
+										94 container 安排景點
+											95 text 安排景點
+										96 container
+											97 text 1  站
+										98 container 必去保留
+											99 text 必去保留
+										100 container
+											101 text 0 ／ 0
+										102 container 移動
+											103 text 移動
+										104 container
+											105 text 0  分鐘
+										106 container 等待
+											107 text 等待
+										108 container
+											109 text 0  分鐘
+						110 container 行程前後比較
+							111 heading 行程前後比較, Value: 4
+								112 text 行程前後比較
+							113 container
+								114 text 原序為完整已存行程；草稿依最新輸入重新計算。未選候選的移除也會列出。僅預覽，尚未覆寫 本機 行程。
+							115 definition list
+								116 container 移動分鐘
+									117 text 移動分鐘
+								118 container
+									119 text 0  →  0 （ 0 ）
+								120 container 等待分鐘
+									121 text 等待分鐘
+								122 container
+									123 text 0  →  0 （ 0 ）
+								124 container 候選景點
+									125 text 候選景點
+								126 container
+									127 text 0  →  1 （ +1 ）
+								128 container 全部活動
+									129 text 全部活動
+								130 container
+									131 text 0  →  1 （ +1 ）
+								132 container 必去保留
+									133 text 必去保留
+								134 container
+									135 text 0  →  0 （ 0 ）
+								136 container 保留票數
+									137 text 保留票數
+								138 container
+									139 text 0  →  0 （ 0 ）
+								140 container 高票保留（至少 2 票）
+									141 text 高票保留（至少 2 票）
+								142 container
+									143 text 0  →  0 （ 0 ）
+								144 container 硬限制衝突
+									145 text 硬限制衝突
+								146 container
+									147 text 0  →  0 （ 0 ）
+							148 container 原序與草稿路線示意
+							149 container
+								150 text ┄ 原序 ━ 草稿
+							151 text 示意線不是道路導航，缺少座標的路段不繪製。
+							152 content list
+								153 container
+									154 text HE 測試景點 A（虛構） 新增 原序： 未安排 草稿： 第 1 站 · 09:00–09:45
+						155 button (collapsed) 四法比較與方法說明, Secondary Actions: Expand
+							156 text 四法比較與方法說明
+						157 heading 草稿預覽, Value: 4
+							158 text 草稿預覽
+						159 container 團體公平性
+							160 heading 團體公平性, Value: 4
+								161 text 團體公平性
+							162 definition list
+								163 container 團體最低偏好滿足率
+									164 text 團體最低偏好滿足率
+								165 text 無偏好資料
+								166 container 團體平均偏好滿足率
+									167 text 團體平均偏好滿足率
+								168 text 無偏好資料
+								169 container 我的偏好滿足率
+									170 text 我的偏好滿足率
+								171 text 無偏好資料
+							172 text 本次候選沒有有效票，排程已重新正規化景點價值、移動與等待的權重。
+							173 button (collapsed) 偏好滿足率與資料存取, Secondary Actions: Expand
+								174 text 偏好滿足率與資料存取
+						175 container
+							176 text 移動  0  分鐘 · 等待  0  分鐘 ·  1  項安排
+						177 container
+							178 text 局部搜尋採用  0  輪調整。 未找到更好的鄰近安排。
+						179 content list 智慧草稿時間軸
+							180 container
+								181 text 09:00 – 09:45 HE 測試景點 A（虛構） 抵達  09:00 0  張有效票 · 初次插入得分  0.556 營業時間待確認。
+						182 button 套用本機草稿
+							183 text 套用
+							184 text 本機
+							185 text 草稿
+						186 button 關閉本機草稿
+							187 text 關閉
+							188 text 本機
+							189 text 草稿
+					77 checkbox 查看行程地圖, Value: 0
+					78 content list 本機當日時間軸
+					79 text 這天還沒有行程，加入收藏或固定活動開始規劃。
+		42 container
+			43 text TripSync 多人旅遊規劃
+
+The focused UI element is 71 button 智慧排程

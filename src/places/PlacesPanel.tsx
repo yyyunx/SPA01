@@ -40,12 +40,14 @@ interface EditState {
 export default function PlacesPanel({
   tripId,
   uid,
+  voterLabel,
   canWrite,
   canMarkMustVisit,
   scheduledIds,
 }: {
   tripId: string
   uid: string
+  voterLabel: string
   canWrite: boolean
   canMarkMustVisit: boolean
   scheduledIds?: ReadonlySet<string>
@@ -189,6 +191,7 @@ export default function PlacesPanel({
       <div className="places-heading">
         <div>
           <h2 id="places-title">景點收藏</h2>
+          {canWrite && <p>你的投票身分 · {voterLabel}</p>}
           {places && <p>{places.length} / 60 個景點</p>}
         </div>
         {canWrite && !editing && (

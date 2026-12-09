@@ -1,0 +1,61 @@
+Browser tab: 1, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5175/trips/2qcpvO6Hn9Z2OE6e5WKp".
+1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5175/trips/2qcpvO6Hn9Z2OE6e5WKp
+	2 container root
+		3 link Description: 跳到主要內容, Value: 127.0.0.1:5175/trips/2qcpvO6Hn9Z2OE6e5WKp#main
+		4 container
+			5 link Description: TripSync 首頁, Value: 127.0.0.1:5175/
+			6 container 主要導覽
+				12 link Description: 我的旅程, Value: 127.0.0.1:5175/trips
+				13 link Description: 帳號設定, Value: 127.0.0.1:5175/profile
+		14 container main
+			15 link Description: 所有旅程, Value: 127.0.0.1:5175/trips
+			16 container HE 三天兩夜隔離評估
+				17 text 台南
+				18 heading HE 三天兩夜隔離評估, Value: 1, ID: trip-title
+					19 text HE 三天兩夜隔離評估
+				20 container
+					21 text 2026-12-12 至 2026-12-14 Asia/Taipei
+				22 container 目前角色
+					23 text 擁有者
+				46 button 編輯旅程, ID: edit-trip-button
+				47 button 邀請旅伴, ID: open-trip-invite
+				48 button 管理成員, ID: open-trip-members
+				49 button 封存旅程, ID: trip-membership-action
+			28 container 旅程工作區
+				29 checkbox 每日行程, Value: 0
+				30 checkbox 景點收藏, Value: 0
+				31 checkbox 旅費分帳, Value: 1
+			50 container 旅費分帳
+				51 container
+					52 text 旅行的每一筆
+					53 heading 旅費分帳, Value: 2
+						54 text 旅費分帳
+					55 text 先確認旅程幣別，再記錄實際支出與參與者。
+				78 text 請依幣別輸入非負金額，勿使用逗號或科學記號。
+				56 container 旅程預算
+					57 text 旅程總預算
+					58 text 尚未設定總預算
+					59 text 預設新台幣，請由擁有者確認幣別。
+				60 container
+					61 heading 財務設定, Value: 3
+						62 text 財務設定
+					63 text 已有支出後會鎖定幣別。總預算留白代表尚未設定上限。
+					64 container
+						65 text 旅程幣別
+						66 pop up button (collapsed, settable) Description: 旅程幣別, Value: 新台幣（TWD）, Secondary Actions: Expand
+							67 menu
+								68 (selected) 新台幣（TWD）
+								69 美元（USD）
+								70 日圓（JPY）
+								71 歐元（EUR）
+								72 港幣（HKD）
+								73 新加坡元（SGD）
+					74 container
+						75 text 旅程總預算
+						76 text field (settable) 旅程總預算, Value: -1
+					77 button 儲存財務設定
+					79 button 取消設定
+		10 container
+			11 text TripSync 多人旅遊規劃
+
+The focused UI element is 77 button 儲存財務設定

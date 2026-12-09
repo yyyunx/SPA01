@@ -379,6 +379,26 @@ export function LocalSchedule({
             required={proposal.input.candidates.filter(({ required }) => required).length}
             disabled={busy || expired}
             pick={(selected) => setProposal({ ...proposal, selected })}
+            actions={
+              <div className="trip-actions" role="group" aria-label="智慧草稿操作">
+                <button
+                  type="button"
+                  className="button button-primary"
+                  disabled={busy || expired || !proposal.selected.result.canApply}
+                  onClick={() => void save(proposal.selected.result.draft, proposal.revision)}
+                >
+                  套用{scope}草稿
+                </button>
+                <button
+                  type="button"
+                  className="button button-outlined"
+                  disabled={busy}
+                  onClick={() => setProposal(null)}
+                >
+                  關閉{scope}草稿
+                </button>
+              </div>
+            }
           />
           <BeforeAfterComparison
             scope={scope}
@@ -391,24 +411,6 @@ export function LocalSchedule({
             <BaselineComparison plans={proposal.baselines} />
           </details>
           <SmartScheduleSummary proposal={proposal.selected} local />
-          <div className="trip-actions">
-            <button
-              type="button"
-              className="button button-primary"
-              disabled={busy || expired || !proposal.selected.result.canApply}
-              onClick={() => void save(proposal.selected.result.draft, proposal.revision)}
-            >
-              套用{scope}草稿
-            </button>
-            <button
-              type="button"
-              className="button button-outlined"
-              disabled={busy}
-              onClick={() => setProposal(null)}
-            >
-              關閉{scope}草稿
-            </button>
-          </div>
         </section>
       )}
       {!editing && (

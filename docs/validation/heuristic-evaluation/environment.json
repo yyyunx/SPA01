@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Taipei",
+  "repo": "https://github.com/yyyunx/SPA01",
+  "local_head": "03424bf704ce21cf8308074e4696378b69cfc854",
+  "main_verified_with": "git ls-remote origin refs/heads/main",
+  "skill_source": "https://github.com/brianciou/heuristic-evaluation",
+  "skill_path": "C:/Users/User/.codex/skills/heuristic-evaluation/SKILL.md",
+  "skill_sha256": "e6f61c0686207f283bf43c23e4c543cf9a47717745f1966a21adf7e661b79265",
+  "local_urls": [
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174",
+    "http://127.0.0.1:5175"
+  ],
+  "emulator_project": "demo-tripsync",
+  "auth_emulator": "127.0.0.1:9099",
+  "firestore_emulator": "127.0.0.1:8080",
+  "production_writes": false,
+  "product_code_modified": false,
+  "method": "AI heuristic inspection; not human usability testing",
+  "historical_evidence": [
+    "../UI_UX_POLISH.md",
+    "../WEB_ONLY_RELEASE.md",
+    "../final/RESULTS.md"
+  ],
+  "sources": [
+    "https://www.nngroup.com/articles/ten-usability-heuristics/",
+    "https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/"
+  ]
+}

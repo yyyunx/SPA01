@@ -12,7 +12,8 @@ function CurrentLinks({ auth }: { auth: Auth }) {
         確認帳號中…
       </span>
     )
-  if (session.status !== 'ready' || !session.user) return <PublicAccountLinks />
+  if (session.status === 'error') return <span role="status">暫時無法確認帳號</span>
+  if (!session.user) return <PublicAccountLinks />
   return (
     <>
       <Link className="header-link" to="/trips">

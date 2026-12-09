@@ -1,0 +1,190 @@
+Browser tab: 4, Title: "TripSync｜多人旅遊規劃", URL: "http://127.0.0.1:5174/trips/BhztBwd4nPNhpuydkXLD".
+1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/trips/BhztBwd4nPNhpuydkXLD
+	2 container root
+		3 link Description: 跳到主要內容, Value: 127.0.0.1:5174/trips/BhztBwd4nPNhpuydkXLD#main
+		4 container
+			5 link Description: TripSync 首頁, Value: 127.0.0.1:5174/
+			6 container 主要導覽
+				12 link Description: 我的旅程, Value: 127.0.0.1:5174/trips
+				13 link Description: 帳號設定, Value: 127.0.0.1:5174/profile
+		14 container main
+			15 link Description: 所有旅程, Value: 127.0.0.1:5174/trips
+			16 container HE 自訂訪客兩日遊
+				17 text 台南
+				18 heading HE 自訂訪客兩日遊, Value: 1, ID: trip-title
+					19 text HE 自訂訪客兩日遊
+				20 container
+					21 text 2026-12-14 至 2026-12-15 Asia/Taipei
+				22 container 目前角色
+					23 text 擁有者
+				24 button 編輯旅程, ID: edit-trip-button
+				25 button 邀請旅伴, ID: open-trip-invite
+				26 button 管理成員, ID: open-trip-members
+				27 button 封存旅程, ID: trip-membership-action
+			28 container 旅程工作區
+				29 checkbox 每日行程, Value: 0
+				30 checkbox 景點收藏, Value: 1
+				31 checkbox 旅費分帳, Value: 0
+			32 container 景點收藏
+				33 heading 景點收藏, Value: 2, ID: places-title
+					34 text 景點收藏
+				35 container
+					36 text 3  / 60 個景點
+				37 button 批次匯入
+				38 button 新增景點
+				83 container 一次收藏下一段旅程
+					84 text COLLECT YOUR NEXT ADVENTURE
+					85 heading 一次收藏下一段旅程, Value: 3, ID: place-import-title
+						86 text 一次收藏下一段旅程
+					87 button 關閉批次匯入
+					88 text 貼上自己的景點清單，先預覽再儲存。每批最多 20 筆，旅程最多 60 個收藏。
+					89 text 不會查詢外部網站或自動補造位置、營業時間。預覽以目前帳號保存在本分頁，關閉分頁可能遺失。重試以伺服器收據核對；已匯入後的編輯或刪除不會被覆寫。
+					179 text 本批已確認匯入 2 筆，失敗 0 筆。
+					90 content list 匯入預覽
+						91 container
+							92 heading 原文第 1 列, Value: 4
+								93 text 原文第  1  列
+							94 text 已匯入
+							95 container 第 1 列景點資料
+								96 container
+									97 text 第  1  列景點資料
+								98 container
+									99 text 景點名稱
+									100 text field (disabled) 景點名稱, Value: HE 匯入景點 B（虛構）
+								101 container
+									102 text 分類
+									103 pop up button (disabled, collapsed, settable) 分類, Value: 其他, Secondary Actions: Expand
+										104 menu
+											105 (disabled) 請選擇分類
+											106 人文古蹟
+											107 自然戶外
+											108 餐飲美食
+											109 購物逛街
+											110 體驗活動
+											111 (selected) 其他
+								112 container
+									113 text 緯度
+									114 text field (disabled) 緯度
+								115 container
+									116 text 經度
+									117 text field (disabled) 經度
+								118 container
+									119 text 停留分鐘
+									120 text field (disabled) 停留分鐘, Value: 45
+								121 container
+									122 text 來源網址
+									123 text field (disabled) 來源網址
+								124 container
+									125 checkbox (disabled, settable, integer) Description: 跳過此列, Value: 0
+									126 text 跳過此列
+							127 text 待定位：尚未提供座標。 營業時間待確認。
+						128 container
+							129 heading 原文第 2 列, Value: 4
+								130 text 原文第  2  列
+							131 text 已匯入
+							132 container 第 2 列景點資料
+								133 container
+									134 text 第  2  列景點資料
+								135 container
+									136 text 景點名稱
+									137 text field (disabled) 景點名稱, Value: HE 匯入景點 C（虛構）
+								138 container
+									139 text 分類
+									140 pop up button (disabled, collapsed, settable) 分類, Value: 其他, Secondary Actions: Expand
+										141 menu
+											142 (disabled) 請選擇分類
+											143 人文古蹟
+											144 自然戶外
+											145 餐飲美食
+											146 購物逛街
+											147 體驗活動
+											148 (selected) 其他
+								149 container
+									150 text 緯度
+									151 text field (disabled) 緯度
+								152 container
+									153 text 經度
+									154 text field (disabled) 經度
+								155 container
+									156 text 停留分鐘
+									157 text field (disabled) 停留分鐘, Value: 45
+								158 container
+									159 text 來源網址
+									160 text field (disabled) 來源網址
+								161 container
+									162 checkbox (disabled, settable, integer) Description: 跳過此列, Value: 0
+									163 text 跳過此列
+							164 text 待定位：尚未提供座標。 營業時間待確認。
+					165 button (disabled) 確認匯入 0 個景點
+					166 button 清除本次預覽
+					167 text 清除預覽只移除本機草稿，不會刪除已儲存的收藏。若有錯列，請修正或跳過；格式錯誤須清除預覽後修正原文。
+				39 container
+					40 text 搜尋景點
+					41 search text field (settable) 搜尋景點
+				42 container
+					43 text 分類篩選
+					44 pop up button (collapsed, settable) 分類篩選, Value: 所有分類, Secondary Actions: Expand
+						45 menu
+							46 (selected) 所有分類
+							47 人文古蹟
+							48 自然戶外
+							49 餐飲美食
+							50 購物逛街
+							51 體驗活動
+							52 其他
+				53 container
+					54 text 排序方式
+					55 pop up button (collapsed, settable) 排序方式, Value: 景點名稱, Secondary Actions: Expand
+						56 menu
+							57 (selected) 景點名稱
+							58 票數由高到低
+				59 checkbox (settable, integer) Description: 只顯示未排入景點, Value: 0
+				60 content list 已收藏景點
+					61 container
+						62 heading HE 測試景點 A（虛構）, Value: 3
+							63 text HE 測試景點 A（虛構）
+						64 text 其他
+						65 container 共用票數
+							66 text 0  票
+						67 text 45  分鐘  · 營業時間待確認
+						68 checkbox 投一票, Value: 0
+						69 checkbox 標記必去, Value: 0
+						70 button 地圖定位
+						71 button 編輯
+						72 button 移除
+					168 container
+						169 heading HE 匯入景點 B（虛構）, Value: 3
+							170 text HE 匯入景點 B（虛構）
+						171 text 其他
+						172 container 共用票數
+							173 text 0  票
+						174 text 45  分鐘  · 待定位  · 營業時間待確認
+						175 checkbox 投一票, Value: 0
+						176 checkbox 標記必去, Value: 0
+						177 button 編輯
+						178 button 移除
+					180 container
+						181 heading HE 匯入景點 C（虛構）, Value: 3
+							182 text HE 匯入景點 C（虛構）
+						183 text 其他
+						184 container 共用票數
+							185 text 0  票
+						186 text 45  分鐘  · 待定位  · 營業時間待確認
+						187 checkbox 投一票, Value: 0
+						188 checkbox 標記必去, Value: 0
+						189 button 編輯
+						190 button 移除
+				73 container Description: 景點地圖, ID: places-browse-map
+					74 container
+						75 text 底圖暫時無法顯示，仍可搜尋或手動輸入座標。
+						76 button 重新載入地圖
+					77 container
+						78 text 底圖由 
+						79 link Description: OpenFreeMap, Value: openfreemap.org/
+						80 text  提供，圖資來自
+						81 link Description: OpenStreetMap, Value: openstreetmap.org/copyright
+						82 text 。
+		10 container
+			11 text TripSync 多人旅遊規劃
+
+The focused UI element is 1 AXWebArea TripSync｜多人旅遊規劃, URL: 127.0.0.1:5174/trips/BhztBwd4nPNhpuydkXLD
