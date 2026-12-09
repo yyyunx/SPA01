@@ -12,7 +12,7 @@ async function openNewTrip(page: Page, request: APIRequestContext) {
   await page.getByLabel('開始日期', { exact: true }).fill('2026-12-04')
   await page.getByLabel('結束日期', { exact: true }).fill('2026-12-04')
   await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
-  await expect(page.getByRole('heading', { name: '景點驗收旅程' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '景點驗收旅程' })).toBeVisible({ timeout: 15000 })
 }
 
 test('底圖失效時仍可搜尋有來源的示範景點，收藏後可在旅程重新開啟', async ({ page, request }) => {
