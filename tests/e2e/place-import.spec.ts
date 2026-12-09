@@ -14,6 +14,7 @@ async function openImport(page: Page, request: APIRequestContext) {
   await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
   await page.getByRole('button', { name: '批次匯入', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '一次收藏下一段旅程' })).toBeFocused()
 }
 
 test('CSV 匯入可預覽修正、跳過錯列、確認同名，未知位置與營業時間如實保留', async ({

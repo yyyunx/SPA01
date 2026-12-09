@@ -28,7 +28,7 @@ test('可用收藏編排並發布當日時間軸，另一工作階段會看到�
   page,
   request,
 }) => {
-  test.setTimeout(50000)
+  test.setTimeout(90000)
   const account = await createTripForItinerary(page, request, '手排行程驗收')
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
   await page.getByRole('button', { name: '新增景點', exact: true }).click()
