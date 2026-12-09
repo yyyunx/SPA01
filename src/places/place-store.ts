@@ -185,9 +185,12 @@ export async function saveImportedPlace(
           throw new Error('此匯入列已由其他操作使用，請重新預覽。')
         return 'already-imported'
       }
-      if ((await transaction.get(doc(root, 'places', row.placeId))).exists())
-        throw new Error('收藏識別已使用，請重新預覽。')
-      const count = (await transaction.get(doc(root, 'meta', 'placeCapacity'))).data()?.count ?? 0
+      const [place, capacity] = await Promise.all([
+        transaction.get(doc(root, 'places', row.placeId)),
+        transaction.get(doc(root, 'meta', 'placeCapacity')),
+      ])
+      if (place.exists()) throw new Error('收藏識別已使用，請重新預覽。')
+      const count = capacity.data()?.count ?? 0
       createPlace(transaction, root, uid, row.placeId, encodePlace(value), count)
       transaction.set(receipt, {
         batchId: row.batchId,

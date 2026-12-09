@@ -3,10 +3,25 @@ import { describe, expect, it } from 'vitest'
 import { asUser, privateTripFixture } from './trip-fixture'
 import { saveFinanceSettings } from '../../src/finance/finance-store'
 import { readExpense, saveExpense } from '../../src/finance/expense-store'
-import { readLedger } from '../../src/finance/ledger-store'
+import { readLedger, readLedgerWith } from '../../src/finance/ledger-store'
 import { summarizeExpenses } from '../../src/finance/settlement'
 
 describe('完整且版本一致的帳本', () => {
+  it('相關資料讀取期間變更財務設定時，不回傳混合版本', async () => {
+    const { owner, id, complete } = privateTripFixture()
+    await complete()
+    await saveFinanceSettings(owner, id, 0, { currency: 'TWD', budgetMinor: 1000 })
+    let reads = 0
+    const result = await readLedgerWith(owner, id, async () => {
+      reads += 1
+      if (reads === 1)
+        await saveFinanceSettings(owner, id, 1, { currency: 'TWD', budgetMinor: 2000 })
+      return reads
+    })
+    expect(result.ledger.settings).toMatchObject({ revision: 2, budgetMinor: 2000 })
+    expect(result.related).toBe(2)
+  })
+
   it('讀完多頁後才回傳帳本，並行更正得到同一版本的完整金額', async () => {
     const { owner, id, uid, complete } = privateTripFixture()
     await complete()
