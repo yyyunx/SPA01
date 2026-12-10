@@ -132,8 +132,9 @@ test('衝突會攔截儲存，切換日期仍保留離線草稿並可回線提�
   await save.click()
   await expect(page.getByText('已儲存共用行程。')).toBeVisible()
   await page.reload()
-  const row = page
-    .getByRole('list', { name: '當日時間軸' })
+  const timeline = page.getByRole('list', { name: '當日時間軸' })
+  await expect(timeline).toBeVisible({ timeout: 15000 })
+  const row = timeline
     .getByRole('listitem')
     .filter({ hasText: '已訂導覽' })
   await expect(row.getByText('固定活動', { exact: true })).toBeVisible()

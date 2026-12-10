@@ -48,7 +48,7 @@ Lighthouse 現行版以實際提供的分類執行。PWA 安裝條件、Manifest
 | Type Check、Lint、Unit | 通過，120 個單元測試。 |
 | PWA Playwright | 4 個通過。實際讀取 Manifest 與圖示、由已控制頁面離線重開、驗證帳號路由連線提示、進入 Guest 並搜尋蓮池潭與套用本機公平方案。更新案例核對多分頁延後、草稿攔截、已儲存旅程續用及過期快取清除。 |
 | RWD | Chromium 模擬 iPhone Safari 的瀏覽器識別資訊，檢查安裝說明。量測新增離線狀態在 320–1920 px 的九個寬度及 844×390 橫向，未發現整頁水平溢出。 |
-| Chrome DevTools 與獨立視窗 | Windows Chrome 158.0.8127.108 取得 Manifest，安裝條件錯誤 0，頁面由 Service Worker 控制。以 Chrome App 視窗開啟時，實測 `display-mode: standalone` 及隱藏安裝按鈕。 [桌面視窗](evidence/desktop-standalone.png) |
+| Chrome DevTools 與獨立視窗 | Windows Chrome 158.0.8127.108 取得 Manifest，安裝條件錯誤 0，頁面由 Service Worker 控制。以 Chrome App 視窗開啟時，實測 `display-mode: standalone` 及隱藏安裝按鈕。核對 PNG 實際尺寸及 Maskable 安全範圍。 [桌面視窗](evidence/desktop-standalone.png) · [圖示驗證](evidence/icon-dimensions.json) |
 | Lighthouse | 13.8.0 的 Accessibility 100、Best Practices 100。初跑的 Best Practices 96 來自原頁還會要求未提供的 `favicon.ico`，明確指定品牌圖示後複驗無此錯誤。 [修正前](evidence/lighthouse-before-icon.json) · [修正後](evidence/lighthouse.json) |
 | 正式與 QA 建置、Release Check | 通過，各自以對應的 Firebase Web 設定建置。正式建置的公開預先快取為 54 個檔案，約 4.2 MiB。 |
 
@@ -59,3 +59,5 @@ Lighthouse 現行版以實際提供的分類執行。PWA 安裝條件、Manifest
 PWA 新增套件使用於建置。npm 稽核新列出 `vite-plugin-pwa` 和 `workbox-build` 的中度項目，路徑經由建置使用的 `glob`。原有高嚴重度兩項沒有增加；production-only 的 `websocket-driver` 來自既有 Firebase Realtime Database 相依節點，本產品以 Firestore 運作。此次未改動 Firebase 依賴權限或計費。
 
 Chrome 的獨立視窗驗收使用 App 模式啟動。此 Windows 工作階段的 DevTools 不提供 `PWA.install`，因此 Chrome 工具列最後一步安裝仍未驗證。Android、iPhone 或 iPad 的實體裝置安裝也未驗證。iOS 安裝說明及手機排版的測試使用 Playwright 模擬資料。
+
+首次發布 CI 的標準 Chromium 與 Emulator 步驟通過，Firefox／WebKit 套件 44 通過、1 失敗。手機 WebKit 的離線草稿案例已收到儲存成功，重整後固定活動斷言先到達時限。重驗先等可見的時間軸，再保留原有固定活動與 10:30 的儲存斷言。手機 WebKit 單例複驗通過，零重試。 [首次 CI](https://github.com/yyyunx/SPA01/actions/runs/48539029342)
