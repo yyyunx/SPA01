@@ -24,7 +24,7 @@ export function DemoSchedule({
       member={member}
       busy={busy}
       scope="示範"
-      destination="台南"
+      destination="高雄"
       rescue={(index, dismiss) => (
         <DemoRescue trip={trip} index={index} commit={commit} dismiss={dismiss} />
       )}

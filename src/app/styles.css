@@ -229,14 +229,28 @@ a {
   position: absolute;
   inset: auto 20px 20px auto;
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: start;
+  gap: 2px;
   border-radius: 10px;
   padding: 9px 12px;
   color: #fff;
   background: #163c39;
   font-size: 13px;
   font-weight: 750;
+}
+.hero-figure figcaption div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hero-figure figcaption a {
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+.hero-figure figcaption a:focus-visible {
+  outline-color: white;
 }
 .highlights {
   display: grid;

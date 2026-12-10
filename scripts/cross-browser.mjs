@@ -7,6 +7,7 @@ const result = spawnSync(
     'test',
     'heuristic-fixes',
     'ui-polish',
+    'demo.spec',
     'itinerary.spec',
     'itinerary-order.spec',
     'place-import',

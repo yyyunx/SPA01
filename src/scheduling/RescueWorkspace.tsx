@@ -39,6 +39,7 @@ export function RescueWorkspace({
   timeZone,
   latestRevision,
   connected,
+  initialTime,
   dismiss,
   applied,
 }: {
@@ -49,6 +50,7 @@ export function RescueWorkspace({
   timeZone: string
   latestRevision: number
   connected: boolean
+  initialTime?: { now: number; rainUntil: number }
   dismiss: () => void
   applied: () => void
 }) {
@@ -97,9 +99,13 @@ export function RescueWorkspace({
         )
         setSelected(new Set(choices.slice(0, 20).map(({ item }) => item.id)))
         if (!initialized.current) {
-          const start = value.original.resume?.at ?? value.original.start
+          const { resume, start: dayStart, end } = value.original
+          const start =
+            resume?.at ?? Math.max(dayStart, Math.min(initialTime?.now ?? dayStart, end - 1))
           setNow(formatMinute(start))
-          setUntil(formatMinute(Math.min(start + 60, value.original.end)))
+          const rainUntil =
+            !resume && initialTime ? Math.max(start + 1, initialTime.rainUntil) : start + 60
+          setUntil(formatMinute(Math.min(rainUntil, end)))
           const origin = value.original.resume?.point.location ?? value.original.origin?.location
           setLatitude(origin ? String(origin.lat) : '')
           setLongitude(origin ? String(origin.lng) : '')
@@ -114,7 +120,7 @@ export function RescueWorkspace({
     return () => {
       current = false
     }
-  }, [repository, retry])
+  }, [repository, retry, initialTime])
 
   const stale =
     inputs &&

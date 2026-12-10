@@ -2,9 +2,46 @@ import { createDemoTrip } from './demo-trip'
 import type { DemoTrip } from './demo-trip'
 import { decodeDemoTrip } from './demo-validation'
 
-// 新版獨立保存，原兩日示範 v1 資料庫保留，不刪除既有操作。
-const databaseName = 'tripsync-fictional-demo-v2'
+// 高雄版本使用獨立資料庫。台南版本保留供下載備份。
+const databaseName = 'tripsync-fictional-demo-v3'
 const storeName = 'demo'
+
+function readLegacyDemo(name: string): Promise<unknown> {
+  return new Promise((resolve) => {
+    const request = indexedDB.open(name)
+    request.onupgradeneeded = () => request.transaction?.abort()
+    request.onerror = request.onblocked = () => resolve(undefined)
+    request.onsuccess = () => {
+      const db = request.result
+      if (!db.objectStoreNames.contains(storeName)) {
+        db.close()
+        resolve(undefined)
+        return
+      }
+      const transaction = db.transaction(storeName, 'readonly')
+      const stored = transaction.objectStore(storeName).get('trip')
+      transaction.oncomplete = () => {
+        db.close()
+        resolve(stored.result)
+      }
+      transaction.onabort = () => {
+        db.close()
+        resolve(undefined)
+      }
+    }
+  })
+}
+
+export async function readTainanDemoBackups() {
+  const versions = [2, 1]
+  const snapshots = await Promise.all(
+    versions.map(async (version) => ({
+      version,
+      trip: await readLegacyDemo(`tripsync-fictional-demo-v${version}`),
+    })),
+  )
+  return snapshots.filter(({ trip }) => trip !== undefined)
+}
 
 export class DemoChangedError extends Error {
   constructor() {
@@ -79,7 +116,7 @@ export function saveDemoTrip(expectedRevision: number, value: DemoTrip) {
   return transact((stored) => {
     if (!stored || stored.revision !== expectedRevision || stored.instanceId !== value.instanceId)
       throw new DemoChangedError()
-    if (value.kind !== 'fictional-demo' || value.schema !== 2)
+    if (value.kind !== 'fictional-demo' || value.schema !== 3)
       throw new Error('此儲存空間僅接受虛構示範。')
     return { ...value, revision: expectedRevision + 1 }
   })

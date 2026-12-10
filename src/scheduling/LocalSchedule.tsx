@@ -436,7 +436,10 @@ export function LocalSchedule({
                 number: index + 1,
                 label: `${index + 1}. ${item.name}`,
                 location: item.location,
-                place: itineraryPlace(item, places.find(({ id }) => id === item.placeId)),
+                place: itineraryPlace(
+                  item,
+                  places.find(({ id }) => id === item.placeId),
+                ),
               }))}
               selection={selection}
               select={(id) => setSelection({ id, from: 'map' })}
@@ -457,14 +460,16 @@ export function LocalSchedule({
                   </p>
                   <h3>{row.name}</h3>
                   <p>
+                    {row.completed && '已完成 · '}
                     {row.kind === 'fixed' ? '固定活動' : '景點停留'} · 移動 {row.travelMinutes}{' '}
                     分鐘 · 等待 {row.waitMinutes} 分鐘
                   </p>
                   <PlaceDirections
                     destination={destination}
-                    place={itineraryPlace(saved.items[index], places.find(
-                      ({ id }) => id === saved.items[index].placeId,
-                    ))}
+                    place={itineraryPlace(
+                      saved.items[index],
+                      places.find(({ id }) => id === saved.items[index].placeId),
+                    )}
                   />
                   <button
                     type="button"

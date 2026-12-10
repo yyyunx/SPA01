@@ -29,7 +29,7 @@ export default defineConfig({
     injectManifest: {
       globPatterns: [
         'index.html', 'offline.html', 'manifest.webmanifest', '{assets,fonts}/**/*.{js,css,woff,woff2}',
-        'icons/*.png', 'taiwan-coast.jpg', 'place-catalog-v1.json',
+        'icons/*.png', 'kaohsiung-sizihwan.webp', 'taiwan-coast.jpg', 'place-catalog-v1.json',
       ],
     },
   })],

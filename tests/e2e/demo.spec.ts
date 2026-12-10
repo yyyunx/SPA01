@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test as base } from '@playwright/test'
 
 const test = base.extend<{ firebaseRequests: void }>({
@@ -24,46 +25,58 @@ test('首頁一鍵進入清楚標示的本機虛構示範，可投票且重新�
 }) => {
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/')
-  await page.getByRole('link', { name: '一鍵體驗完整台南旅程', exact: true }).click()
+  await page.getByRole('link', { name: '一鍵體驗完整高雄旅程', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: '台南三天兩夜好友之旅', exact: true }),
+    page.getByRole('heading', { name: '高雄港都三天兩夜好友之旅', exact: true }),
   ).toBeVisible()
   await expect(
     page.getByText(
-      '五位旅伴、投票、訂位、住宿、消費與還款均為虛構；40 個景點名稱與座標有官方來源。停留、分類與金額為示範設定，營業時間及價格待確認。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。',
+      '五位中山大學生、投票、訂位、住宿、消費與還款均為虛構。40 個高雄景點有來源；停留時間、分類與金額為示範設定，未確認的營業時間會標示「待確認」。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。',
       { exact: true },
     ),
   ).toBeVisible()
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
-  const castle = page
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('heading', { name: '安平古堡', exact: true }) })
-  const castleSearch = new URL('https://www.google.com/maps/search/?api=1')
-  castleSearch.searchParams.set('query', '安平古堡,台南')
-  await expect(castle.getByRole('link', { name: '在 Google Maps 搜尋' }))
-    .toHaveAttribute('href', castleSearch.href)
-  await expect(castle.getByRole('link', { name: '座標定位（備援）' })).toBeVisible()
-  await expect(castle.getByText('2 票', { exact: true })).toBeVisible()
-  await castle.getByRole('button', { name: '撤回投票', exact: true }).click()
-  await expect(castle.getByText('1 票', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('搜尋示範景點', { exact: true })).toBeVisible()
-  await page.getByLabel('搜尋示範景點', { exact: true }).fill('四草')
   await expect(
-    page.getByRole('button', { name: '已收藏 四草綠色隧道', exact: true }),
+    page.getByRole('list', { name: '已收藏示範景點' }).getByRole('listitem'),
+  ).toHaveCount(40)
+  const lighthouse = page
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('heading', { name: '高雄燈塔(旗津旗后燈塔)', exact: true }) })
+  const lighthouseSearch = new URL('https://www.google.com/maps/search/?api=1')
+  lighthouseSearch.searchParams.set('query', '高雄燈塔(旗津旗后燈塔),高雄市旗津區旗下巷34號')
+  await expect(lighthouse.getByRole('link', { name: '在 Google Maps 搜尋' })).toHaveAttribute(
+    'href',
+    lighthouseSearch.href,
+  )
+  await expect(lighthouse.getByRole('link', { name: '座標定位（備援）' })).toBeVisible()
+  await expect(lighthouse.getByRole('link', { name: '景點來源' })).toHaveAttribute(
+    'href',
+    'https://khh.travel/zh-tw/attractions/detail/119/',
+  )
+  await expect(lighthouse).toContainText('戶外')
+  await lighthouse.getByText('查看營業時間').click()
+  await expect(lighthouse.getByText('10:00–21:00').first()).toBeVisible()
+  await expect(lighthouse.getByText('2 票', { exact: true })).toBeVisible()
+  await lighthouse.getByRole('button', { name: '撤回投票', exact: true }).click()
+  await expect(lighthouse.getByText('1 票', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('搜尋示範景點', { exact: true })).toBeVisible()
+  await page.getByLabel('搜尋示範景點', { exact: true }).fill('洲仔')
+  await expect(
+    page.getByRole('button', { name: '已收藏 洲仔濕地公園', exact: true }),
   ).toBeDisabled()
   await page
     .getByRole('list', { name: '已收藏示範景點' })
     .getByRole('button', { name: '移出收藏', exact: true })
     .click()
-  await page.getByRole('button', { name: '收藏 四草綠色隧道', exact: true }).click()
+  await page.getByRole('button', { name: '收藏 洲仔濕地公園', exact: true }).click()
   await expect(
     page
       .getByRole('list', { name: '已收藏示範景點' })
-      .getByRole('heading', { name: '四草綠色隧道', exact: true }),
+      .getByRole('heading', { name: '洲仔濕地公園', exact: true }),
   ).toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
-  await expect(castle.getByText('1 票', { exact: true })).toBeVisible()
+  await expect(lighthouse.getByText('1 票', { exact: true })).toBeVisible()
 })
 
 test('本機儲存遭瀏覽器拒絕時顯示原因，不假裝建立可保存的示範', async ({ page }) => {
@@ -87,6 +100,16 @@ test('Flagship 的三方案、六事件入口及虛構還款可直接操作，�
   ).toHaveCount(5)
   await page.getByRole('button', { name: '智慧排程', exact: true }).click()
   await expect(page.getByRole('region', { name: '方案比較' }).getByRole('radio')).toHaveCount(3)
+  await page.getByText('四法比較與方法說明', { exact: true }).click()
+  const baselines = page.getByRole('region', { name: '四法同輸入比較', exact: true })
+  for (const method of [
+    '人工原序',
+    'Nearest Neighbor',
+    'Greedy Insertion',
+    'Greedy Insertion + Local Search',
+  ]) {
+    await expect(baselines.getByRole('heading', { name: method, exact: true })).toBeVisible()
+  }
   await page.getByRole('button', { name: '12月5日', exact: true }).click()
   await page.getByRole('button', { name: '行程救援', exact: true }).click()
   await expect(page.getByRole('combobox', { name: '發生事件' }).getByRole('option')).toHaveCount(
@@ -95,11 +118,20 @@ test('Flagship 的三方案、六事件入口及虛構還款可直接操作，�
   await page.getByRole('combobox', { name: '發生事件' }).selectOption('rain')
   await page
     .getByRole('group', { name: '受影響景點', exact: true })
-    .getByRole('checkbox', { name: '漁光島', exact: true })
+    .getByRole('checkbox', { name: '西子灣風景區', exact: true })
     .check()
   await page.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
   await page.getByRole('button', { name: '確認套用救援', exact: true }).click()
-  await expect(page.getByRole('list', { name: '示範當日時間軸' })).toContainText('安平餐廳午餐')
+  const day = page.getByRole('list', { name: '示範當日時間軸' })
+  await expect(day).toContainText('西子灣午餐')
+  await expect(day.getByRole('listitem').filter({ hasText: '國立中山大學' })).toContainText(
+    '已完成',
+  )
+  await expect(day.getByRole('heading', { name: '西子灣風景區', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: '12月6日', exact: true }).click()
+  for (const name of ['旗津老街（廟前路）', '高雄燈塔(旗津旗后燈塔)', '旗後砲台']) {
+    await expect(day.getByRole('heading', { name, exact: true })).toBeVisible()
+  }
   await page.reload()
   await page.getByRole('button', { name: '旅費分帳', exact: true }).click()
   await expect(page.getByRole('region', { name: '示範個人預算' })).toBeVisible()
@@ -113,6 +145,52 @@ test('Flagship 的三方案、六事件入口及虛構還款可直接操作，�
   await expect(repayments).toContainText('目前結清')
 })
 
+test('舊台南資料可備份，高雄重設隔離舊版本與訪客資料', async ({ page }) => {
+  await page.goto('/')
+  const legacy = {
+    schema: 2,
+    kind: 'fictional-demo',
+    revision: 8,
+    votes: [{ placeId: 'demo-place-674', voterId: 'demo-a' }],
+  }
+  await page.evaluate(async (snapshot) => {
+    sessionStorage.setItem('tripsync-custom-guest-v1', '未修改的訪客內容')
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open('tripsync-fictional-demo-v2', 1)
+      request.onupgradeneeded = () => request.result.createObjectStore('demo')
+      request.onerror = () => reject(request.error)
+      request.onsuccess = () => {
+        const db = request.result
+        const transaction = db.transaction('demo', 'readwrite')
+        transaction.objectStore('demo').put(snapshot, 'trip')
+        transaction.oncomplete = () => {
+          db.close()
+          resolve()
+        }
+        transaction.onerror = () => reject(transaction.error)
+      }
+    })
+  }, legacy)
+  await page.goto('/demo')
+  await expect(
+    page.getByRole('status').filter({ hasText: '舊台南示範仍保存在這個瀏覽器' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: '重設虛構示範', exact: true }).click()
+  await page.getByRole('button', { name: '確認重設示範', exact: true }).click()
+  await expect(page.getByText('虛構示範已重設。', { exact: true })).toBeVisible()
+  const saving = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下載舊台南示範備份' }).click()
+  const transfer = await saving
+  expect(transfer.suggestedFilename()).toBe('tripsync-tainan-demo-backup.json')
+  expect(JSON.parse(await readFile(await transfer.path(), 'utf8'))).toEqual([
+    { version: 2, trip: legacy },
+  ])
+  await expect(page.getByRole('list', { name: '示範當日時間軸' })).toContainText('駁二藝術特區')
+  expect(await page.evaluate(() => sessionStorage.getItem('tripsync-custom-guest-v1'))).toBe(
+    '未修改的訪客內容',
+  )
+})
+
 test('虛構三日旅程可預覽公平方案再套用，第二天手動管理後保留', async ({ page }) => {
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/demo')
@@ -121,7 +199,7 @@ test('虛構三日旅程可預覽公平方案再套用，第二天手動管理�
   await expect(comparison.getByRole('radio').first()).toBeChecked()
   await expect(page.getByRole('region', { name: '團體公平性' })).toBeVisible()
   const before = page.getByRole('list', { name: '示範當日時間軸' })
-  await expect(before.getByRole('heading', { name: '午餐集合（虛構訂位）' })).toBeVisible()
+  await expect(before.getByRole('heading', { name: '鹽埕市場午餐（虛構訂位）' })).toBeVisible()
   await page.getByRole('button', { name: '套用示範草稿', exact: true }).click()
   await expect(page.getByText('已儲存於此瀏覽器。', { exact: true })).toBeVisible()
   await expect(before).toContainText('12:00')
@@ -133,7 +211,7 @@ test('虛構三日旅程可預覽公平方案再套用，第二天手動管理�
   await page.getByLabel('活動分鐘', { exact: true }).fill('10')
   await page
     .getByRole('combobox', { name: '活動位置', exact: true })
-    .selectOption({ label: '原林百貨' })
+    .selectOption({ label: '舊打狗驛故事館' })
   await page.getByRole('button', { name: '加入固定活動', exact: true }).click()
   await page.getByRole('button', { name: '儲存示範行程', exact: true }).click()
   await expect(before.getByRole('heading', { name: '第二天集合（虛構）' })).toBeVisible()
@@ -164,28 +242,28 @@ test('示範支出使用相同整數分帳，儲存前不計入摘要，重新�
   expect(contrast).toBeGreaterThanOrEqual(4.5)
   const dashboard = page.getByRole('region', { name: '旅費摘要' })
   await expect(dashboard.getByRole('group', { name: '支出合計', exact: true })).toContainText(
-    'TWD 21,100.00',
+    'TWD 11,070.00',
   )
   await expect(dashboard.getByRole('group', { name: '預算剩餘', exact: true })).toContainText(
-    'TWD 3,900.00',
+    'TWD 1,430.00',
   )
   await page.getByRole('button', { name: '新增虛構支出', exact: true }).click()
   await page.getByLabel('支出名稱', { exact: true }).fill('咖啡（虛構）')
   await page.getByLabel('支出金額', { exact: true }).fill('300.01')
   await expect(dashboard.getByRole('group', { name: '支出合計', exact: true })).toContainText(
-    'TWD 21,100.00',
+    'TWD 11,070.00',
   )
   await page.getByRole('button', { name: '儲存虛構支出', exact: true }).click()
   await expect(dashboard.getByRole('group', { name: '支出合計', exact: true })).toContainText(
-    'TWD 21,400.01',
+    'TWD 11,370.01',
   )
   await page.reload()
   await page.getByRole('button', { name: '旅費分帳', exact: true }).click()
   await expect(dashboard.getByRole('group', { name: '支出合計', exact: true })).toContainText(
-    'TWD 21,400.01',
+    'TWD 11,370.01',
   )
   await expect(dashboard.getByRole('region', { name: '旅伴帳務表' })).toContainText(
-    'TWD 4,480.02',
+    'TWD 1,464.83',
   )
 })
 
@@ -193,6 +271,7 @@ test('示範重設須確認，舊分頁的排程不能覆寫重設後的新樣�
   await page.goto('/demo')
   await page.getByRole('button', { name: '智慧排程', exact: true }).click()
   const second = await context.newPage()
+  await second.bringToFront()
   await second.goto('/demo')
   const reset = second.getByRole('button', { name: '重設虛構示範', exact: true })
   await expect(reset).toBeVisible()
@@ -202,8 +281,10 @@ test('示範重設須確認，舊分頁的排程不能覆寫重設後的新樣�
   ).toBeVisible()
   await second.getByRole('button', { name: '確認重設示範', exact: true }).click()
   await expect(second.getByText('虛構示範已重設。', { exact: true })).toBeVisible()
+  await page.bringToFront()
   await page.getByRole('button', { name: '套用示範草稿', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('另一個分頁已更新示範')
+  await second.bringToFront()
   await second.reload()
   await expect(
     second.getByRole('list', { name: '示範當日時間軸' }).getByRole('listitem'),
@@ -229,7 +310,7 @@ test('底圖故障保留位置清單，離線仍可在本機排程及記帳', as
     await page.getByLabel('支出金額', { exact: true }).fill('30')
     await page.getByRole('button', { name: '儲存虛構支出', exact: true }).click()
     await expect(page.getByRole('group', { name: '支出合計', exact: true })).toContainText(
-      'TWD 21,130.00',
+      'TWD 11,100.00',
     )
   } finally {
     await context.setOffline(false)

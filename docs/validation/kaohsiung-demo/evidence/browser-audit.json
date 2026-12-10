@@ -1,0 +1,58 @@
+[
+  {
+    "width": 320,
+    "views": [
+      "home",
+      "day-1",
+      "compare",
+      "rain",
+      "day-3",
+      "finance",
+      "places"
+    ],
+    "pageErrors": 0
+  },
+  {
+    "width": 390,
+    "views": [
+      "home",
+      "day-1",
+      "compare",
+      "rain",
+      "day-3",
+      "finance",
+      "places",
+      "map"
+    ],
+    "map": "40 live markers and Pier-2 details",
+    "pageErrors": 0
+  },
+  {
+    "width": 768,
+    "views": [
+      "home",
+      "day-1",
+      "compare",
+      "rain",
+      "day-3",
+      "finance",
+      "places"
+    ],
+    "pageErrors": 0
+  },
+  {
+    "width": 1440,
+    "views": [
+      "home",
+      "day-1",
+      "compare",
+      "rain",
+      "day-3",
+      "finance",
+      "places",
+      "map"
+    ],
+    "map": "40 live markers and Pier-2 details",
+    "pageErrors": 0
+  }
+]

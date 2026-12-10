@@ -413,7 +413,7 @@ export default function PlacesPanel({
               <p>
                 {search || category || unscheduled
                   ? '沒有符合條件的收藏。'
-                  : '還沒有收藏景點。搜尋台南示範景點，或新增自己的地點。'}
+                  : '還沒有收藏景點。搜尋景點，或新增自己的地點。'}
               </p>
             </div>
           )}
@@ -435,7 +435,7 @@ export default function PlacesPanel({
           )}
           {suggested.length > 0 && (
             <div className="places-suggestions">
-              <h3>台南示範景點</h3>
+              <h3>台南地區參考景點</h3>
               <p>
                 <a href={demoPlaceSource} target="_blank" rel="noreferrer noopener">
                   資料來源為臺南市政府觀光旅遊局「臺南景點」

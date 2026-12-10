@@ -43,7 +43,7 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
     const trip = value as DemoTrip
     const initial = createDemoTrip()
     if (
-      trip.schema !== 2 ||
+      trip.schema !== 3 ||
       trip.kind !== 'fictional-demo' ||
       typeof trip.instanceId !== 'string' ||
       !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/u.test(trip.instanceId) ||
@@ -66,6 +66,9 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
         places.has(place.id) ||
         place.name !== source.name ||
         place.category !== source.category ||
+        place.address !== source.address ||
+        place.mapsUrl !== source.mapsUrl ||
+        place.setting !== source.setting ||
         place.sourceUrl !== source.sourceUrl ||
         place.demoDay !== source.demoDay ||
         JSON.stringify(place.location) !== JSON.stringify(source.location) ||

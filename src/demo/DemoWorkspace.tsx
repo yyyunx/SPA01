@@ -1,7 +1,7 @@
 import { MapPin, Sparkles, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { openDemoTrip, resetDemoTrip, saveDemoTrip } from './demo-store'
+import { openDemoTrip, readTainanDemoBackups, resetDemoTrip, saveDemoTrip } from './demo-store'
 import { DemoPlaces } from './DemoPlaces'
 import type { DemoTrip } from './demo-trip'
 import { DemoSchedule } from './DemoSchedule'
@@ -17,11 +17,18 @@ export default function DemoWorkspace() {
   const [view, setView] = useState<'itinerary' | 'places' | 'finance'>('itinerary')
   const [member, setMember] = useState('demo-a')
   const [confirmReset, setConfirmReset] = useState(false)
+  const [legacy, setLegacy] = useState<Awaited<ReturnType<typeof readTainanDemoBackups>>>([])
   useEffect(() => {
     if (confirmReset) document.getElementById('demo-reset-title')?.focus()
   }, [confirmReset])
   useEffect(() => {
     let current = true
+    void readTainanDemoBackups().then(
+      (copies) => {
+        if (current) setLegacy(copies)
+      },
+      () => undefined,
+    )
     void openDemoTrip().then(
       (value) => {
         if (current) setTrip(value)
@@ -39,6 +46,19 @@ export default function DemoWorkspace() {
       current = false
     }
   }, [attempt])
+
+  function downloadLegacy() {
+    const href = URL.createObjectURL(
+      new Blob([JSON.stringify(legacy, null, 2)], {
+        type: 'application/json',
+      }),
+    )
+    const link = document.createElement('a')
+    link.href = href
+    link.download = 'tripsync-tainan-demo-backup.json'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(href), 1000)
+  }
 
   async function commit(value: DemoTrip, expectedRevision = trip?.revision) {
     if (!trip || busy || expectedRevision === undefined) return false
@@ -64,25 +84,33 @@ export default function DemoWorkspace() {
       <header className="demo-hero">
         <div>
           <p className="demo-eyebrow">
-            <MapPin size={16} aria-hidden="true" /> 台南 · 三天兩夜
+            <MapPin size={16} aria-hidden="true" /> 高雄港都 · 三天兩夜
           </p>
-          <h1>台南三天兩夜好友之旅</h1>
+          <h1>高雄港都三天兩夜好友之旅</h1>
           <p>先照顧每個人的想去，再讓一天走得剛剛好。</p>
           <span className="demo-badge">虛構示範 · 免登入</span>
         </div>
         <div className="demo-hero-art" aria-hidden="true">
           <Sparkles size={64} />
           <span>
-            TAINAN
+            KAOHSIUNG
             <br />
             WITH FRIENDS
           </span>
         </div>
       </header>
       <p className="notice demo-disclosure">
-        五位旅伴、投票、訂位、住宿、消費與還款均為虛構；40
-        個景點名稱與座標有官方來源。停留、分類與金額為示範設定，營業時間及價格待確認。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。
+        五位中山大學生、投票、訂位、住宿、消費與還款均為虛構。40
+        個高雄景點有來源；停留時間、分類與金額為示範設定，未確認的營業時間會標示「待確認」。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。
       </p>
+      {legacy.length > 0 && (
+        <div className="notice" role="status">
+          <p>舊台南示範仍保存在這個瀏覽器。你目前使用高雄新版，重設只影響高雄示範。</p>
+          <button type="button" className="text-button" onClick={downloadLegacy}>
+            下載舊台南示範備份
+          </button>
+        </div>
+      )}
       <p className="demo-intro-hint">
         只看總票數可能忽略少數偏好。先比較三種方案，再試第二天下雨救援，最後看看分帳及還款結果；所有指標均即時計算。
       </p>
@@ -111,7 +139,7 @@ export default function DemoWorkspace() {
             重設這份虛構示範？
           </h2>
           <p>
-            這會清除本機虛構示範的操作與支出，再載入初始樣本。私人帳號與自訂訪客資料不受影響。
+            這會以高雄初始樣本取代本機高雄示範的操作及支出。舊台南備份、私人帳號與自訂訪客資料仍保留。
           </p>
           <div className="trip-actions">
             <button

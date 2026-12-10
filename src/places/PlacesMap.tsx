@@ -14,6 +14,7 @@ const style = 'https://tiles.openfreemap.org/styles/positron'
 
 export interface PlacesMapProps {
   location?: PlaceLocation | null
+  fallbackCenter?: PlaceLocation
   choose?: (point: PlaceLocation) => void
   route?: {
     stops: readonly PlaceRouteStop[]
@@ -24,14 +25,18 @@ export interface PlacesMapProps {
   }
 }
 
-export function PlacesMap({ location, choose, route }: PlacesMapProps) {
+export function PlacesMap({ location, choose, route, fallbackCenter }: PlacesMapProps) {
   const surface = useRef<HTMLDivElement>(null)
   const map = useRef<Map | null>(null)
   const marker = useRef<Marker | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'degraded'>('loading')
   const [attempt, setAttempt] = useState(0)
   const initialPoint = useEffectEvent(
-    () => location ?? route?.stops.find((stop) => stop.location)?.location ?? tainan,
+    () =>
+      location ??
+      route?.stops.find((stop) => stop.location)?.location ??
+      fallbackCenter ??
+      tainan,
   )
   const pick = useEffectEvent((point: PlaceLocation) => choose?.(point))
   const ready = status === 'ready' || status === 'degraded'

@@ -100,7 +100,7 @@ function Home() {
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" to="/demo">
-              一鍵體驗完整台南旅程 <ArrowRight size={19} aria-hidden="true" />
+              一鍵體驗完整高雄旅程 <ArrowRight size={19} aria-hidden="true" />
             </Link>
             <Link className="hero-secondary" to="/guest">
               建立自己的本機旅程 <ArrowRight size={19} aria-hidden="true" />
@@ -109,18 +109,26 @@ function Home() {
               探索 TripSync <ArrowDownRight size={17} aria-hidden="true" />
             </a>
           </div>
-          <p className="hero-note">免登入先體驗 · 台南三天兩夜 · 五位虛構旅伴</p>
+          <p className="hero-note">免登入先體驗 · 高雄港都三天兩夜 · 五位虛構中山大學生</p>
         </div>
         <figure className="hero-figure">
           <img
-            width="1122"
-            height="1402"
-            src="/taiwan-coast.jpg"
-            alt="陡峭山脈沿著台灣東岸延伸至太平洋的意象"
+            width="1440"
+            height="1080"
+            src="/kaohsiung-sizihwan.webp"
+            alt="從國立中山大學望見西子灣的夕陽與海面倒影"
             fetchPriority="high"
           />
           <figcaption>
-            <MapPinned size={17} aria-hidden="true" /> 台灣東岸
+            <div>
+              <MapPinned size={17} aria-hidden="true" /> 高雄西子灣
+            </div>
+            <a
+              href="https://commons.wikimedia.org/wiki/File:The_Sunset_in_National_Sun_Yat-sen_University.jpg"
+              aria-label="西子灣照片來源，Tze Chiang Hao，CC BY-SA 4.0"
+            >
+              Tze Chiang Hao · CC BY-SA 4.0
+            </a>
           </figcaption>
         </figure>
       </section>

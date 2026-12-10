@@ -30,9 +30,9 @@ try {
     await page.goto(origin)
     await expect(page.getByRole('heading', { name: '一起規劃， 一起出發。' })).toBeVisible()
     await capture(page, `${name}-home`)
-    await page.getByRole('link', { name: '一鍵體驗完整台南旅程', exact: true }).click()
+    await page.getByRole('link', { name: '一鍵體驗完整高雄旅程', exact: true }).click()
     await expect(
-      page.getByRole('heading', { name: '台南三天兩夜好友之旅', exact: true }),
+      page.getByRole('heading', { name: '高雄港都三天兩夜好友之旅', exact: true }),
     ).toBeVisible()
     await expect(page.getByRole('list', { name: '示範當日時間軸' })).toBeVisible()
     await capture(page, `${name}-demo`)
@@ -47,7 +47,7 @@ try {
     await expect(page.getByText('已儲存於此瀏覽器。', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: '旅費分帳', exact: true }).click()
     await expect(page.getByRole('group', { name: '支出合計', exact: true })).toContainText(
-      'TWD 21,100.00',
+      'TWD 11,070.00',
     )
     await capture(page, `${name}-finance`)
     const overflow = await page.evaluate(

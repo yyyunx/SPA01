@@ -1,408 +1,131 @@
 [
   {
-    "id": "demo-place-674",
-    "name": "赤崁樓",
+    "id": "demo-khh-1215",
+    "name": "舊打狗驛故事館",
     "location": {
-      "lat": 22.99722,
-      "lng": 120.20242
+      "lat": 22.6217,
+      "lng": 120.2755
     },
     "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/674/",
-    "stayMinutes": 60,
-    "demoDay": 0,
+    "address": "高雄市鼓山區鼓山一路32號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/1215/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_001215。",
+    "stayMinutes": 45,
+    "hours": {
+      "mon": [],
+      "tue": [
+        [
+          600,
+          1080
+        ]
+      ],
+      "wed": [
+        [
+          600,
+          1080
+        ]
+      ],
+      "thu": [
+        [
+          600,
+          1080
+        ]
+      ],
+      "fri": [
+        [
+          600,
+          1080
+        ]
+      ],
+      "sat": [
+        [
+          600,
+          1080
+        ]
+      ],
+      "sun": [
+        [
+          600,
+          1080
+        ]
+      ]
+    },
+    "setting": "indoor",
     "mustVisit": true,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
+    "demoDay": 0
   },
   {
-    "id": "demo-place-739",
-    "name": "原林百貨",
+    "id": "demo-khh-6",
+    "name": "駁二藝術特區",
     "location": {
-      "lat": 22.99234,
-      "lng": 120.20239
-    },
-    "category": "shopping",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/739/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-800",
-    "name": "孔廟文化園區「臺南孔子廟」",
-    "location": {
-      "lat": 22.99055,
-      "lng": 120.20409
+      "lat": 22.62001,
+      "lng": 120.2816
     },
     "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/800/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "address": "高雄市鹽埕區大勇路1號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/6/",
+    "notes": "停留時間為示範建議。",
+    "stayMinutes": 65,
     "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-680",
-    "name": "國定古蹟臺南地方法院(司法博物館)",
-    "location": {
-      "lat": 22.9896589,
-      "lng": 120.2013599
+      "mon": [
+        [
+          600,
+          1080
+        ]
+      ],
+      "tue": [
+        [
+          600,
+          1080
+        ]
+      ],
+      "wed": [
+        [
+          600,
+          1080
+        ]
+      ],
+      "thu": [
+        [
+          600,
+          1080
+        ]
+      ],
+      "fri": [
+        [
+          600,
+          1200
+        ]
+      ],
+      "sat": [
+        [
+          600,
+          1200
+        ]
+      ],
+      "sun": [
+        [
+          600,
+          1200
+        ]
+      ]
     },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/680/",
-    "stayMinutes": 60,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
+    "setting": "mixed",
+    "mustVisit": true,
+    "demoDay": 0
   },
   {
-    "id": "demo-place-760",
-    "name": "吳園(原台南公會堂)",
+    "id": "demo-khh-market",
+    "name": "鹽埕第一公有市場",
     "location": {
-      "lat": 22.99421,
-      "lng": 120.20595
-    },
-    "category": "nature",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/760/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-773",
-    "name": "台南文化創意產業園區",
-    "location": {
-      "lat": 22.99906,
-      "lng": 120.21265
-    },
-    "category": "shopping",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/773/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-782",
-    "name": "知事官邸生活館",
-    "location": {
-      "lat": 22.99241,
-      "lng": 120.21313
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/782/",
-    "stayMinutes": 60,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-759",
-    "name": "原台南合同廳舍(消防史料館)",
-    "location": {
-      "lat": 22.99249,
-      "lng": 120.20428
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/759/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-758",
-    "name": "原臺南愛國婦人會館",
-    "location": {
-      "lat": 22.98902,
-      "lng": 120.20424
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/758/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-792",
-    "name": "延平郡王祠",
-    "location": {
-      "lat": 22.98798,
-      "lng": 120.20822
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/792/",
-    "stayMinutes": 60,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-692",
-    "name": "水仙宮",
-    "location": {
-      "lat": 22.99679,
-      "lng": 120.19821
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/692/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-669",
-    "name": "普濟殿",
-    "location": {
-      "lat": 22.99897,
-      "lng": 120.19919
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/669/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-681",
-    "name": "兌悅門",
-    "location": {
-      "lat": 23.00073,
-      "lng": 120.19443
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/681/",
-    "stayMinutes": 60,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-697",
-    "name": "風神廟",
-    "location": {
-      "lat": 22.99711,
-      "lng": 120.19578
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/697/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-740",
-    "name": "藍晒圖文創園區",
-    "location": {
-      "lat": 22.98709,
-      "lng": 120.19689
-    },
-    "category": "shopping",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/740/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-1345",
-    "name": "海安路藝術街",
-    "location": {
-      "lat": 22.99552,
-      "lng": 120.19975
-    },
-    "category": "shopping",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/1345/",
-    "stayMinutes": 60,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-1351",
-    "name": "神農街",
-    "location": {
-      "lat": 22.99757,
-      "lng": 120.19655
-    },
-    "category": "shopping",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/1351/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-5572",
-    "name": "花園夜市",
-    "location": {
-      "lat": 23.01177,
-      "lng": 120.20071
+      "lat": 22.62492,
+      "lng": 120.28227
     },
     "category": "food",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/5572/",
-    "stayMinutes": 45,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "address": "高雄市鹽埕區瀨南街141號",
+    "sourceUrl": "https://www.openstreetmap.org/way/217313489",
+    "notes": "停留時間為示範建議。",
+    "stayMinutes": 40,
     "hours": {
       "mon": null,
       "tue": null,
@@ -411,21 +134,23 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
+    },
+    "setting": "indoor",
+    "mustVisit": false,
+    "demoDay": 0
   },
   {
-    "id": "demo-place-671",
-    "name": "安平古堡",
+    "id": "demo-khh-1216",
+    "name": "哈瑪星貿易商大樓",
     "location": {
-      "lat": 23.00092,
-      "lng": 120.16062
+      "lat": 22.62208,
+      "lng": 120.27481
     },
     "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/671/",
-    "stayMinutes": 60,
-    "demoDay": 1,
-    "mustVisit": true,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "address": "高雄市鼓山區臨海三路5號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/1216/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_001216。",
+    "stayMinutes": 30,
     "hours": {
       "mon": null,
       "tue": null,
@@ -434,320 +159,83 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
-  },
-  {
-    "id": "demo-place-806",
-    "name": "安平樹屋",
-    "location": {
-      "lat": 23.00331,
-      "lng": 120.15956
     },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/806/",
-    "stayMinutes": 40,
-    "demoDay": 1,
+    "setting": "mixed",
     "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
+    "demoDay": 0
   },
   {
-    "id": "demo-place-687",
-    "name": "原英商德記洋行",
+    "id": "demo-khh-8",
+    "name": "棧貳庫",
     "location": {
-      "lat": 23.00336,
-      "lng": 120.15981
+      "lat": 22.61899,
+      "lng": 120.2771
     },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/687/",
-    "stayMinutes": 40,
-    "demoDay": 1,
+    "category": "shopping",
+    "address": "高雄市鼓山區蓬萊路17號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/8/",
+    "notes": "停留時間為示範建議。",
+    "stayMinutes": 75,
+    "hours": {
+      "mon": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "tue": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "wed": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "thu": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "fri": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "sat": [
+        [
+          600,
+          1320
+        ]
+      ],
+      "sun": [
+        [
+          600,
+          1320
+        ]
+      ]
+    },
+    "setting": "indoor",
     "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
+    "demoDay": 0
   },
   {
-    "id": "demo-place-786",
-    "name": "朱玖瑩故居",
+    "id": "demo-khh-585",
+    "name": "香蕉碼頭",
     "location": {
-      "lat": 23.00334,
-      "lng": 120.15968
+      "lat": 22.61852,
+      "lng": 120.27834
     },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/786/",
-    "stayMinutes": 60,
-    "demoDay": 1,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-691",
-    "name": "安平小砲臺",
-    "location": {
-      "lat": 22.99963,
-      "lng": 120.15867
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/691/",
-    "stayMinutes": 40,
-    "demoDay": 1,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-673",
-    "name": "億載金城 (二鯤鯓砲台)",
-    "location": {
-      "lat": 22.98836,
-      "lng": 120.16001
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/673/",
-    "stayMinutes": 40,
-    "demoDay": 1,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-798",
-    "name": "安平港及運河周邊景點",
-    "location": {
-      "lat": 22.9939067,
-      "lng": 120.1593524
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/798/",
-    "stayMinutes": 60,
-    "demoDay": 1,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-797",
-    "name": "台江生態文化園區",
-    "location": {
-      "lat": 23.00225,
-      "lng": 120.13875
-    },
-    "category": "nature",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/797/",
-    "stayMinutes": 40,
-    "demoDay": 1,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-1324",
-    "name": "四草綠色隧道",
-    "location": {
-      "lat": 23.019779040651866,
-      "lng": 120.1357694560899
-    },
-    "category": "nature",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/1324/",
-    "stayMinutes": 40,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-810",
-    "name": "觀夕平台",
-    "location": {
-      "lat": 22.99023,
-      "lng": 120.14713
-    },
-    "category": "nature",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/810/",
-    "stayMinutes": 60,
-    "demoDay": 1,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-812",
-    "name": "安平老街(延平老街)",
-    "location": {
-      "lat": 23.00076,
-      "lng": 120.16173
-    },
-    "category": "food",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/812/",
-    "stayMinutes": 45,
-    "demoDay": 1,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-5520",
-    "name": "漁光島",
-    "location": {
-      "lat": 22.98153,
-      "lng": 120.15701
-    },
-    "category": "nature",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/5520/",
-    "stayMinutes": 40,
-    "demoDay": 1,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-5812",
-    "name": "台江國家公園管理處遊客中心暨行政中心園區",
-    "location": {
-      "lat": 23.00225,
-      "lng": 120.13875
-    },
-    "category": "nature",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/5812/",
-    "stayMinutes": 20,
-    "demoDay": 0,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-805",
-    "name": "黃金海岸",
-    "location": {
-      "lat": 22.93147,
-      "lng": 120.17641
-    },
-    "category": "nature",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/805/",
-    "stayMinutes": 40,
-    "demoDay": 1,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
-    "hours": {
-      "mon": null,
-      "tue": null,
-      "wed": null,
-      "thu": null,
-      "fri": null,
-      "sat": null,
-      "sun": null
-    }
-  },
-  {
-    "id": "demo-place-572",
-    "name": "奇美博物館",
-    "location": {
-      "lat": 22.93482,
-      "lng": 120.22619
-    },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/572/",
+    "category": "shopping",
+    "address": "高雄市鼓山區蓬萊路17號",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000585。",
     "stayMinutes": 90,
-    "demoDay": 2,
-    "mustVisit": true,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
     "hours": {
       "mon": null,
       "tue": null,
@@ -756,21 +244,48 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
+    },
+    "setting": "mixed",
+    "mustVisit": false,
+    "demoDay": 0
   },
   {
-    "id": "demo-place-651",
-    "name": "台南都會公園",
+    "id": "demo-khh-1175",
+    "name": "高雄流行音樂中心",
     "location": {
-      "lat": 22.93731,
-      "lng": 120.22362
+      "lat": 22.61781,
+      "lng": 120.28732
+    },
+    "category": "culture",
+    "address": "高雄市鹽埕區真愛路1號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/1175/",
+    "notes": "停留時間為示範建議。此站為愛河灣戶外夜景。展演與場館時間另依公告。",
+    "stayMinutes": 30,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 0
+  },
+  {
+    "id": "demo-khh-1053",
+    "name": "真愛碼頭",
+    "location": {
+      "lat": 22.61862,
+      "lng": 120.28966
     },
     "category": "nature",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/651/",
-    "stayMinutes": 40,
-    "demoDay": 2,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "address": "高雄市前金區五福路橋旁轉公園路可達",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_001053。",
+    "stayMinutes": 30,
     "hours": {
       "mon": null,
       "tue": null,
@@ -779,21 +294,23 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 0
   },
   {
-    "id": "demo-place-573",
-    "name": "臺南家具產業博物館",
+    "id": "demo-khh-84",
+    "name": "光榮碼頭",
     "location": {
-      "lat": 22.9239449,
-      "lng": 120.2220637
+      "lat": 22.61843,
+      "lng": 120.29226
     },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/573/",
+    "category": "nature",
+    "address": "高雄市苓雅區海邊路與新田路口",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000084。",
     "stayMinutes": 40,
-    "demoDay": 2,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
     "hours": {
       "mon": null,
       "tue": null,
@@ -802,21 +319,23 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 0
   },
   {
-    "id": "demo-place-571",
-    "name": "保安車站",
+    "id": "demo-khh-637",
+    "name": "愛河",
     "location": {
-      "lat": 22.93298,
-      "lng": 120.23165
+      "lat": 22.62483,
+      "lng": 120.28904
     },
-    "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/571/",
+    "category": "nature",
+    "address": "高雄市前金區同盟路接前金區河東路、河西路",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000637。",
     "stayMinutes": 60,
-    "demoDay": 2,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
     "hours": {
       "mon": null,
       "tue": null,
@@ -825,21 +344,23 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 0
   },
   {
-    "id": "demo-place-766",
-    "name": "水交社文化園區",
+    "id": "demo-khh-601",
+    "name": "高雄市立歷史博物館",
     "location": {
-      "lat": 22.97765,
-      "lng": 120.20157
+      "lat": 22.62695,
+      "lng": 120.2868
     },
     "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/766/",
-    "stayMinutes": 40,
-    "demoDay": 2,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "address": "高雄市鹽埕區中正四路272號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/216/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000601。",
+    "stayMinutes": 30,
     "hours": {
       "mon": null,
       "tue": null,
@@ -848,21 +369,703 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
+    },
+    "setting": "indoor",
+    "mustVisit": false,
+    "demoDay": 0
   },
   {
-    "id": "demo-place-816",
-    "name": "十鼓文創園區",
+    "id": "demo-khh-226",
+    "name": "光之穹頂-O5R10美麗島捷運站",
     "location": {
-      "lat": 22.93936,
-      "lng": 120.23
+      "lat": 22.63151,
+      "lng": 120.30132
     },
     "category": "culture",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/816/",
+    "address": "高雄市新興區中山一路115號",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000226。",
+    "stayMinutes": 10,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "indoor",
+    "mustVisit": false,
+    "demoDay": 0
+  },
+  {
+    "id": "demo-khh-1460",
+    "name": "南華商圈／南華觀光夜市",
+    "location": {
+      "lat": 22.63012,
+      "lng": 120.30282
+    },
+    "category": "food",
+    "address": "高雄市新興區中正三路至民生一路段的南華路",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_001460。",
+    "stayMinutes": 50,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 0
+  },
+  {
+    "id": "demo-khh-1461",
+    "name": "新堀江商圈",
+    "location": {
+      "lat": 22.62326,
+      "lng": 120.3019
+    },
+    "category": "shopping",
+    "address": "高雄市新興區五福二路與中山路口交會路口",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_001461。",
+    "stayMinutes": 110,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 0
+  },
+  {
+    "id": "demo-khh-1496",
+    "name": "中央公園",
+    "location": {
+      "lat": 22.6242,
+      "lng": 120.30185
+    },
+    "category": "nature",
+    "address": "高雄市新興區文橫一路5巷",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_001496。",
+    "stayMinutes": 60,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 0
+  },
+  {
+    "id": "demo-khh-campus",
+    "name": "國立中山大學",
+    "location": {
+      "lat": 22.62472,
+      "lng": 120.26611
+    },
+    "category": "culture",
+    "address": "高雄市鼓山區蓮海路70號",
+    "sourceUrl": "https://oga.nsysu.edu.tw/p/404-1005-330051.php?Lang=zh-tw",
+    "notes": "停留時間為示範建議。校園代表點。參訪、門禁與活動請依校方公告。",
+    "stayMinutes": 45,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-165",
+    "name": "西子灣風景區",
+    "location": {
+      "lat": 22.6257367,
+      "lng": 120.2637291
+    },
+    "category": "nature",
+    "address": "高雄市鼓山區蓮海路",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/165/",
+    "notes": "停留時間為示範建議。此站為海岸散步。浴場開放另依公告。",
+    "stayMinutes": 65,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-195",
+    "name": "打狗英國領事館文化園區",
+    "location": {
+      "lat": 22.61891,
+      "lng": 120.26684
+    },
+    "category": "culture",
+    "address": "高雄市鼓山區蓮海路20號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/195/",
+    "notes": "停留時間為示範建議。",
+    "stayMinutes": 55,
+    "hours": {
+      "mon": [
+        [
+          600,
+          1140
+        ]
+      ],
+      "tue": [
+        [
+          600,
+          1140
+        ]
+      ],
+      "wed": [],
+      "thu": [
+        [
+          600,
+          1140
+        ]
+      ],
+      "fri": [
+        [
+          600,
+          1140
+        ]
+      ],
+      "sat": [
+        [
+          540,
+          1140
+        ]
+      ],
+      "sun": [
+        [
+          540,
+          1140
+        ]
+      ]
+    },
+    "setting": "mixed",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-1234",
+    "name": "內惟藝術中心",
+    "location": {
+      "lat": 22.6572033,
+      "lng": 120.282306
+    },
+    "category": "culture",
+    "address": "高雄市鼓山區馬卡道路329號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/1234/",
+    "notes": "停留時間為示範建議。",
+    "stayMinutes": 70,
+    "hours": {
+      "mon": [],
+      "tue": [
+        [
+          660,
+          1260
+        ]
+      ],
+      "wed": [
+        [
+          660,
+          1260
+        ]
+      ],
+      "thu": [
+        [
+          660,
+          1260
+        ]
+      ],
+      "fri": [
+        [
+          660,
+          1260
+        ]
+      ],
+      "sat": [
+        [
+          660,
+          1260
+        ]
+      ],
+      "sun": [
+        [
+          660,
+          1260
+        ]
+      ]
+    },
+    "setting": "indoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-1217",
+    "name": "舊三和銀行(新濱・駅前)",
+    "location": {
+      "lat": 22.62213,
+      "lng": 120.27452
+    },
+    "category": "culture",
+    "address": "高雄市鼓山區臨海三路7號",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_001217。",
+    "stayMinutes": 35,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "indoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-563",
+    "name": "壽山Love情人觀景台",
+    "location": {
+      "lat": 22.62548,
+      "lng": 120.27401
+    },
+    "category": "nature",
+    "address": "高雄市鼓山區忠義路30號(忠烈祠旁)",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000563。",
+    "stayMinutes": 35,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-161",
+    "name": "西子灣蔣介石行館",
+    "location": {
+      "lat": 22.6272,
+      "lng": 120.26468
+    },
+    "category": "culture",
+    "address": "高雄市鼓山區蓮海路70號(國立中山大學內)",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000161。",
+    "stayMinutes": 35,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "mixed",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-353",
+    "name": "哨船頭山碉堡(西子灣)",
+    "location": {
+      "lat": 22.62063,
+      "lng": 120.268
+    },
+    "category": "culture",
+    "address": "高雄市鼓山區由安船街30巷小公園對面的登山小徑進入，循打狗英國領事館官邸景觀步道前進",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/353/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000353。",
+    "stayMinutes": 20,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-168",
+    "name": "高雄哈瑪星代天宮",
+    "location": {
+      "lat": 22.6226,
+      "lng": 120.27107
+    },
+    "category": "culture",
+    "address": "高雄市鼓山區鼓波街27號",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000168。",
+    "stayMinutes": 20,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "mixed",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-158",
+    "name": "高雄市立美術館",
+    "location": {
+      "lat": 22.65669,
+      "lng": 120.28655
+    },
+    "category": "culture",
+    "address": "高雄市鼓山區美術館路80號",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000158。",
+    "stayMinutes": 75,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "indoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-164",
+    "name": "內惟埤文化園區",
+    "location": {
+      "lat": 22.65669,
+      "lng": 120.28655
+    },
+    "category": "nature",
+    "address": "高雄市鼓山區美術館路80號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/101/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000164。",
+    "stayMinutes": 35,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-11",
+    "name": "蓮池潭風景區",
+    "location": {
+      "lat": 22.67873,
+      "lng": 120.2969
+    },
+    "category": "nature",
+    "address": "高雄市左營區蓮潭路",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/11/",
+    "notes": "停留時間為示範建議。",
+    "stayMinutes": 75,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-41",
+    "name": "洲仔濕地公園",
+    "location": {
+      "lat": 22.68055,
+      "lng": 120.29822
+    },
+    "category": "nature",
+    "address": "高雄市左營區環潭路58號",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000041。",
+    "stayMinutes": 55,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 1
+  },
+  {
+    "id": "demo-khh-1219",
+    "name": "旗津老街（廟前路）",
+    "location": {
+      "lat": 22.61266,
+      "lng": 120.26824
+    },
+    "category": "food",
+    "address": "高雄市旗津區廟前路",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_001219。",
+    "stayMinutes": 50,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": true,
+    "demoDay": 2
+  },
+  {
+    "id": "demo-khh-182",
+    "name": "高雄燈塔(旗津旗后燈塔)",
+    "location": {
+      "lat": 22.61552,
+      "lng": 120.26471
+    },
+    "category": "culture",
+    "address": "高雄市旗津區旗下巷34號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/119/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000182。",
+    "stayMinutes": 45,
+    "hours": {
+      "mon": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "tue": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "wed": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "thu": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "fri": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "sat": [
+        [
+          600,
+          1260
+        ]
+      ],
+      "sun": [
+        [
+          600,
+          1260
+        ]
+      ]
+    },
+    "setting": "outdoor",
+    "mustVisit": true,
+    "demoDay": 2
+  },
+  {
+    "id": "demo-khh-259",
+    "name": "旗後砲台",
+    "location": {
+      "lat": 22.61303,
+      "lng": 120.2641
+    },
+    "category": "culture",
+    "address": "高雄市旗津區旗後山上",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/259/",
+    "notes": "停留時間為示範建議。",
+    "stayMinutes": 35,
+    "hours": {
+      "mon": [
+        [
+          0,
+          1439
+        ]
+      ],
+      "tue": [
+        [
+          0,
+          1439
+        ]
+      ],
+      "wed": [
+        [
+          0,
+          1439
+        ]
+      ],
+      "thu": [
+        [
+          0,
+          1439
+        ]
+      ],
+      "fri": [
+        [
+          0,
+          1439
+        ]
+      ],
+      "sat": [
+        [
+          0,
+          1439
+        ]
+      ],
+      "sun": [
+        [
+          0,
+          1439
+        ]
+      ]
+    },
+    "setting": "outdoor",
+    "mustVisit": true,
+    "demoDay": 2
+  },
+  {
+    "id": "demo-khh-180",
+    "name": "旗津星空隧道",
+    "location": {
+      "lat": 22.61287,
+      "lng": 120.26411
+    },
+    "category": "nature",
+    "address": "高雄市旗津區廟前路1巷",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/117/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000180。",
+    "stayMinutes": 30,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 2
+  },
+  {
+    "id": "demo-khh-615",
+    "name": "旗津貝殼館",
+    "location": {
+      "lat": 22.60115,
+      "lng": 120.27425
+    },
+    "category": "culture",
+    "address": "高雄市旗津區旗津三路887號2F",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000615。",
+    "stayMinutes": 50,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "indoor",
+    "mustVisit": false,
+    "demoDay": 2
+  },
+  {
+    "id": "demo-khh-616",
+    "name": "旗津風車公園",
+    "location": {
+      "lat": 22.58829,
+      "lng": 120.28415
+    },
+    "category": "nature",
+    "address": "高雄市旗津區旗津二路",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000616。",
     "stayMinutes": 40,
-    "demoDay": 2,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
     "hours": {
       "mon": null,
       "tue": null,
@@ -871,21 +1074,23 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 2
   },
   {
-    "id": "demo-place-6109",
-    "name": "大東東夜市",
+    "id": "demo-khh-900",
+    "name": "旗津彩虹教堂",
     "location": {
-      "lat": 22.982466266740882,
-      "lng": 120.2183997631073
+      "lat": 22.60234,
+      "lng": 120.27345
     },
-    "category": "food",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/6109/",
-    "stayMinutes": 45,
-    "demoDay": 2,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "category": "nature",
+    "address": "高雄市旗津區旗津三路990號",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000900。",
+    "stayMinutes": 25,
     "hours": {
       "mon": null,
       "tue": null,
@@ -894,21 +1099,23 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 2
   },
   {
-    "id": "demo-place-6110",
-    "name": "大東夜市",
+    "id": "demo-khh-1220",
+    "name": "旗津黃金海韻－海珍珠",
     "location": {
-      "lat": 22.982614425080715,
-      "lng": 120.21933853626251
+      "lat": 22.60114,
+      "lng": 120.27425
     },
-    "category": "food",
-    "sourceUrl": "https://www.twtainan.net/zh-tw/attractions/detail/6110/",
-    "stayMinutes": 45,
-    "demoDay": 2,
-    "mustVisit": false,
-    "notes": "真實景點名稱與座標取自臺南市政府開放資料；分類、停留、投票及旅遊安排為示範設定。營業時間與價格待確認。",
+    "category": "nature",
+    "address": "高雄市旗津區旗津海岸公園鄰近貝殼館停車場南側綠地",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/1220/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_001220。",
+    "stayMinutes": 30,
     "hours": {
       "mon": null,
       "tue": null,
@@ -917,6 +1124,109 @@
       "fri": null,
       "sat": null,
       "sun": null
-    }
+    },
+    "setting": "outdoor",
+    "mustVisit": false,
+    "demoDay": 2
+  },
+  {
+    "id": "demo-khh-181",
+    "name": "旗津觀光漁港",
+    "location": {
+      "lat": 22.59086,
+      "lng": 120.2869
+    },
+    "category": "food",
+    "address": "高雄市旗津區北汕巷50-60號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/118/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000181。",
+    "stayMinutes": 25,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "mixed",
+    "mustVisit": false,
+    "demoDay": 2
+  },
+  {
+    "id": "demo-khh-184",
+    "name": "旗津天后宮",
+    "location": {
+      "lat": 22.61338,
+      "lng": 120.26843
+    },
+    "category": "culture",
+    "address": "高雄市旗津區廟前路93號",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000184。",
+    "stayMinutes": 25,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "mixed",
+    "mustVisit": false,
+    "demoDay": 2
+  },
+  {
+    "id": "demo-khh-179",
+    "name": "戰爭與和平紀念公園主題館",
+    "location": {
+      "lat": 22.59118,
+      "lng": 120.28289
+    },
+    "category": "culture",
+    "address": "高雄市旗津區旗津二路701號",
+    "sourceUrl": "https://data.gov.tw/dataset/7777",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000179。",
+    "stayMinutes": 40,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "indoor",
+    "mustVisit": false,
+    "demoDay": 2
+  },
+  {
+    "id": "demo-khh-183",
+    "name": "旗後教會",
+    "location": {
+      "lat": 22.61182,
+      "lng": 120.26763
+    },
+    "category": "culture",
+    "address": "高雄市旗津區廟前路13號",
+    "sourceUrl": "https://khh.travel/zh-tw/attractions/detail/120/",
+    "notes": "停留時間為示範建議。 觀光署資料編號 Attraction_397000000A_000183。",
+    "stayMinutes": 20,
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "setting": "mixed",
+    "mustVisit": false,
+    "demoDay": 2
   }
 ]
