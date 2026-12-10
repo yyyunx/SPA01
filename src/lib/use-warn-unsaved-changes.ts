@@ -2,6 +2,10 @@ import { useEffect } from 'react'
 
 let activeEditors = 0
 
+export function hasUnsavedChanges() {
+  return activeEditors > 0
+}
+
 function warnOnReload(event: BeforeUnloadEvent) {
   event.preventDefault()
   event.returnValue = true

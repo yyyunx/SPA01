@@ -17,16 +17,6 @@ export default function DemoWorkspace() {
   const [view, setView] = useState<'itinerary' | 'places' | 'finance'>('itinerary')
   const [member, setMember] = useState('demo-a')
   const [confirmReset, setConfirmReset] = useState(false)
-  const [online, setOnline] = useState(navigator.onLine)
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine)
-    window.addEventListener('online', update)
-    window.addEventListener('offline', update)
-    return () => {
-      window.removeEventListener('online', update)
-      window.removeEventListener('offline', update)
-    }
-  }, [])
   useEffect(() => {
     if (confirmReset) document.getElementById('demo-reset-title')?.focus()
   }, [confirmReset])
@@ -186,11 +176,6 @@ export default function DemoWorkspace() {
       {busy && (
         <p className="notice" role="status">
           正在儲存本機示範…
-        </p>
-      )}
-      {!online && (
-        <p className="notice demo-disclosure" role="status">
-          目前離線：本機編排與分帳仍可使用，底圖需連線。
         </p>
       )}
       {!trip && !error && <p role="status">正在開啟本機虛構旅程…</p>}

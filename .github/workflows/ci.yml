@@ -29,3 +29,4 @@ jobs:
       - run: npm run test:emulators
       - run: npx firebase emulators:exec --only auth,firestore --project demo-tripsync "npm run test:cross-browser"
       - run: npm run build
+      - run: npm run test:pwa

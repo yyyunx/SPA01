@@ -1,0 +1,17 @@
+{
+  "version": "13.8.0",
+  "requestedUrl": "http://127.0.0.1:4176/",
+  "fetchTime": "2026-12-10T11:43:57.066Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "categories": {
+    "accessibility": 1,
+    "best-practices": 0.96
+  },
+  "incomplete": [
+    {
+      "id": "errors-in-console",
+      "title": "Browser errors were logged to the console",
+      "score": 0
+    }
+  ]
+}

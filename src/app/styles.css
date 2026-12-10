@@ -349,12 +349,49 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   min-height: 58px;
 }
-.footer-content span:first-child {
+.footer-content > span:first-child {
   font-weight: 750;
   color: var(--ink);
+}
+.pwa-install-help summary,
+.pwa-status summary,
+.pwa-status .text-button,
+.footer-content .text-button {
+  min-height: 44px;
+}
+.pwa-install-help summary,
+.pwa-status summary {
+  align-content: center;
+  color: var(--teal-dark);
+  cursor: pointer;
+}
+.pwa-install-help p {
+  max-width: 26ch;
+  margin-block: 0 8px;
+}
+.pwa-status {
+  font-size: 0.875rem;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.pwa-status > p,
+.pwa-update-ready {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pwa-update-ready {
+  flex-wrap: wrap;
+}
+.pwa-status p {
+  margin-block: 2px;
+}
+.pwa-status svg {
+  flex-shrink: 0;
 }
 .simple-page {
   padding-block: 70px;

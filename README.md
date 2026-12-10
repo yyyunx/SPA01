@@ -31,6 +31,14 @@
 
 按「登入並預覽匯入」可接續到私人帳號。先核對目前帳號及自己的旅程、收藏與日程，確認後逐步保存，全部完成才出現在正式清單；初始成員只有自己。本機偏好、虛構示範及救援歷史不會匯入，原稿也不會被刪除。失敗、離線或暫停後可恢復，同一帳號與來源不會重複建立旅程。換分頁後也可登入，從「匯入本機旅程」選擇本人未完成的匯入；新帳號不會沿用舊帳號的確認。已匯入的私人旅程可獨立修改，重送舊匯入不會將它重設。
 
+## 安裝與離線使用
+
+首次請在線上開啟 TripSync。支援安裝的瀏覽器準備好後，可在頁尾點「安裝 TripSync」，也可從瀏覽器選單安裝。iPhone 或 iPad 在 Safari 的「分享」選「加入主畫面」。安裝為選用，亦可直接使用網站。
+
+公開資產準備好後，可離線重開首頁、台南示範及本機旅程，使用站內景點搜尋、排程、公平性與行程救援。底圖或 Google Maps 需要連線，收藏清單及時間軸仍可操作。登入、邀請、私人旅程的共同資料及匯入須連線。示範仍只保存在此瀏覽器，自訂訪客旅程仍保存在原分頁。
+
+收到新版提示時，先儲存或取消正在編輯的內容，再在同一分頁準備更新及重新整理。如果還有其他 TripSync 視窗，先完成其中的操作，再關閉其他視窗。安裝及離線驗證見 [PWA 報告](docs/validation/pwa/REPORT.md)。
+
 ## 帳號與邀請
 
 使用 Email／密碼註冊後即可登入，不必寄驗證信。忘記密碼可從登入頁重設。**原 Google 使用者請用原本 Email 按「忘記密碼？」**，在自己的信箱開啟 Firebase 重設連結設定密碼，登入後仍是同一 UID、同一批旅程；不要建立新帳號。無法存取原信箱時不按 Email 合併或改派私人資料。
@@ -70,6 +78,7 @@ React 工作區共用純 TypeScript 的限制驗證、排程／公平性／救�
 - `npm run test:emulators` 啟動 Firebase Auth、Firestore 模擬器，執行規則與瀏覽器測試。首次需用 `npx playwright install chromium` 安裝瀏覽器。CI 使用 Java 21。
 - 模擬器運行時，`npm run test:cross-browser` 可在 Firefox、桌面 WebKit 與手機 WebKit 執行代表性流程。首次需用 `npx playwright install firefox webkit`。
 - `npm run build` 產生 Hosting 可使用的靜態檔案。
+- `npm run test:pwa` 建置獨立預覽，以 Chromium 驗證安裝條件、離線重開及快取更新。
 
 Emulator 測試需 Java 21。示範可單獨用 `npx playwright test tests/e2e/demo.spec.ts` 驗證，不需啟動 Auth 或 Firestore。測試以桌面 Chromium 及 Pixel 7 模擬裝置執行；手機模擬不能冒充實機測量。
 

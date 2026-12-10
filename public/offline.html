@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8f4">
+    <title>目前離線｜TripSync</title>
+    <style>
+      body { margin: 0; background: #f7f8f4; color: #182f34; font: 1rem/1.65 system-ui, sans-serif; }
+      main { box-sizing: border-box; max-width: 38rem; margin: 10vh auto 0; padding: 1.5rem; }
+      img { vertical-align: middle; margin-inline-end: .5rem; }
+      nav { display: flex; gap: .5rem 1rem; flex-wrap: wrap; }
+      a, button { display: inline-flex; align-items: center; min-height: 44px; color: #0a4e44; font: inherit; }
+      button { padding: 0 .875rem; border: 1px solid #748980; border-radius: .5rem; background: white; cursor: pointer; }
+      :focus-visible { outline: 3px solid #1a6f9f; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><img src="/icons/icon-192.png" alt="" width="36" height="36"> TripSync</p>
+      <h1>這項功能需要網路連線</h1>
+      <p>請重新連線後再試。你仍可開啟已準備的示範或本機旅程。</p>
+      <nav aria-label="離線時可用的功能">
+        <button type="button" onclick="window.location.reload()">重新載入</button>
+        <a href="/demo">台南示範</a>
+        <a href="/guest">本機旅程</a>
+      </nav>
+    </main>
+  </body>
+</html>

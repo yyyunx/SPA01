@@ -8,8 +8,10 @@ import {
   SlidersHorizontal,
   Users,
 } from 'lucide-react'
-import { Link, Outlet, Route as PageRoute, Routes } from 'react-router-dom'
+import { Link, Outlet, Route as PageRoute, Routes, useLocation } from 'react-router-dom'
 import { accountPages } from '../account/account-routes'
+import { PwaInstall, PwaStatus } from '../pwa/TripSyncPwa'
+import { useOnlineStatus } from '../pwa/use-online-status'
 
 const Account = lazy(() => import('../account/Account'))
 const TripWorkspace = lazy(() => import('../trips/TripWorkspace'))
@@ -20,6 +22,8 @@ const GuestWorkspace = lazy(() => import('../guest/GuestWorkspace'))
 const GuestImportWorkspace = lazy(() => import('../guest/GuestImportWorkspace'))
 
 function Shell() {
+  const online = useOnlineStatus()
+  const { pathname } = useLocation()
   return (
     <>
       <a className="skip-link" href="#main">
@@ -46,10 +50,12 @@ function Shell() {
           </nav>
         </div>
       </header>
+      <PwaStatus online={online} demo={/^\/demo\/?$/iu.test(pathname)} />
       <Outlet />
       <footer className="site-footer">
         <div className="container footer-content">
           <span>TripSync</span>
+          <PwaInstall online={online} />
           <span>多人旅遊規劃</span>
         </div>
       </footer>
