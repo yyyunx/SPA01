@@ -1,0 +1,7 @@
+{
+  "oldWorkerSHA256": "7c4299f5839e15ba125f1593f6c108715e11d97a8577a66e12d2cade7597e81d",
+  "newWorkerSHA256": "9b991583b60f2a1e7e12f372020dc1cd2040c4336d6d7cd2a91818d99f0a51ea",
+  "preservedTainanRevision": 2,
+  "kaohsiungOfflinePlaces": 40,
+  "kaohsiungPhotoPrecache": true
+}

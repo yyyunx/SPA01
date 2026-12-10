@@ -1,0 +1,36 @@
+[
+  {
+    "name": "蓮池潭風景區",
+    "address": "高雄市左營區蓮潭路",
+    "status": 200,
+    "displayedMatches": [
+      "蓮池潭風景區"
+    ],
+    "finalHost": "www.google.com",
+    "title": "蓮池潭風景區 - Google 地圖"
+  },
+  {
+    "name": "高雄燈塔(旗津旗后燈塔)",
+    "address": "高雄市旗津區旗下巷34號",
+    "status": 200,
+    "displayedMatches": [
+      "高雄燈塔"
+    ],
+    "finalHost": "www.google.com",
+    "title": "高雄燈塔 - Google 地圖"
+  },
+  {
+    "name": "駁二藝術特區",
+    "address": "高雄市鹽埕區大勇路1號",
+    "status": 200,
+    "displayedMatches": [],
+    "results": [
+      "駁二藝術特區",
+      "駁二藝術特區P2倉庫",
+      "高雄駁二藝術特區 大勇區 C5倉庫"
+    ],
+    "hasPierAddress": true,
+    "finalHost": "www.google.com",
+    "title": "Google 地圖"
+  }
+]
