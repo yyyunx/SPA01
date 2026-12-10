@@ -1,4 +1,3 @@
-import { MapPin, Sparkles, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { openDemoTrip, readTainanDemoBackups, resetDemoTrip, saveDemoTrip } from './demo-store'
@@ -18,6 +17,11 @@ export default function DemoWorkspace() {
   const [member, setMember] = useState('demo-a')
   const [confirmReset, setConfirmReset] = useState(false)
   const [legacy, setLegacy] = useState<Awaited<ReturnType<typeof readTainanDemoBackups>>>([])
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(''), 5000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
   useEffect(() => {
     if (confirmReset) document.getElementById('demo-reset-title')?.focus()
   }, [confirmReset])
@@ -78,61 +82,42 @@ export default function DemoWorkspace() {
   }
   return (
     <main id="main" className="container demo-page">
-      <Link className="context-link" to="/">
-        回到首頁
-      </Link>
-      <header className="demo-hero">
-        <div>
-          <p className="demo-eyebrow">
-            <MapPin size={16} aria-hidden="true" /> 高雄港都 · 三天兩夜
+      <header className="workspace-header demo-header">
+        <h1>高雄港都三天兩夜好友之旅</h1>
+        <span className="demo-badge">虛構示範・免登入</span>
+        <details className="workspace-help">
+          <summary>示範說明</summary>
+          <p>景點可查來源。旅伴、投票、訂位、支出與還款皆為虛構。</p>
+          <p>
+            修改只保存在此瀏覽器，不會匯入私人帳號。登入後可在私人旅程協作、跨日拖曳及確認真實還款。
           </p>
-          <h1>高雄港都三天兩夜好友之旅</h1>
-          <p>先照顧每個人的想去，再讓一天走得剛剛好。</p>
-          <span className="demo-badge">虛構示範 · 免登入</span>
-        </div>
-        <div className="demo-hero-art" aria-hidden="true">
-          <Sparkles size={64} />
-          <span>
-            KAOHSIUNG
-            <br />
-            WITH FRIENDS
+          {legacy.length > 0 && <p>舊台南示範仍保存在這個瀏覽器。</p>}
+          <div className="trip-actions">
+            <Link className="text-button" to="/trips">
+              開啟私人旅程
+            </Link>
+            {legacy.length > 0 && (
+              <button type="button" className="text-button" onClick={downloadLegacy}>
+                下載舊台南示範備份
+              </button>
+            )}
+            <button
+              className="text-button secondary-text-button"
+              type="button"
+              id="demo-reset-open"
+              disabled={busy}
+              onClick={() => setConfirmReset(true)}
+            >
+              重設虛構示範
+            </button>
+          </div>
+        </details>
+        {legacy.length > 0 && (
+          <span className="workspace-status" role="status">
+            舊台南示範可備份
           </span>
-        </div>
+        )}
       </header>
-      <p className="notice demo-disclosure">
-        五位中山大學生、投票、訂位、住宿、消費與還款均為虛構。40
-        個高雄景點有來源；停留時間、分類與金額為示範設定，未確認的營業時間會標示「待確認」。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。
-      </p>
-      {legacy.length > 0 && (
-        <div className="notice" role="status">
-          <p>舊台南示範仍保存在這個瀏覽器。你目前使用高雄新版，重設只影響高雄示範。</p>
-          <button type="button" className="text-button" onClick={downloadLegacy}>
-            下載舊台南示範備份
-          </button>
-        </div>
-      )}
-      <p className="demo-intro-hint">
-        只看總票數可能忽略少數偏好。先比較三種方案，再試第二天下雨救援，最後看看分帳及還款結果；所有指標均即時計算。
-      </p>
-      <details className="trip-form-panel">
-        <summary>真實多人操作</summary>
-        <p>
-          拖曳與跨日移動、真實還款確認及多人同步需登入私人旅程，沿用成員權限。此本機示範不冒充多人協作，也不會匯入虛構旅伴或投票。
-        </p>
-        <Link className="button button-outlined" to="/trips">
-          登入體驗私人旅程功能
-        </Link>
-        <p>私人旅程 → 邀請旅伴 → 共同編排行程；旅費分帳 → 登記還款 → 收款人確認。</p>
-      </details>
-      <button
-        className="text-button"
-        type="button"
-        id="demo-reset-open"
-        disabled={busy}
-        onClick={() => setConfirmReset(true)}
-      >
-        重設虛構示範
-      </button>
       {confirmReset && (
         <section className="trip-form-panel" aria-labelledby="demo-reset-title">
           <h2 id="demo-reset-title" tabIndex={-1}>
@@ -144,7 +129,7 @@ export default function DemoWorkspace() {
           <div className="trip-actions">
             <button
               type="button"
-              className="button button-primary"
+              className="button button-danger"
               disabled={busy}
               onClick={async () => {
                 setBusy(true)
@@ -197,21 +182,39 @@ export default function DemoWorkspace() {
         </div>
       )}
       {notice && (
-        <p className="notice notice-success" role="status">
+        <p className="workspace-status" role="status">
           {notice}
         </p>
       )}
       {busy && (
-        <p className="notice" role="status">
+        <p className="workspace-status" role="status">
           正在儲存本機示範…
         </p>
       )}
       {!trip && !error && <p role="status">正在開啟本機虛構旅程…</p>}
       {trip && (
         <>
-          <div className="demo-member-bar">
-            <Users size={18} aria-hidden="true" />
-            <label className="form-field">
+          <div className="demo-navigation">
+            <nav className="demo-tabs" aria-label="示範工作區">
+              {(
+                [
+                  ['itinerary', '每日行程'],
+                  ['places', '景點收藏'],
+                  ['finance', '旅費分帳'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  type="button"
+                  className="button button-outlined"
+                  aria-pressed={view === key}
+                  key={key}
+                  onClick={() => setView(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <label className="demo-member-control">
               體驗旅伴偏好
               <select value={member} onChange={(event) => setMember(event.target.value)}>
                 {trip.members.map(({ uid, displayName, preference }) => (
@@ -221,27 +224,7 @@ export default function DemoWorkspace() {
                 ))}
               </select>
             </label>
-            <p>切換的是虛構角色，投票不會成為真實旅伴資料。</p>
           </div>
-          <nav className="demo-tabs" aria-label="示範工作區">
-            {(
-              [
-                ['itinerary', '每日行程'],
-                ['places', '景點收藏'],
-                ['finance', '旅費分帳'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                type="button"
-                className="button button-outlined"
-                aria-pressed={view === key}
-                key={key}
-                onClick={() => setView(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
           {view === 'itinerary' && (
             <DemoSchedule
               key={trip.instanceId}

@@ -273,18 +273,20 @@ function TripContent({
 
   return (
     <>
-      <section className="trip-banner" aria-labelledby="trip-title">
-        <div className="trip-banner-content">
-          <p className="trip-location">
-            <MapPin size={17} aria-hidden="true" /> {trip.destination}
-          </p>
+      <section
+        className={trip.coverUrl ? 'trip-banner trip-banner-with-cover' : 'trip-banner'}
+        aria-labelledby="trip-title"
+      >
+        <div className="workspace-header trip-banner-content">
           <h1 id="trip-title" tabIndex={-1}>
             {trip.name}
           </h1>
-          <p>
-            {tripDateRange(trip)} <span className="trip-zone">{trip.timeZone}</span>
-          </p>
-          <div className="trip-actions">
+          <div className="trip-banner-meta">
+            <span className="trip-location">
+              <MapPin size={16} aria-hidden="true" /> {trip.destination}
+            </span>
+            <span>{tripDateRange(trip)}</span>
+            <span className="trip-zone">{trip.timeZone}</span>
             <span className="trip-status" aria-label="目前角色">
               {memberRoleName[member.role]}
             </span>
@@ -294,7 +296,9 @@ function TripContent({
               </span>
             )}
           </div>
-          <p>你的旅伴身分 · {memberLabel(trip.id, member.uid, member.displayName)}</p>
+          <p className="trip-identity">
+            你的旅伴身分 · {memberLabel(trip.id, member.uid, member.displayName)}
+          </p>
           {trip.description && <p className="trip-description">{trip.description}</p>}
           {!draft && !panel && !confirm && (
             <div className="trip-actions">
@@ -344,7 +348,7 @@ function TripContent({
             </div>
           )}
         </div>
-        <TripCover url={trip.coverUrl} key={trip.coverUrl} />
+        {trip.coverUrl && <TripCover url={trip.coverUrl} key={trip.coverUrl} />}
       </section>
       {saved && (
         <p className="notice notice-success" role="status">

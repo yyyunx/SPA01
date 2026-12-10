@@ -138,6 +138,7 @@ test('從首頁建立空白自訂旅程，重新整理保留，虛構示範重�
   await page.reload()
   await expect(page.getByRole('heading', { name: '自己的台南週末', exact: true })).toBeVisible()
   await page.goto('/demo')
+  await page.getByText('示範說明', { exact: true }).click()
   await page.getByRole('button', { name: '重設虛構示範', exact: true }).click()
   await page.getByRole('button', { name: '確認重設示範', exact: true }).click()
   await expect(page.getByText('虛構示範已重設。', { exact: true })).toBeVisible()

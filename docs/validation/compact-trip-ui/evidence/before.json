@@ -1,0 +1,80 @@
+[
+  {
+    "width": 390,
+    "name": "home",
+    "scrollWidth": 390,
+    "ctaY": 323
+  },
+  {
+    "width": 390,
+    "name": "demo",
+    "scrollWidth": 390,
+    "scheduleY": 1240,
+    "mapY": 1496,
+    "timelineY": 1540
+  },
+  {
+    "width": 390,
+    "name": "guest",
+    "scrollWidth": 390,
+    "scheduleY": 652
+  },
+  {
+    "width": 390,
+    "name": "private",
+    "scrollWidth": 390,
+    "inviteY": 403
+  },
+  {
+    "width": 768,
+    "name": "home",
+    "scrollWidth": 768,
+    "ctaY": 406
+  },
+  {
+    "width": 768,
+    "name": "demo",
+    "scrollWidth": 768,
+    "scheduleY": 1013,
+    "mapY": 1243,
+    "timelineY": 1287
+  },
+  {
+    "width": 768,
+    "name": "guest",
+    "scrollWidth": 768,
+    "scheduleY": 588
+  },
+  {
+    "width": 768,
+    "name": "private",
+    "scrollWidth": 768,
+    "inviteY": 456
+  },
+  {
+    "width": 1440,
+    "name": "home",
+    "scrollWidth": 1440,
+    "ctaY": 504
+  },
+  {
+    "width": 1440,
+    "name": "demo",
+    "scrollWidth": 1440,
+    "scheduleY": 1013,
+    "mapY": 1222,
+    "timelineY": 1266
+  },
+  {
+    "width": 1440,
+    "name": "guest",
+    "scrollWidth": 1440,
+    "scheduleY": 630
+  },
+  {
+    "width": 1440,
+    "name": "private",
+    "scrollWidth": 1440,
+    "inviteY": 461
+  }
+]

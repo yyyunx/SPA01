@@ -107,15 +107,24 @@ export default function GuestWorkspace() {
         />
       ) : (
         <section>
-          <header className="demo-hero guest-hero">
-            <div>
-              <p className="demo-eyebrow">訪客旅程</p>
-              <h1>{trip.settings.name}</h1>
-              <p>{trip.settings.destination} · {trip.days.length} 天 · {trip.settings.timeZone}</p>
-              <div className="guest-header-actions">
-                <Link className="button button-outlined" to="/guest/import">登入並預覽匯入</Link>
-                <span className="guest-save-state" role="status">{notice}</span>
-              </div>
+          <header className="workspace-header">
+            <h1>{trip.settings.name}</h1>
+            <p className="workspace-status">
+              {trip.settings.destination}・{trip.days.length} 天・{trip.settings.timeZone}
+            </p>
+            <div className="guest-header-actions">
+              <details className="workspace-help">
+                <summary>資料僅儲存在此分頁</summary>
+                <p>重新整理可續用。關閉分頁或清除網站資料可能遺失本機內容。</p>
+              </details>
+              <Link className="text-button" to="/guest/import">
+                登入並預覽匯入
+              </Link>
+              {notice && (
+                <span className="workspace-status" role="status">
+                  {notice}
+                </span>
+              )}
             </div>
           </header>
           {error && (
@@ -123,10 +132,6 @@ export default function GuestWorkspace() {
               {error}
             </p>
           )}
-          <details className="guest-storage">
-            <summary>資料僅儲存在此分頁</summary>
-            <p>重新整理可續用。關閉分頁或清除網站資料可能遺失本機內容。登入後可預覽並匯入私人旅程。</p>
-          </details>
           <nav className="demo-tabs" aria-label="本機旅程工作區">
             <button
               type="button"

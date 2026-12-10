@@ -34,7 +34,6 @@
 }
 
 .trip-card,
-.trip-banner,
 .trip-form-panel,
 .trip-empty {
   background: var(--surface);
@@ -113,40 +112,76 @@
   object-fit: cover;
 }
 
+.workspace-header {
+  margin-block: 0.35rem 0.85rem;
+}
+.workspace-header h1 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.6rem, 3.4vw, 2.65rem);
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.workspace-status,
+.trip-banner-meta,
+.trip-identity {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+.workspace-help {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.workspace-help summary,
+.local-schedule-actions .candidate-disclosure > summary {
+  min-height: 44px;
+  width: fit-content;
+  align-content: center;
+  cursor: pointer;
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+.workspace-help p {
+  max-width: 48rem;
+  margin-block: 0.15rem 0.5rem;
+}
+.secondary-text-button {
+  color: var(--muted);
+}
 .trip-banner {
+  margin-bottom: 0.85rem;
+}
+.trip-banner-with-cover {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 18px;
-  align-items: stretch;
-  overflow: hidden;
-  margin-bottom: 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.38fr);
+  gap: 1rem;
+  align-items: start;
 }
-
 .trip-banner .trip-cover {
-  height: 100%;
-  min-height: 190px;
-  aspect-ratio: auto;
+  height: clamp(105px, 14vw, 180px);
+  border-radius: var(--radius);
 }
-
-.trip-banner-content,
 .trip-form-panel {
   padding: clamp(19px, 4vw, 38px);
 }
-
-.trip-banner-content h1 {
-  margin: 10px 0;
+.trip-banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
 }
-
-.trip-banner-content p {
-  color: var(--muted);
-  margin: 9px 0 15px;
-}
-
-.trip-banner-content .trip-location {
-  color: var(--teal);
+.trip-banner-meta .trip-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--teal-dark);
   font-weight: 750;
 }
-
+.trip-identity {
+  margin-block: 0.45rem;
+}
 .trip-zone {
   display: inline-block;
   font-size: 13px;
@@ -363,13 +398,9 @@
     padding-block: 21px 36px;
   }
 
-  .trip-banner {
+  .trip-banner-with-cover {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .trip-banner .trip-cover {
-    min-height: 112px;
+    gap: 0.5rem;
   }
 
   .trip-form-row {

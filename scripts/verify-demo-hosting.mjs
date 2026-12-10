@@ -28,7 +28,7 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
     await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
     await page.goto(origin)
-    await expect(page.getByRole('heading', { name: '一起規劃， 一起出發。' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '多人旅程規劃' })).toBeVisible()
     await capture(page, `${name}-home`)
     await page.getByRole('link', { name: '一鍵體驗完整高雄旅程', exact: true }).click()
     await expect(

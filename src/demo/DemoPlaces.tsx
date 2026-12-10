@@ -33,8 +33,7 @@ export function DemoPlaces({
   )
   return (
     <section aria-label="示範景點收藏">
-      <h2>把想去的地方放在一起</h2>
-      <p>地址與座標可查景點來源。停留時間為示範建議；未能確認的開放時間會顯示「待確認」。</p>
+      <h2>景點收藏</h2>
       <PlaceBrowse
         places={visible}
         destination="高雄"

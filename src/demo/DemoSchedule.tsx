@@ -1,7 +1,13 @@
 import { LocalSchedule } from '../scheduling/LocalSchedule'
-import { demoScheduleInput, demoStories } from './demo-trip'
+import { demoScheduleInput } from './demo-trip'
 import { DemoRescue } from './DemoRescue'
 import type { DemoTrip } from './demo-trip'
+
+const dayTitles = [
+  '哈瑪星・駁二・鹽埕',
+  '中山大學・西子灣・打狗英國領事館',
+  '旗津老街・燈塔・砲台',
+]
 
 export function DemoSchedule({
   trip,
@@ -18,7 +24,7 @@ export function DemoSchedule({
     <LocalSchedule
       revision={trip.revision}
       inputs={trip.days.map((_, index) => demoScheduleInput(trip, index))}
-      dayHints={demoStories}
+      dayTitles={dayTitles}
       places={trip.places}
       votes={trip.votes}
       member={member}

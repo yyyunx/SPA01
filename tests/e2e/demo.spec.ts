@@ -29,12 +29,17 @@ test('首頁一鍵進入清楚標示的本機虛構示範，可投票且重新�
   await expect(
     page.getByRole('heading', { name: '高雄港都三天兩夜好友之旅', exact: true }),
   ).toBeVisible()
-  await expect(
-    page.getByText(
-      '五位中山大學生、投票、訂位、住宿、消費與還款均為虛構。40 個高雄景點有來源；停留時間、分類與金額為示範設定，未確認的營業時間會標示「待確認」。資料只保存在此瀏覽器，不會建立私人旅程或真實多人同步。',
-      { exact: true },
-    ),
-  ).toBeVisible()
+  await expect(page.getByText('虛構示範・免登入', { exact: true })).toBeVisible()
+  const help = page.getByText('示範說明', { exact: true })
+  const storage = page.getByText(/修改只保存在此瀏覽器/u)
+  await expect(storage).not.toBeVisible()
+  await help.focus()
+  await page.keyboard.press('Enter')
+  await expect(storage).toBeVisible()
+  await expect(page.getByText(/旅伴、投票、訂位、支出與還款皆為虛構/u)).toBeVisible()
+  await expect(page.getByRole('link', { name: '開啟私人旅程' })).toHaveAttribute('href', '/trips')
+  await help.click()
+  await expect(storage).not.toBeVisible()
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
   await expect(
     page.getByRole('list', { name: '已收藏示範景點' }).getByRole('listitem'),
@@ -175,9 +180,9 @@ test('舊台南資料可備份，高雄重設隔離舊版本與訪客資料', as
     })
   }, legacy)
   await page.goto('/demo')
-  await expect(
-    page.getByRole('status').filter({ hasText: '舊台南示範仍保存在這個瀏覽器' }),
-  ).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: '舊台南示範可備份' })).toBeVisible()
+  await page.getByText('示範說明', { exact: true }).click()
+  await expect(page.getByText('舊台南示範仍保存在這個瀏覽器。')).toBeVisible()
   await page.getByRole('button', { name: '重設虛構示範', exact: true }).click()
   await page.getByRole('button', { name: '確認重設示範', exact: true }).click()
   await expect(page.getByText('虛構示範已重設。', { exact: true })).toBeVisible()
@@ -277,6 +282,8 @@ test('示範重設須確認，舊分頁的排程不能覆寫重設後的新樣�
   await second.bringToFront()
   await second.goto('/demo')
   const reset = second.getByRole('button', { name: '重設虛構示範', exact: true })
+  await expect(reset).not.toBeVisible()
+  await second.getByText('示範說明', { exact: true }).click()
   await expect(reset).toBeVisible()
   await reset.click()
   await expect(

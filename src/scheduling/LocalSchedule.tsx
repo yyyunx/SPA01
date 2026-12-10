@@ -46,7 +46,7 @@ export function LocalSchedule({
   scope,
   destination,
   rescue,
-  dayHints,
+  dayTitles,
 }: {
   revision: number
   inputs: readonly LocalScheduleInput[]
@@ -56,7 +56,7 @@ export function LocalSchedule({
   busy: boolean
   scope: '示範' | '本機'
   destination: string
-  dayHints?: readonly string[]
+  dayTitles?: readonly string[]
   rescue?: (index: number, dismiss: () => void) => ReactNode
   persistDay: (index: number, draft: DayDraft, expectedRevision: number) => Promise<boolean>
 }) {
@@ -165,23 +165,55 @@ export function LocalSchedule({
           </button>
         ))}
       </div>
-      <div className="demo-section-heading">
-        <div>
-          <p className="demo-eyebrow">
-            DAY {day + 1} · {destination}
-          </p>
-          <h2>{scope === '本機' ? '今天，照著自己的步調走。' : '今天，照著大家的步調走。'}</h2>
-        </div>
+      <div className="local-day-heading">
+        <h2>
+          {dayTitles?.[day] ?? `${tripDates(input.date.day, input.date.day)[0].label}的行程`}
+        </h2>
         {!editing && !rescuing && (
-          <div className="trip-actions">
-            <button
-              className="button button-primary"
-              type="button"
-              disabled={busy}
-              onClick={generate}
-            >
-              智慧排程
-            </button>
+          <div className="local-day-actions">
+            <section className="local-schedule-actions" aria-label="智慧排程操作">
+              <button
+                className="button button-primary"
+                type="button"
+                disabled={busy}
+                onClick={generate}
+              >
+                智慧排程
+              </button>
+              {input.candidates.length > 20 ? (
+                <details className="candidate-disclosure">
+                  <summary>調整排程候選 · {chosen.size}／20</summary>
+                  <fieldset className="smart-schedule-candidates" disabled={busy}>
+                    <legend>本次排程候選 {chosen.size}／20</legend>
+                    <p>最多 20 個景點，必去景點會保留。</p>
+                    <ul className="smart-schedule-list">
+                      {input.candidates.map(({ item, required }) => (
+                        <li key={item.id}>
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={chosen.has(item.id)}
+                              disabled={required || (!chosen.has(item.id) && chosen.size >= 20)}
+                              onChange={(event) => {
+                                const ids = new Set(chosen)
+                                if (event.target.checked) ids.add(item.id)
+                                else ids.delete(item.id)
+                                setChoice({ key: choiceKey, ids })
+                                setProposal(null)
+                              }}
+                            />
+                            {item.name}
+                            {required && ' · 必去'}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  </fieldset>
+                </details>
+              ) : (
+                <span className="workspace-status">候選 {chosen.size}／20</span>
+              )}
+            </section>
             {rescue && (
               <button
                 className="button button-outlined"
@@ -210,38 +242,6 @@ export function LocalSchedule({
         )}
       </div>
       {rescuing && rescue?.(day, () => setRescuing(false))}
-      {dayHints?.[day] && <p className="notice">{dayHints[day]}</p>}
-      {!editing && !rescuing && input.candidates.length > 20 && (
-        <details className="candidate-disclosure">
-          <summary>調整排程候選 · {chosen.size}／20</summary>
-          <fieldset className="smart-schedule-candidates" disabled={busy}>
-            <legend>本次排程候選 {chosen.size}／20</legend>
-            <p>三組權重與四種基準方法使用同一批候選。必去景點皆須選入。</p>
-            <ul className="smart-schedule-list">
-              {input.candidates.map(({ item, required }) => (
-                <li key={item.id}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={chosen.has(item.id)}
-                      disabled={required || (!chosen.has(item.id) && chosen.size >= 20)}
-                      onChange={(event) => {
-                        const ids = new Set(chosen)
-                        if (event.target.checked) ids.add(item.id)
-                        else ids.delete(item.id)
-                        setChoice({ key: choiceKey, ids })
-                        setProposal(null)
-                      }}
-                    />
-                    {item.name}
-                    {required && ' · 必去'}
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-        </details>
-      )}
       {error && (
         <p className="notice notice-error" role="alert">
           {error}
@@ -427,64 +427,66 @@ export function LocalSchedule({
           >
             {showMap ? '收合行程地圖' : '查看行程地圖'}
           </button>
-          {showMap && (
-            <ItineraryMapPanel
-              load
-              destination={destination}
-              stops={saved.items.map((item, index) => ({
-                id: item.id,
-                number: index + 1,
-                label: `${index + 1}. ${item.name}`,
-                location: item.location,
-                place: itineraryPlace(
-                  item,
-                  places.find(({ id }) => id === item.placeId),
-                ),
-              }))}
-              selection={selection}
-              select={(id) => setSelection({ id, from: 'map' })}
-            />
-          )}
-          <ol className="demo-timeline" aria-label={`${scope}當日時間軸`}>
-            {evaluation.rows.map((row, index) => (
-              <li
-                key={row.itemId}
-                id={'demo-stop-' + row.itemId}
-                tabIndex={-1}
-                data-selected={selection?.id === row.itemId}
-              >
-                <div className="demo-stop-number">{index + 1}</div>
-                <div>
-                  <p className="demo-stop-time">
-                    {formatMinute(row.starts)}–{formatMinute(row.ends)}
-                  </p>
-                  <h3>{row.name}</h3>
-                  <p>
-                    {row.completed && '已完成 · '}
-                    {row.kind === 'fixed' ? '固定活動' : '景點停留'} · 移動 {row.travelMinutes}{' '}
-                    分鐘 · 等待 {row.waitMinutes} 分鐘
-                  </p>
-                  <PlaceDirections
-                    destination={destination}
-                    place={itineraryPlace(
-                      saved.items[index],
-                      places.find(({ id }) => id === saved.items[index].placeId),
-                    )}
-                  />
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => {
-                      setShowMap(true)
-                      setSelection({ id: row.itemId, from: 'timeline' })
-                    }}
-                  >
-                    在地圖查看 {row.name}
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="local-itinerary" data-show-map={showMap}>
+            {showMap && (
+              <ItineraryMapPanel
+                load
+                destination={destination}
+                stops={saved.items.map((item, index) => ({
+                  id: item.id,
+                  number: index + 1,
+                  label: `${index + 1}. ${item.name}`,
+                  location: item.location,
+                  place: itineraryPlace(
+                    item,
+                    places.find(({ id }) => id === item.placeId),
+                  ),
+                }))}
+                selection={selection}
+                select={(id) => setSelection({ id, from: 'map' })}
+              />
+            )}
+            <ol className="demo-timeline" aria-label={`${scope}當日時間軸`}>
+              {evaluation.rows.map((row, index) => (
+                <li
+                  key={row.itemId}
+                  id={'demo-stop-' + row.itemId}
+                  tabIndex={-1}
+                  data-selected={selection?.id === row.itemId}
+                >
+                  <div className="demo-stop-number">{index + 1}</div>
+                  <div>
+                    <p className="demo-stop-time">
+                      {formatMinute(row.starts)}–{formatMinute(row.ends)}
+                    </p>
+                    <h3>{row.name}</h3>
+                    <p>
+                      {row.completed && '已完成 · '}
+                      {row.kind === 'fixed' ? '固定活動' : '景點停留'} · 移動 {row.travelMinutes}{' '}
+                      分鐘 · 等待 {row.waitMinutes} 分鐘
+                    </p>
+                    <PlaceDirections
+                      destination={destination}
+                      place={itineraryPlace(
+                        saved.items[index],
+                        places.find(({ id }) => id === saved.items[index].placeId),
+                      )}
+                    />
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        setShowMap(true)
+                        setSelection({ id: row.itemId, from: 'timeline' })
+                      }}
+                    >
+                      在地圖查看 {row.name}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
           {!evaluation.rows.length && (
             <p className="notice">這天還沒有行程，加入收藏或固定活動開始規劃。</p>
           )}

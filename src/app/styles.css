@@ -172,21 +172,19 @@ a {
   padding-block: 24px;
 }
 .hero h1 {
-  font-size: clamp(48px, 6vw, 84px);
+  font-size: clamp(36px, 5vw, 64px);
   font-weight: 850;
   letter-spacing: -0.055em;
   line-height: 1.13;
   margin: 0;
-}
-.hero h1 span {
-  color: var(--teal);
+  text-wrap: balance;
 }
 .hero p {
   max-width: 28rem;
   color: var(--muted);
   font-size: clamp(16px, 1.55vw, 20px);
   line-height: 1.85;
-  margin: 24px 0 29px;
+  margin: 12px 0 18px;
 }
 .hero-actions {
   display: flex;
@@ -197,18 +195,6 @@ a {
 .hero-actions .button {
   min-height: 52px;
   padding-inline: 19px;
-}
-.hero-learn {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 14px;
-  font-weight: 750;
-  text-decoration: none;
-}
-.hero-learn:hover {
-  text-decoration: underline;
 }
 .hero-figure {
   position: relative;
@@ -252,61 +238,10 @@ a {
 .hero-figure figcaption a:focus-visible {
   outline-color: white;
 }
-.highlights {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  padding-bottom: 34px;
-  scroll-margin-top: 16px;
-}
-.highlight {
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.highlight svg {
-  color: var(--teal);
-}
-.highlight h2 {
-  font-size: 17px;
-  font-weight: 760;
-  margin: 11px 0 5px;
-}
-.highlight h3 {
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.5;
-  margin: 22px 0 10px;
-  text-wrap: balance;
-}
-.highlight-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--teal);
-  font-size: 13px;
-  font-weight: 750;
-}
-.highlight-label svg {
-  box-sizing: content-box;
-  padding: 10px;
-  background: var(--surface-soft);
-  border-radius: 12px;
-}
-.hero .hero-eyebrow,
-.section-eyebrow {
-  color: var(--teal);
-  font-size: 13px;
-  font-weight: 750;
-  letter-spacing: 0.05em;
-  line-height: 1.7;
-  margin: 0 0 18px;
-}
 .hero .hero-note {
   font-size: 13px;
-  line-height: 1.7;
-  margin: 17px 0 0;
+  line-height: 1.6;
+  margin: 12px 0 0;
 }
 .hero-secondary {
   display: inline-flex;
@@ -315,43 +250,6 @@ a {
   min-height: 44px;
   font-size: 14px;
   font-weight: 750;
-  text-decoration-thickness: 1px;
-}
-.hero-learn {
-  color: var(--muted);
-}
-.planning-section {
-  padding-block: 8px 24px;
-  scroll-margin-top: 24px;
-}
-.planning-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 28px;
-  margin-bottom: 24px;
-}
-.planning-heading h2 {
-  font-size: clamp(23px, 2.6vw, 32px);
-  line-height: 1.5;
-  font-weight: 800;
-  margin: 0;
-  text-wrap: balance;
-}
-.planning-heading .section-eyebrow {
-  margin-bottom: 8px;
-}
-.planning-heading > p {
-  max-width: 16rem;
-  color: var(--muted);
-  font-size: 14px;
-  margin: 0 0 3px;
-}
-.highlight p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.65;
-  margin: 0;
 }
 
 .site-footer {
@@ -681,7 +579,7 @@ summary {
     padding-block: 8px 0;
   }
   .hero h1 {
-    font-size: clamp(44px, 10vw, 69px);
+    font-size: clamp(36px, 9.4vw, 51px);
   }
   .hero p {
     margin-block: 14px 17px;
@@ -694,30 +592,11 @@ summary {
   .hero-figure figcaption {
     inset: auto 12px 12px auto;
   }
-  .highlights {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding-bottom: 23px;
-  }
-  .highlight {
-    padding: 17px;
-  }
   .hero-actions .button {
     width: 100%;
   }
   .hero-actions {
     gap: 8px 20px;
-  }
-  .planning-heading {
-    display: block;
-  }
-  .planning-heading > p {
-    max-width: none;
-    margin-top: 12px;
-  }
-  .highlight h3 {
-    margin-top: 14px;
-    font-size: 19px;
   }
   .account-panel-inner {
     padding: 24px;

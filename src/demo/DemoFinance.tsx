@@ -70,9 +70,7 @@ export function DemoFinance({
     <section aria-label="示範旅費分帳">
       <div className="demo-section-heading">
         <div>
-          <p className="demo-eyebrow">旅費，也一起算清楚</p>
           <h2>虛構旅費分帳</h2>
-          <p>單一幣別 TWD · 總預算 {formatMoney(trip.budgetMinor, 'TWD')}</p>
         </div>
         {!editing && (
           <button
@@ -127,7 +125,6 @@ export function DemoFinance({
       )}
       <section className="finance-dashboard" aria-label="旅費摘要">
         <h3>旅費摘要</h3>
-        <p>以下為虛構消費的完整本機帳本；建議轉帳不代表實際付款。</p>
         <FinanceSummary
           summary={summary}
           currency="TWD"
@@ -145,11 +142,14 @@ export function DemoFinance({
               'TWD',
             )}
           </p>
-          <p>依原始消費負擔計算，還款不減少使用額。虛構資料不是帳號的私人預算。</p>
+          <details className="workspace-help">
+            <summary>預算如何計算</summary>
+            <p>依原始消費負擔計算，還款不減少使用額。</p>
+          </details>
         </section>
         <section className="trip-form-panel" aria-label="虛構還款與結清">
           <h3>查看分帳及還款結果</h3>
-          <p>切換上方虛構角色體驗；以下只是本機試算，不是實際收款確認或多人同步。</p>
+          <p>以目前選擇的虛構旅伴試算。</p>
           <p>
             {self.balance === 0n
               ? '目前結清'

@@ -36,11 +36,6 @@ export interface DemoTrip {
 }
 const startDay = Math.floor(Date.UTC(2026, 11, 4) / 86400000)
 export const demoDates = [startDay, startDay + 1, startDay + 2] as const
-export const demoStories = [
-  '從哈瑪星走訪駁二和鹽埕，晚上在愛河灣看港景。熱門景點得票較多，但有人想看壽山或蓮池潭。試試三種智慧排程方案和四法比較，看看走得少、排得多與照顧偏好的取捨。',
-  '中山大學校園散步已完成。西子灣若下雨，開啟行程救援，選「突然下雨」並勾選西子灣風景區。保留 12:00 午餐，看看內惟藝術中心等室內候選如何接棒。',
-  '在旗津老街集合，步行參觀燈塔和砲台，再逛海岸景點。返程前到旅費分帳，試著確認一筆還款，查看個人預算和結清結果。',
-]
 export function demoPlaceCatalog(): DemoPlace[] {
   return structuredClone(catalog) as DemoPlace[]
 }
