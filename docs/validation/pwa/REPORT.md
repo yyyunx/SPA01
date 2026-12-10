@@ -61,3 +61,13 @@ PWA 新增套件使用於建置。npm 稽核新列出 `vite-plugin-pwa` 和 `wor
 Chrome 的獨立視窗驗收使用 App 模式啟動。此 Windows 工作階段的 DevTools 不提供 `PWA.install`，因此 Chrome 工具列最後一步安裝仍未驗證。Android、iPhone 或 iPad 的實體裝置安裝也未驗證。iOS 安裝說明及手機排版的測試使用 Playwright 模擬資料。
 
 首次發布 CI 的標準 Chromium 與 Emulator 步驟通過，Firefox／WebKit 套件 44 通過、1 失敗。手機 WebKit 的離線草稿案例已收到儲存成功，重整後固定活動斷言先到達時限。重驗先等可見的時間軸，再保留原有固定活動與 10:30 的儲存斷言。手機 WebKit 單例複驗通過，零重試。 [首次 CI](https://github.com/yyyunx/SPA01/actions/runs/48539029342)
+
+## 發布與 HTTPS 驗收
+
+發布版本 `09b0fd26bcf4edd8041a99becba252b3f2183d09` 的完整 CI 通過。單元 120、Firestore Rules 78、Chromium 122、Firefox／WebKit 45、PWA 4 個通過，Type Check、Lint 及 Production Build 亦通過。Chromium 預設跳過 2 個須外部 OpenFreeMap 圖磚的案例；上一輪 [評分稽核](../grading-audit/REPORT.md) 已另開旗標完成兩個案例。 [發布版本](https://github.com/yyyunx/SPA01/commit/09b0fd26bcf4edd8041a99becba252b3f2183d09) · [GitHub Actions](https://github.com/yyyunx/SPA01/actions/runs/48541455965)
+
+QA Hosting 版本 `f3cabe4add56d02d`。Manifest、Service Worker、圖示及頁面雜湊與建置相符。首次煙霧腳本的網路模擬尚未進入離線就開始導覽，改在確認 `navigator.onLine` 後複驗，證實 Service Worker 提供 Demo、Guest 及私人路由的離線畫面。回線後，兩個獨立測試帳號核對私人旅程恢復、登出及更換帳號後拒絕資料存取，Cache Storage 核對為公開資產。該次臨時帳號驗證後停用。 [QA](https://tripsync-qa-20261202.web.app) · [320 px 離線首頁](evidence/offline-320.png)
+
+正式 Hosting 版本 `2fe7623d3b02809f`。核對專案對應、已發布靜態檔案雜湊、Service Worker `no-cache`、安裝條件、首頁、旗艦示範、離線 Guest、私人路由提示及回線後的登入保護，均通過。正式站煙霧測試沒有寫入正式使用者資料。 [正式網站](https://spa01-4f7cbdfb02.web.app)
+
+QA 與正式皆在 2026-12-10 發布 Hosting，發布前確認 Spark 無帳單及線上 Firestore Rules 與驗證版本相符。前一版 QA Hosting 為 `4c548af22305a88d`，前一版正式 Hosting 為 `b619ca66d650a13c`。 [QA Hosting](https://console.firebase.google.com/project/tripsync-qa-20261202/hosting) · [正式 Hosting](https://console.firebase.google.com/project/spa01-4f7cbdfb02/hosting)
