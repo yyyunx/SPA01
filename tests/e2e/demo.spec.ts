@@ -115,7 +115,10 @@ test('Flagship 的三方案、六事件入口及虛構還款可直接操作，�
   await expect(page.getByRole('combobox', { name: '發生事件' }).getByRole('option')).toHaveCount(
     6,
   )
-  await page.getByRole('combobox', { name: '發生事件' }).selectOption('rain')
+  await expect(page.getByLabel('延誤後可用時間', { exact: true })).toHaveValue('11:00')
+  const event = page.getByRole('combobox', { name: '發生事件' })
+  await event.selectOption('rain')
+  await expect(page.getByLabel('雨勢影響至', { exact: true })).toHaveValue('19:00')
   await page
     .getByRole('group', { name: '受影響景點', exact: true })
     .getByRole('checkbox', { name: '西子灣風景區', exact: true })

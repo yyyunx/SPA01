@@ -62,6 +62,7 @@ export function RescueWorkspace({
   const [kind, setKind] = useState<RescueEvent['kind']>('delay')
   const [now, setNow] = useState('')
   const [until, setUntil] = useState('')
+  const [rainUntil, setRainUntil] = useState<string | null>(null)
   const [latitude, setLatitude] = useState('')
   const [longitude, setLongitude] = useState('')
   const [affected, setAffected] = useState(new Set<string>())
@@ -103,9 +104,9 @@ export function RescueWorkspace({
           const start =
             resume?.at ?? Math.max(dayStart, Math.min(initialTime?.now ?? dayStart, end - 1))
           setNow(formatMinute(start))
-          const rainUntil =
-            !resume && initialTime ? Math.max(start + 1, initialTime.rainUntil) : start + 60
-          setUntil(formatMinute(Math.min(rainUntil, end)))
+          setUntil(formatMinute(Math.min(start + 60, end)))
+          if (!resume && initialTime)
+            setRainUntil(formatMinute(Math.min(Math.max(start + 1, initialTime.rainUntil), end)))
           const origin = value.original.resume?.point.location ?? value.original.origin?.location
           setLatitude(origin ? String(origin.lat) : '')
           setLongitude(origin ? String(origin.lng) : '')
@@ -122,6 +123,8 @@ export function RescueWorkspace({
     }
   }, [repository, retry, initialTime])
 
+  const useRainPreset = kind === 'rain' && rainUntil !== null
+  const eventTime = useRainPreset ? rainUntil : until
   const stale =
     inputs &&
     (latestRevision !== inputs.dayRevision ||
@@ -164,10 +167,10 @@ export function RescueWorkspace({
       if (inputs.candidates.some(({ required, item }) => required && !selected.has(item.id)))
         throw new Error('本次候選須包含全部必去景點。')
       let event: RescueEvent
-      if (kind === 'delay') event = { kind, availableAt: parseMinute(until) }
-      else if (kind === 'early-finish') event = { kind, finishedAt: parseMinute(until) }
+      if (kind === 'delay') event = { kind, availableAt: parseMinute(eventTime) }
+      else if (kind === 'early-finish') event = { kind, finishedAt: parseMinute(eventTime) }
       else if (kind === 'rain')
-        event = { kind, itemIds: [...affected], until: parseMinute(until) }
+        event = { kind, itemIds: [...affected], until: parseMinute(eventTime) }
       else if (kind === 'traffic')
         event = { kind, overrides: [{ from, to, minutes: Number(minutes) }] }
       else event = { kind, itemIds: [...affected] }
@@ -305,7 +308,13 @@ export function RescueWorkspace({
                 : kind === 'rain'
                   ? '雨勢影響至'
                   : '實際結束時間'}
-              <input type="time" value={until} onChange={(e) => setUntil(e.target.value)} />
+              <input
+                type="time"
+                value={eventTime}
+                onChange={(e) =>
+                  useRainPreset ? setRainUntil(e.target.value) : setUntil(e.target.value)
+                }
+              />
             </label>
           )}
           {(kind === 'rain' || kind === 'closure' || kind === 'cancel') && (
