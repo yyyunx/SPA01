@@ -114,3 +114,14 @@ Chromium 完整初跑 120 通過、2 跳過、2 失敗。兩個失敗都是圖�
 - 手機、橫向及觸控採 Playwright／Chromium 模擬，WebKit 覆蓋瀏覽器引擎，尚無實體手機與原生 Safari 的測試。Firefox 與桌面 WebKit 使用滑鼠及鍵盤，手機 WebKit 驗證替代排序；CDP 原生觸控注入由手機 Chromium 執行。
 - 草稿警告涵蓋景點、Demo／Guest／私人日程的站內頁面連結及重新整理。SPA 瀏覽器歷史跳轉、所有頁內分頁切換和其他表單未統一攔截；編輯畫面仍提供明確儲存及取消。清掉站台資料或強制關閉瀏覽器時，由各模式現有保存邊界決定結果。
 - 測試涵蓋代表資料、角色及主要錯誤分支。郵件重設測試使用 Emulator，外部郵件實收、所有圖磚節點及所有 Google 搜尋結果不可由此推論。測試帳號與旅程資料使用 Emulator。
+
+## 2026-12-10 正式發布紀錄
+
+程式版本 `32496ed2090f4d19b196447d60be4c62afdf592a`。GitHub Actions 的型別、Lint、單元、Emulator 整合與 Rules、三瀏覽器及 Build 步驟全數通過。 [發布版本](https://github.com/yyyunx/SPA01/commit/32496ed2090f4d19b196447d60be4c62afdf592a) · [GitHub Actions](https://github.com/yyyunx/SPA01/actions/runs/48495335600)
+
+| 環境 | Hosting 版本 | 前一個可回復版本 | 煙霧測試 |
+| --- | --- | --- | --- |
+| [QA](https://tripsync-qa-20261202.web.app) | `4c548af22305a88d` | `ad47c4249996acd4` | 檔案雜湊與專案隔離、首頁與示範、訪客搜尋、存草稿保護、邀請導向。用兩個 QA 測試帳號核對 Email 登入、邀請、私人搜尋和即時同步，再停用該次測試帳號。 |
+| [正式站](https://spa01-4f7cbdfb02.web.app) | `b619ca66d650a13c` | `2f5d5b0c13bcd118` | 檔案雜湊、首頁、直接路由、示範排程、訪客景點、登入保護、邀請查詢清除、草稿保護皆通過。初次地圖腳本等候頁面完整載入逾時，依畫面可操作狀態複驗通過。 |
+
+兩個專案皆核對未連結帳單及已部署的 Firestore Rules 雜湊，本次只發布 Hosting。需要回復時可於各專案的 Hosting 發布紀錄選擇表中版本。 [QA Hosting](https://console.firebase.google.com/project/tripsync-qa-20261202/hosting) · [正式 Hosting](https://console.firebase.google.com/project/spa01-4f7cbdfb02/hosting)
