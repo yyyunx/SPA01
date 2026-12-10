@@ -2,15 +2,12 @@ export const accountPages = ['login', 'register', 'forgot-password', 'profile'] 
 
 export type AccountPage = (typeof accountPages)[number]
 
-export function accessPath(page: AccountPage, next: string) {
-  const path = '/' + page
-  return next === '/profile' ? path : path + '?' + new URLSearchParams({ next }).toString()
-}
-
-export function getReturnPath(search: string) {
-  const next = new URLSearchParams(search).get('next')
+export function getReturnPath(search: string, state: unknown) {
+  const next = state && typeof state === 'object' && 'returnTo' in state
+    ? state.returnTo
+    : new URLSearchParams(search).get('next')
   if (
-    !next ||
+    typeof next !== 'string' ||
     !next.startsWith('/') ||
     next.startsWith('//') ||
     next.includes('\\') ||

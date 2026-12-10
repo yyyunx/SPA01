@@ -9,7 +9,6 @@ import type { Auth } from 'firebase/auth'
 import { ArrowRight } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AccountFrame, Feedback } from './AccountFrame'
-import { accessPath } from './account-routes'
 import { authErrorMessage, isMissingAccount } from './auth-errors'
 
 type FeedbackValue = { kind: 'success' | 'error'; text: string }
@@ -109,7 +108,7 @@ export function AccessForm({
           </div>
         )}
         {!reset && !register && (
-          <Link className="align-end" to={accessPath('forgot-password', next)}>
+          <Link className="align-end" to="/forgot-password" state={{ returnTo: next }}>
             忘記密碼？
           </Link>
         )}
@@ -133,14 +132,14 @@ export function AccessForm({
       )}
       <p className="account-switch">
         {reset ? (
-          <Link to={accessPath('login', next)}>返回登入</Link>
+          <Link to="/login" state={{ returnTo: next }}>返回登入</Link>
         ) : register ? (
           <>
-            已有帳號？ <Link to={accessPath('login', next)}>登入</Link>
+            已有帳號？ <Link to="/login" state={{ returnTo: next }}>登入</Link>
           </>
         ) : (
           <>
-            第一次使用？ <Link to={accessPath('register', next)}>建立帳號</Link>
+            第一次使用？ <Link to="/register" state={{ returnTo: next }}>建立帳號</Link>
           </>
         )}
       </p>

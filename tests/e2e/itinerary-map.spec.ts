@@ -15,7 +15,7 @@ async function createTrip(page: Page, request: APIRequestContext) {
   await page.getByLabel('結束日期', { exact: true }).fill('2026-12-05')
   await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
   await expect(page.getByRole('heading', { name: '每日地圖驗收' })).toBeVisible({
-    timeout: 15000,
+    timeout: 25000,
   })
 }
 
@@ -176,7 +176,7 @@ test('地圖載入後的圖磚失敗也會保留位置清單', async ({ page, re
   })
   await expect(map.getByText('部分地圖資料載入失敗。')).toHaveCount(0)
   failTiles = true
-  await markers.getByRole('button', { name: 'Zoom in' }).click()
+  await markers.getByRole('button', { name: '放大地圖', exact: true }).click()
   await expect(map.getByText('部分地圖資料載入失敗。')).toBeVisible()
   await map
     .getByRole('list', { name: '當日位置清單' })

@@ -36,6 +36,40 @@ test('已載入的本機入口可在離線時建立自己的旅程', async ({ pa
   await expect(page.getByRole('heading', { name: '離線自己的旅程', exact: true })).toBeVisible()
 })
 
+test('有未儲存的景點與行程時，取消離開保留目前編輯', async ({ page }) => {
+  await page.goto('/guest')
+  await fillTripForm(page, '草稿保護驗收')
+  const home = page.getByRole('banner').getByRole('link', { name: 'TripSync 首頁' })
+  async function stayOnPage() {
+    const pending = page.waitForEvent('dialog')
+    const leaving = home.click()
+    const dialog = await pending
+    expect(dialog.type()).toBe('confirm')
+    expect(dialog.message()).toContain('修改尚未儲存')
+    await dialog.dismiss()
+    await leaving
+    await expect(page).toHaveURL(/\/guest$/u)
+  }
+  await page.getByRole('button', { name: '新增景點', exact: true }).click()
+  const placeName = page.getByLabel('景點名稱', { exact: true })
+  await placeName.fill('尚未加入的展館')
+  await stayOnPage()
+  await expect(placeName).toHaveValue('尚未加入的展館')
+  await page.getByRole('button', { name: '取消', exact: true }).click()
+  await page.getByRole('button', { name: '每日行程', exact: true }).click()
+  await page.getByRole('button', { name: '編輯本機行程', exact: true }).click()
+  await page.getByText('新增固定活動', { exact: true }).click()
+  await page.getByLabel('固定活動名稱').fill('保留測試活動')
+  await page.getByRole('button', { name: '加入固定活動', exact: true }).click()
+  await stayOnPage()
+  const pending = page.waitForEvent('dialog')
+  await page.evaluate(() => { window.setTimeout(() => window.location.reload(), 0) })
+  const dialog = await pending
+  expect(dialog.type()).toBe('beforeunload')
+  await dialog.dismiss()
+  await expect(page.getByText('保留測試活動', { exact: true })).toBeVisible()
+})
+
 test('無法辨識本機資料時明確告知並保留來源，不重設為空白旅程', async ({ page }) => {
   await page.goto('/guest')
   await page.evaluate(() => sessionStorage.setItem('tripsync-custom-guest-v1', '{損壞來源'))

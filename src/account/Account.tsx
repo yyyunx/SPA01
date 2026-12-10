@@ -19,7 +19,10 @@ function AccountFlow({
   const { auth } = services
   const { session } = useSession(auth)
   const current = useLocation()
-  const next = getReturnPath(current.search)
+  const next = getReturnPath(current.search, current.state)
+  if (new URLSearchParams(current.search).has('next')) {
+    return <Navigate to={current.pathname} state={{ returnTo: next }} replace />
+  }
 
   if (session.status === 'loading') {
     return (

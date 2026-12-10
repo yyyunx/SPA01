@@ -13,6 +13,10 @@ interface Drag {
   list: Element | null
 }
 
+function preventNativeDrag(event: Event) {
+  event.preventDefault()
+}
+
 export function ItineraryOrderHandle({
   name,
   disabled,
@@ -35,14 +39,22 @@ export function ItineraryOrderHandle({
     drag.current = null
     if (frame.current !== null) cancelAnimationFrame(frame.current)
     frame.current = null
+    current?.list?.removeEventListener('dragstart', preventNativeDrag, true)
     if (current && button.current?.hasPointerCapture(current.id))
       button.current.releasePointerCapture(current.id)
     highlight(null)
   }, [highlight])
   useEffect(() => {
+    function cancelOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || !drag.current) return
+      event.preventDefault()
+      reset()
+    }
     window.addEventListener('blur', reset)
+    window.addEventListener('keydown', cancelOnEscape)
     return () => {
       window.removeEventListener('blur', reset)
+      window.removeEventListener('keydown', cancelOnEscape)
       reset()
     }
   }, [reset])
@@ -64,12 +76,15 @@ export function ItineraryOrderHandle({
     if (!current?.active) return
     const edge = 56
     const amount = current.y < edge ? -12 : current.y > window.innerHeight - edge ? 12 : 0
-    if (amount) window.scrollBy(0, amount)
+    if (amount) window.scrollBy({ top: amount, behavior: 'instant' })
     locate()
     frame.current = requestAnimationFrame(scroll)
   }
   function start(event: PointerEvent<HTMLButtonElement>) {
     if (disabled || !event.isPrimary || event.button !== 0) return
+    const list = event.currentTarget.closest('.itinerary-timeline')
+    // 捲動後游標可能經過連結。排序期間由指標手勢處理，避免原生拖曳取消排序。
+    list?.addEventListener('dragstart', preventNativeDrag, true)
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current = {
       id: event.pointerId,
@@ -79,7 +94,7 @@ export function ItineraryOrderHandle({
       y: event.clientY,
       active: false,
       target: null,
-      list: event.currentTarget.closest('.itinerary-timeline'),
+      list,
     }
   }
   function move(event: PointerEvent<HTMLButtonElement>) {
@@ -97,12 +112,13 @@ export function ItineraryOrderHandle({
     locate()
   }
   function finish(event: PointerEvent<HTMLButtonElement>) {
-    if (drag.current?.id !== event.pointerId) return
+    const current = drag.current
+    if (current?.id !== event.pointerId) return
+    current.x = event.clientX
+    current.y = event.clientY
     locate()
-    const target = drag.current.active ? drag.current.target : null
+    const target = current.active ? current.target : null
     reset()
-    if (event.currentTarget.hasPointerCapture(event.pointerId))
-      event.currentTarget.releasePointerCapture(event.pointerId)
     if (target && !disabled) drop(target)
   }
   return (
@@ -119,10 +135,6 @@ export function ItineraryOrderHandle({
       onPointerCancel={reset}
       onLostPointerCapture={reset}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          event.preventDefault()
-          reset()
-        }
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
           event.preventDefault()
           nudge(event.key === 'ArrowUp' ? -1 : 1)

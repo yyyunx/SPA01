@@ -53,6 +53,15 @@ export function PlacesMap({ location, choose, route }: PlacesMapProps) {
         center: [center.lng, center.lat],
         zoom: 12,
         cooperativeGestures: true,
+        locale: {
+          'Map.Title': '地圖',
+          'NavigationControl.ZoomIn': '放大地圖',
+          'NavigationControl.ZoomOut': '縮小地圖',
+          'AttributionControl.ToggleAttribution': '顯示圖資來源',
+          'CooperativeGesturesHandler.WindowsHelpText': '按住 Ctrl 並捲動可縮放地圖',
+          'CooperativeGesturesHandler.MacHelpText': '按住 ⌘ 並捲動可縮放地圖',
+          'CooperativeGesturesHandler.MobileHelpText': '用兩根手指移動地圖',
+        },
       })
       map.current = view
       view.addControl(new NavigationControl({ showCompass: false }), 'top-right')

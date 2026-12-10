@@ -30,6 +30,14 @@ test('擁有者分享角色邀請，兩個獨立帳號只能有一人完成加�
     await Promise.all(
       pages.map(async (guest, index) => {
         await guest.goto(inviteAddress)
+        await expect(guest).toHaveURL(/\/login$/u)
+        if (index === 0) {
+          await guest.getByRole('link', { name: '忘記密碼？', exact: true }).click()
+          await expect(guest).toHaveURL(/\/forgot-password$/u)
+          await guest.getByRole('link', { name: '返回登入', exact: true }).click()
+          await guest.reload()
+          await expect(guest).toHaveURL(/\/login$/u)
+        }
         await loginAs(guest, index === 0 ? first : second)
         await expect(guest.getByRole('heading', { name: '旅程邀請' })).toBeVisible()
         await expect(guest.getByText('檢視者', { exact: true })).toBeVisible()

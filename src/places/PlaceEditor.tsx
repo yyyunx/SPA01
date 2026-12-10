@@ -12,6 +12,8 @@ import type { PlaceCategory, PlaceLocation, PlaceValues, Weekday } from './place
 import { externalOsmSearch, findPlaceCandidates } from './place-catalog'
 import type { PlaceCandidate } from './place-catalog'
 import { googleMapsLink, placeSourceLink } from './place-links'
+import { sameScheduleValue } from '../scheduling/rebase-day'
+import { useWarnUnsavedChanges } from '../lib/use-warn-unsaved-changes'
 
 export type PlaceDraft = {
   name: string
@@ -113,6 +115,8 @@ export function PlaceEditor({
     results: PlaceCandidate[]
   } | null>(null)
   const [manual, setManual] = useState(existing || Boolean(draft.latitude || draft.longitude))
+  const [initialDraft] = useState(draft)
+  useWarnUnsavedChanges(!sameScheduleValue(initialDraft, draft))
   const [picked, setPicked] = useState<PlaceCandidate | null>(null)
 
   async function lookup() {

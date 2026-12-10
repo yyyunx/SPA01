@@ -8,6 +8,7 @@ const result = spawnSync(
     'heuristic-fixes',
     'ui-polish',
     'itinerary.spec',
+    'itinerary-order.spec',
     'place-import',
     'guest-recovery',
     'place-discovery',

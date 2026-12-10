@@ -1,0 +1,34 @@
+00b54c3 原版
+grading-pointer {"type":"pointerdown","label":"拖曳排序公園散步","tag":"SPAN","row":"a","scrollY":995,"pointer":[659.625,359.9453125]}
+grading-pointer {"type":"gotpointercapture","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[659.625,359.9453125]}
+grading-pointer {"type":"dragstart","tag":"A","row":"b","scrollY":1429,"pointer":[]}
+grading-pointer {"type":"pointercancel","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[0,0]}
+grading-pointer {"type":"lostpointercapture","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[0,0]}
+{"cancel":true,"start":{"x":603.03125,"y":337.546875,"width":113.1875,"height":44.796875},"end":{"x":510.84375,"y":206.109375,"width":348.578125,"height":513.53125},"hit":{"x":685.1328125,"y":236.109375,"scrollY":1429,"height":720,"row":"b"},"currentTarget":{"x":510.84375,"y":206.109375,"width":348.578125,"height":513.53125}}
+grading-pointer {"type":"pointerup","tag":"DIV","row":"b","scrollY":1429,"pointer":[685.1328125,236.109375]}
+grading-pointer {"type":"pointerdown","label":"拖曳排序公園散步","tag":"SPAN","row":"a","scrollY":995,"pointer":[659.625,359.9453125]}
+grading-pointer {"type":"gotpointercapture","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[659.625,359.9453125]}
+grading-pointer {"type":"dragstart","tag":"A","row":"b","scrollY":1429,"pointer":[]}
+grading-pointer {"type":"pointercancel","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[0,0]}
+grading-pointer {"type":"lostpointercapture","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[0,0]}
+{"cancel":false,"start":{"x":603.03125,"y":337.546875,"width":113.1875,"height":44.796875},"end":{"x":510.84375,"y":206.109375,"width":348.578125,"height":513.53125},"hit":{"x":685.1328125,"y":236.109375,"scrollY":1429,"height":720,"row":"b"},"currentTarget":{"x":510.84375,"y":206.109375,"width":348.578125,"height":513.53125}}
+  1 failed
+
+原手勢套用產品修正後
+grading-pointer {"type":"pointerdown","label":"拖曳排序公園散步","tag":"SPAN","row":"a","scrollY":995,"pointer":[659.625,359.9453125]}
+grading-pointer {"type":"gotpointercapture","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[659.625,359.9453125]}
+grading-pointer {"type":"dragstart","tag":"A","row":"b","scrollY":1429,"pointer":[]}
+{"cancel":true,"start":{"x":603.03125,"y":337.546875,"width":113.1875,"height":44.796875},"end":{"x":510.84375,"y":206.109375,"width":348.578125,"height":513.53125},"hit":{"x":685.1328125,"y":236.109375,"scrollY":1429,"height":720,"row":"b","highlight":"b"},"currentTarget":{"x":510.84375,"y":206.109375,"width":348.578125,"height":513.53125}}
+grading-pointer {"type":"lostpointercapture","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[685.1328125,236.109375]}
+grading-pointer {"type":"pointerup","tag":"DIV","row":"b","scrollY":1429,"pointer":[685.1328125,236.109375]}
+grading-pointer {"type":"pointerdown","label":"拖曳排序公園散步","tag":"SPAN","row":"a","scrollY":995,"pointer":[659.625,359.9453125]}
+grading-pointer {"type":"gotpointercapture","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[659.625,359.9453125]}
+grading-pointer {"type":"dragstart","tag":"A","row":"b","scrollY":1429,"pointer":[]}
+{"cancel":false,"start":{"x":603.03125,"y":337.546875,"width":113.1875,"height":44.796875},"end":{"x":510.84375,"y":206.109375,"width":348.578125,"height":513.53125},"hit":{"x":685.1328125,"y":236.109375,"scrollY":1429,"height":720,"row":"b","highlight":"b"},"currentTarget":{"x":510.84375,"y":206.109375,"width":348.578125,"height":513.53125}}
+grading-pointer {"type":"pointerup","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1429,"pointer":[685.1328125,236.109375]}
+grading-pointer {"type":"lostpointercapture","label":"拖曳排序公園散步","tag":"BUTTON","row":"a","scrollY":1463,"pointer":[685.1328125,236.109375]}
+grading-pointer {"type":"pointerdown","label":"上移公園散步","tag":"BUTTON","row":"a","scrollY":1463,"pointer":[634.6199951171875,681.4400024414062]}
+grading-pointer {"type":"pointerup","label":"上移公園散步","tag":"BUTTON","row":"a","scrollY":1463,"pointer":[634.6199951171875,681.4400024414062]}
+grading-pointer {"type":"pointerdown","label":null,"tag":"BUTTON","scrollY":1667,"pointer":[133.5,555.22998046875]}
+grading-pointer {"type":"pointerup","label":null,"tag":"BUTTON","scrollY":1667,"pointer":[133.5,555.22998046875]}
+  1 passed (33.2s)

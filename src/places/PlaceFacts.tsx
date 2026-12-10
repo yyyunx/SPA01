@@ -42,7 +42,7 @@ export function PlaceFacts({ place, destination }: { place: PlaceValues; destina
     <>
       {place.address && <p className="place-muted"><MapPin size={14} aria-hidden="true" /> {place.address}</p>}
       <p className="place-muted">
-        停留 {place.stayMinutes} 分鐘 · {place.location ? '有座標' : '待定位'}
+        停留 {place.stayMinutes} 分鐘 · {place.location ? '已定位' : '待定位'}
         {!knownHours.length && ' · 營業時間待確認'}
       </p>
       {knownHours.length > 0 && (

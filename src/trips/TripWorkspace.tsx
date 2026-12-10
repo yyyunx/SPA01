@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Plus, Route } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { accessPath } from '../account/account-routes'
 import { useSession } from '../account/auth-session'
 import { getFirebaseServices } from '../lib/firebase'
 import { getTripFirestore } from '../lib/firestore'
@@ -546,7 +545,7 @@ function WorkspaceSession({ services }: { services: ReturnType<typeof getFirebas
       </main>
     )
   }
-  if (!session.user) return <Navigate to={accessPath('login', next)} replace />
+  if (!session.user) return <Navigate to="/login" state={{ returnTo: next }} replace />
 
   const uid = session.user.uid
   return tripId ? (

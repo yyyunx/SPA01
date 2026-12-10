@@ -32,6 +32,8 @@ test('高雄景點核對後帶入，清單與地圖詳情可查連結，重新�
     const candidate = page.getByRole('list', { name: '景點搜尋候選' }).getByRole('listitem')
       .filter({ has: page.getByText(result, { exact: true }) })
     await expect(candidate).toContainText(address)
+    expect((await candidate.getByRole('button', { name: '在地圖預覽' }).boundingBox())?.height)
+      .toBeGreaterThanOrEqual(44)
     await expect(collection.getByRole('heading', { name: result })).toHaveCount(0)
     if (query === '蓮池潭' && process.env.TRIPSYNC_CAPTURE === '1') {
       await page.evaluate(() => window.scrollTo(0, 0))

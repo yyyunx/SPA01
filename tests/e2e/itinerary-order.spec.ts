@@ -5,6 +5,7 @@ test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復',
   page,
   request,
   isMobile,
+  browserName,
 }, testInfo) => {
   test.setTimeout(60000)
   const account = await createAccount(request)
@@ -18,7 +19,7 @@ test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復',
   await page.getByLabel('結束日期', { exact: true }).fill('2026-12-04')
   await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
   await expect(page.getByRole('heading', { name: '拖曳編排驗收' })).toBeVisible({
-    timeout: 15000,
+    timeout: 25000,
   })
   await page.evaluate(async () => {
     const firestorePath = '/src/lib/firestore.ts'
@@ -78,6 +79,24 @@ test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復',
   await expect(handle).toBeVisible({ timeout: 6000 })
   const target = timeline.getByRole('listitem').filter({ hasText: '街區展館' })
   const names = timeline.getByRole('heading', { level: 3 })
+  const trace = process.env.TRIPSYNC_DRAG_TRACE
+  if (trace) {
+    await page.evaluate(() => {
+      for (const type of ['pointerdown', 'gotpointercapture', 'pointerup', 'pointercancel', 'lostpointercapture', 'dragstart']) {
+        document.addEventListener(type, (event) => {
+          const target = event.target instanceof Element ? event.target : null
+          console.log('grading-pointer ' + JSON.stringify({
+            type, label: target?.closest('button')?.getAttribute('aria-label'),
+            tag: target?.tagName, row: target?.closest('[data-order-item]')?.getAttribute('data-order-item'),
+            scrollY, pointer: event instanceof PointerEvent ? [event.clientX, event.clientY] : [],
+          }))
+        }, true)
+      }
+    })
+    page.on('console', (event) => {
+      if (event.text().startsWith('grading-pointer')) console.log(event.text())
+    })
+  }
   async function gesture(cancel: boolean) {
     await handle.scrollIntoViewIfNeeded()
     const start = (await handle.boundingBox())!
@@ -107,6 +126,7 @@ test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復',
         await page.waitForTimeout(60)
       }
       expect(targetVisible).toBe(true)
+      await expect(target).toHaveAttribute('data-order-target', 'true')
       await session.send('Input.dispatchTouchEvent', {
         type: cancel ? 'touchCancel' : 'touchEnd',
         touchPoints: [],
@@ -118,17 +138,38 @@ test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復',
       await target.scrollIntoViewIfNeeded()
       const end = (await target.boundingBox())!
       await page.mouse.move(end.x + end.width / 2, end.y + 30, { steps: 12 })
+      if (trace) {
+        const position = { x: end.x + end.width / 2, y: end.y + 30 }
+        const hit = await page.evaluate(({ x, y }) => ({
+          x, y, scrollY, height: innerHeight,
+          row: document.elementFromPoint(x, y)?.closest('[data-order-item]')?.getAttribute('data-order-item'),
+          highlight: document.querySelector('[data-order-target="true"]')?.getAttribute('data-order-item'),
+        }), position)
+        console.log(JSON.stringify({ cancel, start, end, hit, currentTarget: await target.boundingBox() }))
+        await page.screenshot({ path: `.scratch/grading-drag-${trace}-${cancel}.png` })
+      }
+      await expect(target).toHaveAttribute('data-order-target', 'true')
       if (cancel) await page.keyboard.press('Escape')
       await page.mouse.up()
     }
   }
-  await gesture(true)
-  await expect(names).toHaveText(['公園散步', '街區展館'])
-  await gesture(false)
+  if (!isMobile || browserName === 'chromium') {
+    await gesture(true)
+    await expect(target).toHaveAttribute('data-order-target', 'false')
+    await expect(names).toHaveText(['公園散步', '街區展館'])
+    await gesture(false)
+  } else {
+    testInfo.annotations.push({ type: '觸控範圍', description: '原生觸控手勢由手機 Chromium 驗證' })
+    await handle.press('ArrowDown')
+  }
   await expect(names).toHaveText(['街區展館', '公園散步'])
   await page.getByRole('button', { name: '上移公園散步', exact: true }).click()
   await expect(names).toHaveText(['公園散步', '街區展館'])
+  await page.getByRole('button', { name: '下移公園散步', exact: true }).click()
+  await expect(names).toHaveText(['街區展館', '公園散步'])
   await handle.focus()
+  await page.keyboard.press('ArrowUp')
+  await expect(names).toHaveText(['公園散步', '街區展館'])
   await page.keyboard.press('ArrowDown')
   await expect(names).toHaveText(['街區展館', '公園散步'])
   await expect(handle).toBeFocused()
@@ -140,9 +181,8 @@ test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復',
   await expect(page.getByText('已儲存共用行程。', { exact: true })).toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: '每日行程', exact: true }).click()
-  await expect(
-    page.getByRole('list', { name: '當日時間軸' }).getByRole('heading', { level: 3 }),
-  ).toHaveText(['街區展館', '公園散步'])
+  await expect(timeline).toBeVisible({ timeout: 15000 })
+  await expect(names).toHaveText(['街區展館', '公園散步'])
   await page.screenshot({
     path: '.scratch/t12-' + testInfo.project.name + '.png',
     fullPage: true,

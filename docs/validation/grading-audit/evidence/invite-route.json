@@ -1,0 +1,14 @@
+[
+  {
+    "phase": "before",
+    "pathname": "/login",
+    "returnQuery": true,
+    "tokenInQuery": true
+  },
+  {
+    "phase": "after",
+    "pathname": "/login",
+    "returnQuery": false,
+    "tokenInQuery": false
+  }
+]

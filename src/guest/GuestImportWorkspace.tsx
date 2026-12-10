@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { Auth, User } from 'firebase/auth'
 import { Link, Navigate } from 'react-router-dom'
 import { useSession } from '../account/auth-session'
-import { accessPath } from '../account/account-routes'
 import { getFirebaseServices } from '../lib/firebase'
 import { getTripFirestore } from '../lib/firestore'
 import { tripDates } from '../trips/trip-calendar'
@@ -382,7 +381,7 @@ function ImportSession({ auth }: { auth: Auth }) {
       </main>
     )
   const user = session.user
-  if (!user) return <Navigate to={accessPath('login', '/guest/import')} replace />
+  if (!user) return <Navigate to="/login" state={{ returnTo: '/guest/import' }} replace />
   return <ImportPreview key={user.uid} auth={auth} user={user} />
 }
 

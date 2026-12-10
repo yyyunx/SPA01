@@ -21,6 +21,8 @@ import type {
 import type { PlaceRouteSelection } from '../places/place-route'
 import { tripDates } from '../trips/trip-calendar'
 import type { PlaceVote } from '../places/vote-store'
+import { sameScheduleValue } from './rebase-day'
+import { useWarnUnsavedChanges } from '../lib/use-warn-unsaved-changes'
 import './itinerary.css'
 import './smart-schedule.css'
 import '../trips/trips.css'
@@ -76,6 +78,7 @@ export function LocalSchedule({
       ? choice.ids
       : new Set(input.candidates.slice(0, 20).map(({ item }) => item.id))
   const saved = input.original
+  useWarnUnsavedChanges(editing !== null && !sameScheduleValue(editing.draft, saved))
   const protectedIds = rescuePrefixIds(saved)
   for (const item of saved.items) if (item.completed) protectedIds.add(item.id)
   const evaluation = evaluateDay(editing?.draft ?? saved)

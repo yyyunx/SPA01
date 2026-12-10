@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { DayChangedError, DayReviewError, listenDays, newDay, saveDay } from './day-store'
 import type { SavedDay } from './day-store'
 import type { DayDraft } from './manual-day'
-import { rebaseDayDraft } from './rebase-day'
+import { rebaseDayDraft, sameScheduleValue } from './rebase-day'
+import { useWarnUnsavedChanges } from '../lib/use-warn-unsaved-changes'
 
 interface EditorState {
   baseRevision: number
@@ -22,6 +23,9 @@ export function useTripDays(db: Firestore, tripId: string, timeZone: string) {
   const [retry, setRetry] = useState(0)
   const [busyDay, setBusyDay] = useState<number | null>(null)
   const [justSaved, setJustSaved] = useState<number | null>(null)
+  const changed = useMemo(() => [...editors.values()].some(({ base, draft }) =>
+    !sameScheduleValue(base, draft)), [editors])
+  useWarnUnsavedChanges(changed)
 
   useEffect(
     () =>

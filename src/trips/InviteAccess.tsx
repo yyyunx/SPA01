@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AccountFrame } from '../account/AccountFrame'
-import { accessPath } from '../account/account-routes'
 import { useSession } from '../account/auth-session'
 import { getFirebaseServices } from '../lib/firebase'
 import { getTripFirestore } from '../lib/firestore'
@@ -146,7 +145,7 @@ function InviteSession({ services }: { services: ReturnType<typeof getFirebaseSe
         <p role="alert">無法確認登入狀態。</p>
       </AccountFrame>
     )
-  if (!session.user) return <Navigate to={accessPath('login', location.pathname)} replace />
+  if (!session.user) return <Navigate to="/login" state={{ returnTo: location.pathname }} replace />
   return (
     <InvitePreview
       key={session.user.uid + ':' + tripId + ':' + token}

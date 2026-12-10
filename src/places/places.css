@@ -128,7 +128,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
 }
 .places-suggestions {
   padding-top: 0.75rem;
@@ -317,6 +317,10 @@
   }
   .places-map {
     min-height: 17rem;
+  }
+  .places-map .maplibregl-ctrl-group button {
+    inline-size: 44px;
+    block-size: 44px;
   }
   .place-view-switch {
     display: flex;

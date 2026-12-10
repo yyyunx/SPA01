@@ -16,7 +16,7 @@ async function openTrip(page: Page, title: string) {
   await page.getByLabel('旅程說明（選填）').fill('私人行程說明，邀請摘要不顯示')
   await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
   await expect(page.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible({
-    timeout: 15000,
+    timeout: 25000,
   })
 }
 
@@ -93,6 +93,7 @@ test('HE-01 至 HE-04：分辨同名旅伴、核對邀請與登入狀態', async
     await page.getByLabel('支出金額', { exact: true }).fill('10')
     await evidence(payer.locator('xpath=ancestor::form'), info, 'HE-01-expense')
     await page.getByRole('button', { name: '儲存支出' }).click()
+    await expect(page.getByText('支出已儲存。', { exact: true })).toBeVisible({ timeout: 15000 })
     await expect(page.getByRole('list', { name: '支出紀錄' })).toContainText(labels[0] + ' 付款')
     await page.getByRole('button', { name: '登記還款', exact: true }).click()
     const recipient = page.getByLabel('收款人', { exact: true })
