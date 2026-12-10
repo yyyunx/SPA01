@@ -74,7 +74,8 @@ export function ItineraryMapPanel({
   selection,
   select,
   load,
-}: MapProps & { load: boolean }) {
+  destination,
+}: MapProps & { load: boolean; destination: string }) {
   const [mappedStops, setMappedStops] = useState(stops)
   if (!sameScheduleValue(stops, mappedStops)) setMappedStops(stops)
   const mappable = stops.some((stop) => stop.location)
@@ -112,7 +113,7 @@ export function ItineraryMapPanel({
         <div className="place-map-detail" aria-label="行程景點詳情">
           <strong>{selected.place.name}</strong>
           {selected.place.address && <p>{selected.place.address}</p>}
-          <PlaceDirections place={selected.place} />
+          <PlaceDirections place={selected.place} destination={destination} />
         </div>
       )}
     </section>

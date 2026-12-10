@@ -17,16 +17,54 @@ describe('景點外部連結與選填資料', () => {
     }
   })
 
-  it('使用安全的顯式連結或座標，缺少座標時用名稱與地址搜尋', () => {
-    const place = { name: '蓮池潭', location: { lat: 22.67873, lng: 120.2969 }, sourceUrl: '',
-      address: '高雄市左營區蓮潭路', mapsUrl: 'https://maps.app.goo.gl/AbC123' }
-    expect(placeMapSearch(place)).toEqual({ url: place.mapsUrl, kind: 'provided' })
-    const coordinates = placeMapSearch({ ...place, mapsUrl: '' })
-    expect(coordinates.kind).toBe('coordinates')
-    expect(new URL(coordinates.url).searchParams.get('query')).toBe('22.67873,120.2969')
-    const search = placeMapSearch({ ...place, mapsUrl: 'javascript:alert(1)', location: null })
+  const lotusPond = {
+    name: '蓮池潭風景區', location: { lat: 22.67873, lng: 120.2969 },
+    sourceUrl: '', address: '高雄市左營區蓮潭路',
+  }
+  const oldCoordinates = 'https://www.google.com/maps/search/?api=1&query=22.67873%2C120.2969'
+
+  it('優先直接使用景點分享連結，舊座標網址不會蓋過其他來源的分享連結', () => {
+    const share = 'https://maps.app.goo.gl/AbC123'
+    for (const links of [{ mapsUrl: share }, { mapsUrl: oldCoordinates, sourceUrl: share }]) {
+      expect(placeMapSearch({ ...lotusPond, ...links }, '高雄')).toEqual({
+        kind: 'details', url: share, coordinates: oldCoordinates,
+      })
+    }
+    expect(googleMapsLink('https://maps.google.com/?cid=3545450935484072529'))
+      .toBe('https://maps.google.com/maps?cid=3545450935484072529')
+  })
+
+  it('使用 Google 文件範例中的既有 Place ID，並以景點名稱作為 query', () => {
+    const id = 'ChIJ3S-JXmauEmsRUcIaWtf4MzE'
+    const url = 'https://www.google.com/maps/search/?api=1&query=Opera&query_place_id=' + id
+    const place = { name: 'Sydney Opera House', location: null, sourceUrl: url }
+    const existing = placeMapSearch(place, 'Sydney')
+    expect(existing).toMatchObject({ kind: 'details' })
+    expect(new URL(existing.url!).searchParams.get('query')).toBe(place.name)
+    expect(new URL(existing.url!).searchParams.get('query_place_id')).toBe(id)
+    const untrusted = placeMapSearch({ ...place, sourceUrl: url + '&query_place_id=duplicate' }, 'Sydney')
+    expect(untrusted.kind).toBe('search')
+    expect(new URL(untrusted.url!).searchParams.has('query_place_id')).toBe(false)
+  })
+
+  it('以名稱與完整地址搜尋，將舊座標保留為備援並正確編碼', () => {
+    for (const mapsUrl of [oldCoordinates, 'https://www.google.com/maps/place/22.67873,120.2969',
+      'javascript:alert(1)']) {
+      const search = placeMapSearch({ ...lotusPond, mapsUrl }, '高雄')
+      expect(search).toMatchObject({ kind: 'address', coordinates: oldCoordinates })
+      expect(new URL(search.url!).searchParams.get('query')).toBe('蓮池潭風景區,高雄市左營區蓮潭路')
+    }
+    const encoded = placeMapSearch({ ...lotusPond, name: '展館 A&B #2' }, '高雄')
+    expect(new URL(encoded.url!).searchParams.get('query')).toBe('展館 A&B #2,高雄市左營區蓮潭路')
+  })
+
+  it('無地址的舊景點使用旅程目的地，無名稱時只顯示座標備援', () => {
+    const search = placeMapSearch({ name: '安平古堡', location: null, sourceUrl: '' }, ' 台南 ')
     expect(search.kind).toBe('search')
-    expect(new URL(search.url).searchParams.get('query')).toBe('蓮池潭 高雄市左營區蓮潭路')
+    expect(new URL(search.url!).searchParams.get('query')).toBe('安平古堡,台南')
+    expect(placeMapSearch({ ...lotusPond, name: '22.67873,120.2969' }, '高雄')).toEqual({
+      kind: 'unconfirmed', coordinates: oldCoordinates,
+    })
   })
 
   it('舊景點可重讀，批次資料保留地址並拒絕假冒 Google 的連結', () => {

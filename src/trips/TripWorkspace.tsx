@@ -506,6 +506,7 @@ function TripContent({
             ))}
           </div>
           <ItineraryPanel
+            destination={trip.destination}
             key={day}
             tripId={trip.id}
             viewerId={member.uid}

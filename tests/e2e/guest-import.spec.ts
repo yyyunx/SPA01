@@ -251,8 +251,10 @@ test('自己的本機旅程登入後先預覽確認，再匯入為單一私人�
   await open.click()
   await expect(page.getByRole('heading', { name: '接續自己的台南行', exact: true })).toBeVisible()
   await expect(page.getByRole('list', { name: '當日時間軸' })).toContainText('自己的展館')
-  await expect(page.getByRole('list', { name: '當日時間軸' }).getByRole('link', { name: '開啟 Google Maps 連結' }))
-    .toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=23,120')
+  const mapSearch = new URL('https://www.google.com/maps/search/?api=1')
+  mapSearch.searchParams.set('query', '自己的展館,台南測試地址')
+  await expect(page.getByRole('list', { name: '當日時間軸' }).getByRole('link', { name: '在 Google Maps 搜尋' }))
+    .toHaveAttribute('href', mapSearch.href)
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
   await expect(page.getByRole('list', { name: '已收藏景點' }).getByRole('listitem')).toHaveCount(
     1,

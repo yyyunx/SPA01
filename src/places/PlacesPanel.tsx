@@ -232,7 +232,7 @@ export default function PlacesPanel({
           </button>
         </div>
       )}
-      <PlaceBrowse places={filtered ?? []} browse={browse} picking={Boolean(editing) && picking}
+      <PlaceBrowse places={filtered ?? []} destination={destination} browse={browse} picking={Boolean(editing) && picking}
         draftLocation={editing?.location} choose={selectPoint}>
           {error && (
             <p className="notice notice-error" role="alert">{error}</p>
@@ -341,7 +341,7 @@ export default function PlacesPanel({
                         </span>
                       )}
                     </div>
-                    <PlaceFacts place={place} />
+                    <PlaceFacts place={place} destination={destination} />
                     {place.notes && <p>{place.notes}</p>}
                     <div className="place-card-actions">
                       {voted !== undefined && (

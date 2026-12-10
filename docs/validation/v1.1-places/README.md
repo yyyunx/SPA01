@@ -51,3 +51,7 @@
 | [v1.1 地圖標記詳情](map-desktop.png) | [v1.1 地圖標記詳情](map-mobile.png) |
 
 原版截圖來自正式站發布的 v1.0.0，新版截圖使用本機 Vite 與虛構測試旅程。先前的 [Heuristic Evaluation 紀錄](../heuristic-evaluation/RE-EVALUATION.md) 保留在原目錄。
+
+## Google Maps 景點連結修正
+
+2026-12-10 以 Chromium 開啟新版產生的網址。蓮池潭風景區顯示左營區蓮潭路的景點資訊；駁二藝術特區先顯示搜尋結果，進入同名項目後核對為鹽埕區大勇路 1 號；缺少地址的示範收藏「安平古堡」以名稱搭配台南搜尋，顯示安平古堡景點資訊。搜尋排序及是否直接顯示詳細頁由 Google Maps 決定。

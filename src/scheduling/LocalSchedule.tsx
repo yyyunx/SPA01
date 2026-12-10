@@ -427,6 +427,7 @@ export function LocalSchedule({
           {showMap && (
             <ItineraryMapPanel
               load
+              destination={destination}
               stops={saved.items.map((item, index) => ({
                 id: item.id,
                 number: index + 1,
@@ -456,9 +457,12 @@ export function LocalSchedule({
                     {row.kind === 'fixed' ? '固定活動' : '景點停留'} · 移動 {row.travelMinutes}{' '}
                     分鐘 · 等待 {row.waitMinutes} 分鐘
                   </p>
-                  <PlaceDirections place={itineraryPlace(saved.items[index], places.find(
-                    ({ id }) => id === saved.items[index].placeId,
-                  ))} />
+                  <PlaceDirections
+                    destination={destination}
+                    place={itineraryPlace(saved.items[index], places.find(
+                      ({ id }) => id === saved.items[index].placeId,
+                    ))}
+                  />
                   <button
                     type="button"
                     className="text-button"

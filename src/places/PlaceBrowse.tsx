@@ -37,9 +37,10 @@ export function usePlaceBrowse() {
 }
 
 export function PlaceBrowse({
-  places, browse, children, choose, picking = false, draftLocation,
+  places, destination, browse, children, choose, picking = false, draftLocation,
 }: {
   places: readonly (PlaceValues & { id: string })[]
+  destination: string
   browse: ReturnType<typeof usePlaceBrowse>
   children: ReactNode
   choose?: (location: PlaceLocation) => void
@@ -87,7 +88,7 @@ export function PlaceBrowse({
               <article className="demo-place-card place-map-detail" aria-label="地圖景點詳情">
                 <p className="demo-place-category"><PlaceCategoryLabel category={selected.category} /></p>
                 <h3>{selected.name}</h3>
-                <PlaceFacts place={selected} />
+                <PlaceFacts place={selected} destination={destination} />
               </article>
             )}
           </section>

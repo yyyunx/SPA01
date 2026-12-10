@@ -53,6 +53,7 @@ function listenLayout(listener: () => void) {
 
 interface ItineraryPanelProps {
   tripId: string
+  destination: string
   viewerId: string
   day: number
   dateLabel: string
@@ -65,6 +66,7 @@ interface ItineraryPanelProps {
 
 export function ItineraryPanel({
   tripId,
+  destination,
   viewerId,
   day,
   dateLabel,
@@ -517,7 +519,7 @@ export function ItineraryPanel({
                           ) : (
                             <p>位置待補</p>
                           )}
-                          <PlaceDirections place={stops[index].place} />
+                          <PlaceDirections place={stops[index].place} destination={destination} />
                           {row && (
                             <p>
                               {travelLegLabel(row.transit)}
@@ -647,6 +649,7 @@ export function ItineraryPanel({
             </div>
             {stops.length > 0 && (
               <ItineraryMapPanel
+                destination={destination}
                 stops={stops}
                 selection={selection}
                 load={!compact || mapOpened}

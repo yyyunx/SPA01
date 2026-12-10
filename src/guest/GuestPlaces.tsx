@@ -97,7 +97,7 @@ export function GuestPlaces({
           景點輸入已有新版，草稿仍保留；請取消後重新核對。
         </p>
       )}
-      <PlaceBrowse places={visible} browse={browse} picking={picking && Boolean(editing)}
+      <PlaceBrowse places={visible} destination={trip.settings.destination} browse={browse} picking={picking && Boolean(editing)}
         draftLocation={draftLocation} choose={(point) => {
           if (!editing) return
           setEditing({ ...editing, draft: {
@@ -150,7 +150,7 @@ export function GuestPlaces({
                 {place.mustVisit && ' · 必去'}
               </p>
               <h3>{place.name}</h3>
-              <PlaceFacts place={place} />
+              <PlaceFacts place={place} destination={trip.settings.destination} />
               {place.location && (
                 <button type="button" className="text-button"
                   onClick={() => { setPicking(false); browse.locate(place.id) }}>地圖定位</button>

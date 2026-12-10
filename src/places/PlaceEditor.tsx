@@ -273,6 +273,7 @@ export function PlaceEditor({
             {pickOnMap && <button className="button button-outlined" type="button"
               onClick={pickOnMap}>在地圖選擇位置</button>}
             {field('mapsUrl', 'Google Maps 連結（選填）', { maxLength: 1024 })}
+            <small className="place-muted">可貼上從 Google Maps 景點資訊複製的分享連結。</small>
             {field('sourceUrl', '來源連結（選填）', { maxLength: 1024 })}
           </details>
           <details className="places-hours">

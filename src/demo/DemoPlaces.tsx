@@ -30,7 +30,7 @@ export function DemoPlaces({
     <section aria-label="示範景點收藏">
       <h2>把想去的地方放在一起</h2>
       <p>名稱與座標沿用臺南市政府景點資料；示範停留時間為虛構設定，營業時間待確認。</p>
-      <PlaceBrowse places={visible} browse={browse}>
+      <PlaceBrowse places={visible} destination="台南" browse={browse}>
       <label className="form-field demo-search">
         搜尋示範景點
         <input
@@ -91,7 +91,7 @@ export function DemoPlaces({
                   {place.mustVisit && ' · 必去'}
                 </p>
                 <h3>{place.name}</h3>
-                <PlaceFacts place={place} />
+                <PlaceFacts place={place} destination="台南" />
                 <div>
                   {place.location && <button type="button" className="text-button"
                     onClick={() => browse.locate(place.id)}>地圖定位</button>}

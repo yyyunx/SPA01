@@ -14,21 +14,28 @@ export function PlaceCategoryLabel({ category }: { category: PlaceCategory }) {
   return <span className="place-category-label"><Icon size={15} aria-hidden="true" /> {placeCategories[category]}</span>
 }
 
-export function PlaceDirections({ place }: { place: Parameters<typeof placeMapSearch>[0] }) {
-  const link = placeMapSearch(place)
+export function PlaceDirections({ place, destination }: {
+  place: Parameters<typeof placeMapSearch>[0]
+  destination: string
+}) {
+  const link = placeMapSearch(place, destination)
   return (
     <div className="place-links">
-      {link.kind === 'search' && <small>找不到已確認的景點連結</small>}
-      <a className="context-link" href={link.url} target="_blank" rel="noreferrer">
-        <ExternalLink size={14} aria-hidden="true" />{' '}
-        {link.kind === 'provided' ? '開啟 Google Maps 連結' :
-          link.kind === 'coordinates' ? '在 Google Maps 開啟座標' : '在 Google Maps 搜尋'}
-      </a>
+      {link.kind !== 'details' && <small>找不到已確認的景點連結</small>}
+      {link.kind !== 'unconfirmed' && (
+        <a className="context-link" href={link.url} target="_blank" rel="noreferrer">
+          <ExternalLink size={14} aria-hidden="true" />{' '}
+          {link.kind === 'details' ? 'Google Maps 查看景點' : '在 Google Maps 搜尋'}
+        </a>
+      )}
+      {link.coordinates && (
+        <small><a href={link.coordinates} target="_blank" rel="noreferrer">座標定位（備援）</a></small>
+      )}
     </div>
   )
 }
 
-export function PlaceFacts({ place }: { place: PlaceValues }) {
+export function PlaceFacts({ place, destination }: { place: PlaceValues; destination: string }) {
   const source = placeSourceLink(place.sourceUrl)
   const knownHours = weekdayKeys.filter((day) => place.hours[day] !== null)
   return (
@@ -48,7 +55,7 @@ export function PlaceFacts({ place }: { place: PlaceValues }) {
           </dl>
         </details>
       )}
-      <PlaceDirections place={place} />
+      <PlaceDirections place={place} destination={destination} />
       {source && <a className="context-link" href={source} target="_blank" rel="noreferrer">景點來源</a>}
     </>
   )

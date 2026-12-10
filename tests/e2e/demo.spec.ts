@@ -38,6 +38,11 @@ test('首頁一鍵進入清楚標示的本機虛構示範，可投票且重新�
   const castle = page
     .getByRole('listitem')
     .filter({ has: page.getByRole('heading', { name: '安平古堡', exact: true }) })
+  const castleSearch = new URL('https://www.google.com/maps/search/?api=1')
+  castleSearch.searchParams.set('query', '安平古堡,台南')
+  await expect(castle.getByRole('link', { name: '在 Google Maps 搜尋' }))
+    .toHaveAttribute('href', castleSearch.href)
+  await expect(castle.getByRole('link', { name: '座標定位（備援）' })).toBeVisible()
   await expect(castle.getByText('2 票', { exact: true })).toBeVisible()
   await castle.getByRole('button', { name: '撤回投票', exact: true }).click()
   await expect(castle.getByText('1 票', { exact: true })).toBeVisible()
