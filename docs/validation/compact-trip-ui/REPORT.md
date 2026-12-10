@@ -26,3 +26,9 @@ Chromium 走查使用 390、768、1440 CSS px。各模式無整頁水平溢出�
 | 1440 px | [前](evidence/before-1440-home.jpg) · [後](evidence/after-1440-home.jpg) | [前](evidence/before-1440-demo.jpg) · [後](evidence/after-1440-demo.jpg) | [前](evidence/before-1440-guest.jpg) · [後](evidence/after-1440-guest.jpg) | [前](evidence/before-1440-private.jpg) · [後](evidence/after-1440-private.jpg) |
 
 [桌面開啟地圖後的雙欄畫面](evidence/after-1440-demo-map.jpg)
+
+## 2026-12-11 發布
+
+GitHub Actions 通過型別、Lint、120 個單元測試、78 個 Firestore Rules 測試、124 個 Chromium 案例、69 個 Firefox／WebKit 案例、4 個 PWA 案例與正式建置。CI 的 2 個外部地圖案例依既有設定跳過，另以實際底圖操作補足本次畫面走查。 [GitHub Actions](https://github.com/yyyunx/SPA01/actions/runs/48634322421)
+
+發布程式版本 `0c69b9c4fa045339eaba81a69a45ba4167ffe6a1`。QA 與正式環境均驗證首頁入口、示範說明、地圖入口、排程、登入入口及 PWA 離線邊界。Firebase 維持 Spark，發布範圍為 Hosting。 [部署版本、前版及煙霧測試](evidence/hosting.json)

@@ -1,0 +1,44 @@
+[
+  {
+    "target": "qa",
+    "previousHostingVersion": "97eafb1ff5e57988",
+    "hostingVersion": "8660e53e1575711a",
+    "smoke": {
+      "origin": "https://tripsync-qa-20261202.web.app",
+      "hashes": {
+        "index.html": "a3124e43d600c67b40624ce073ae7c9dd5dc60f434b8792256a9121aa3a66276",
+        "sw.js": "ff4ef6f95f050611ddb314b431d09f2a9e494a1f1871c64951de67faf623c102",
+        "manifest.webmanifest": "4f6a098e6175a3099e50146a22f0428aafae612d7d8ccccbac9ebe62ec7e3069",
+        "icons/icon-maskable-512.png": "6d7f82afd221d811a8984330496aa829b02a6ca52aa241e9bf6a927732ec2900",
+        "kaohsiung-sizihwan.webp": "4902e35dd0a55f8574e4452df3b54116534e898dd45bd979ca011062cc049116"
+      },
+      "installabilityErrors": 0,
+      "serviceWorkerActive": true,
+      "offlineDemo": true,
+      "offlineGuest": true,
+      "offlinePrivateBlocked": true,
+      "onlineLoginGuard": true
+    }
+  },
+  {
+    "target": "prod",
+    "previousHostingVersion": "2d4f9e20075fd268",
+    "hostingVersion": "ead791e286e23c71",
+    "smoke": {
+      "origin": "https://spa01-4f7cbdfb02.web.app",
+      "hashes": {
+        "index.html": "b6243101bc4514304435603e940050363fee7b2e39a1eee6a378bd9d1f49335e",
+        "sw.js": "62ffdcf020e38514b13c218b54a5fff9fe689ae4a79ca91dc600d6aac4ef60b2",
+        "manifest.webmanifest": "4f6a098e6175a3099e50146a22f0428aafae612d7d8ccccbac9ebe62ec7e3069",
+        "icons/icon-maskable-512.png": "6d7f82afd221d811a8984330496aa829b02a6ca52aa241e9bf6a927732ec2900",
+        "kaohsiung-sizihwan.webp": "4902e35dd0a55f8574e4452df3b54116534e898dd45bd979ca011062cc049116"
+      },
+      "installabilityErrors": 0,
+      "serviceWorkerActive": true,
+      "offlineDemo": true,
+      "offlineGuest": true,
+      "offlinePrivateBlocked": true,
+      "onlineLoginGuard": true
+    }
+  }
+]
