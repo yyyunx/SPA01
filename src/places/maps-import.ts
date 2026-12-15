@@ -1,12 +1,5 @@
 import type { PlaceImportFields } from './place-import'
-
-const mapHosts = new Set([
-  'www.google.com',
-  'google.com',
-  'maps.google.com',
-  'www.google.com.tw',
-  'google.com.tw',
-])
+import { googleMapsLink } from './place-links'
 const decimal = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/u
 
 export function readMapsLink(source: string): {
@@ -25,13 +18,7 @@ export function readMapsLink(source: string): {
   const short =
     url.hostname === 'maps.app.goo.gl' ||
     (url.hostname === 'goo.gl' && url.pathname.startsWith('/maps/'))
-  if (
-    url.protocol !== 'https:' ||
-    url.username ||
-    url.password ||
-    url.port ||
-    (!short && !mapHosts.has(url.hostname))
-  )
+  if (!googleMapsLink(text))
     throw new Error('請使用不含帳密的 HTTPS Google Maps 連結。')
   const fields: Partial<PlaceImportFields> = { sourceUrl: text }
   if (

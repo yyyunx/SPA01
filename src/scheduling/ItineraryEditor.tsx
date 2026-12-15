@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getTripFirestore } from '../lib/firestore'
 import { listenPlaces } from '../places/place-store'
 import type { Place } from '../places/place-store'
-import { scheduledWeekday } from './day-store'
+import { visitPlaceDetails } from './place-visit'
 import { destinationId, originId } from './manual-day'
 import type { DayDraft, DayItem, ItineraryPoint } from './manual-day'
 
@@ -80,7 +80,6 @@ export function ItineraryEditorFields({
   const [fixedAt, setFixedAt] = useState('09:00')
   const [fixedDuration, setFixedDuration] = useState('30')
   const [fixedPlace, setFixedPlace] = useState('')
-  const weekday = scheduledWeekday(day)
 
   function addItem(item: Omit<DayItem, 'id'>) {
     change({ ...draft, items: [...draft.items, { ...item, id: crypto.randomUUID() }] })
@@ -92,11 +91,9 @@ export function ItineraryEditorFields({
     addItem({
       placeId: place.id,
       kind: 'visit',
-      name: place.name,
-      location: place.location,
+      ...visitPlaceDetails(place, day),
       minutes: place.stayMinutes,
       start: null,
-      opening: place.hours[weekday],
     })
     setPlaceId('')
   }

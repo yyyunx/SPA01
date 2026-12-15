@@ -187,6 +187,20 @@
   margin: 0;
   padding: clamp(0.95rem, 2vw, 1.25rem);
 }
+.place-editor-card {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid #dce8e4;
+  border-radius: 0.8rem;
+  background: #f6faf8;
+  padding: 0.8rem 1rem;
+  overflow-wrap: anywhere;
+}
+.place-hour-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.35rem 0.75rem;
+}
 .places-hours {
   border-top: 1px solid #dce8e4;
   padding-top: 0.75rem;
@@ -291,6 +305,7 @@
 .places-editor .trip-form-fields {
   gap: 0.7rem;
 }
+.places-editor h1,
 .places-editor h3 {
   margin: 0 0 0.65rem;
   font-size: 1.2rem;

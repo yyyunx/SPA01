@@ -70,7 +70,7 @@ export function useTripDays(db: Firestore, tripId: string, timeZone: string) {
     })
   }
 
-  function open(day: number, keepDraft = false) {
+  function open(day: number, keepDraft = false, refreshPlaces?: (draft: DayDraft) => DayDraft) {
     if (!saved || invalidDays.has(day)) return
     const existing = saved.get(day)
     const base = existing?.draft ?? newDay()
@@ -84,6 +84,7 @@ export function useTripDays(db: Firestore, tripId: string, timeZone: string) {
         baseRevision: existing?.revision ?? 0,
         base,
         ...reconciled,
+        draft: refreshPlaces?.(reconciled.draft) ?? reconciled.draft,
         error: '',
         stale: false,
       }

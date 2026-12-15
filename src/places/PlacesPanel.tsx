@@ -2,12 +2,12 @@ import { Bookmark, Heart, LocateFixed, MapPin, Plus, Search } from 'lucide-react
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { getTripFirestore } from '../lib/firestore'
 import { demoPlaceSource, searchDemoPlaces } from './demo-places'
-import { draftPlace, PlaceEditor, placeValues } from './PlaceEditor'
-import type { PlaceDraft } from './PlaceEditor'
+import { PlaceEditor } from './PlaceEditor'
+import { draftLocation, draftPlace, movePlaceDraft, placeValues } from './place-draft'
+import type { PlaceDraft } from './place-draft'
 import {
   duplicatePlaces,
   normalizePlaceName,
-  parsePlaceCoordinates,
   placeCategories,
 } from './place'
 import type { PlaceCategory, PlaceLocation } from './place'
@@ -24,7 +24,6 @@ interface EditState {
   id: string
   draft: PlaceDraft
   previous?: Place
-  location: PlaceLocation | null
 }
 
 export default function PlacesPanel({
@@ -107,7 +106,6 @@ export default function PlacesPanel({
       id: previous?.id ?? nextPlaceId(db, tripId),
       previous,
       draft: draftPlace({ ...value, location }),
-      location,
     })
     setDuplicates([])
     setError('')
@@ -121,8 +119,7 @@ export default function PlacesPanel({
     if (!canWrite || busy || !editing) return
     setEditing({
       ...editing,
-      location: point,
-      draft: { ...editing.draft, latitude: String(point.lat), longitude: String(point.lng) },
+      draft: movePlaceDraft(editing.draft, point),
     })
     setDuplicates([])
     setPicking(false)
@@ -233,7 +230,7 @@ export default function PlacesPanel({
         </div>
       )}
       <PlaceBrowse places={filtered ?? []} destination={destination} browse={browse} picking={Boolean(editing) && picking}
-        draftLocation={editing?.location} choose={selectPoint}>
+        draftLocation={editing ? draftLocation(editing.draft) : null} choose={selectPoint}>
           {error && (
             <p className="notice notice-error" role="alert">{error}</p>
           )}
@@ -250,13 +247,7 @@ export default function PlacesPanel({
               pickOnMap={() => { setPicking(true); browse.setView('map') }}
               save={() => void save()}
               update={(draft) => {
-                let location = editing.location
-                try {
-                  location = parsePlaceCoordinates(draft.latitude, draft.longitude)
-                } catch {
-                  /* 座標格式尚未完整時保留上一個位置。 */
-                }
-                setEditing({ ...editing, draft, location })
+                setEditing({ ...editing, draft })
                 setDuplicates([])
                 setError('')
               }}

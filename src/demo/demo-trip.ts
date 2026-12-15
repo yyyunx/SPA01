@@ -3,7 +3,7 @@ import type { ExpenseRecord } from '../finance/expense'
 import { summarizeExpenses } from '../finance/settlement'
 import type { SettlementPayment } from '../finance/settlement'
 import type { PlaceValues } from '../places/place'
-import { weekdayKeys } from '../places/place'
+import { visitPlaceDetails } from '../scheduling/place-visit'
 import type { PlaceVote } from '../places/vote-store'
 import type { ScheduleCandidate } from '../scheduling/greedy-schedule'
 import type { DayDraft, DayItem } from '../scheduling/manual-day'
@@ -43,12 +43,10 @@ function visit(place: DemoPlace, day: number): DayItem {
   return {
     id: `demo-visit-${day}-${place.id}`,
     placeId: place.id,
-    name: place.name,
+    ...visitPlaceDetails(place, demoDates[day]),
     kind: 'visit',
     start: null,
     minutes: place.stayMinutes,
-    location: place.location,
-    opening: place.hours[weekdayKeys[(new Date(demoDates[day] * 86400000).getUTCDay() + 6) % 7]],
   }
 }
 export function createDemoTrip(): DemoTrip {

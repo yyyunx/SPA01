@@ -7,9 +7,13 @@ import { compareFairSchedules } from './compare-schedules'
 import { ItineraryEditorFields, formatMinute, parseMinute } from './ItineraryEditor'
 import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
 import { PlaceDirections } from '../places/PlaceFacts'
+import { VisitHoursNotice } from '../places/GooglePlaceHours'
+import { GoogleTravelPanel } from './GoogleTravelPanel'
+import type { RainPreview, TravelPreview } from './google-travel-preview'
+import { projectDayPlaces } from './place-visit'
 import { scheduleIssueText } from './itinerary-copy'
 import { evaluateDay } from './manual-day'
-import type { DayDraft } from './manual-day'
+import type { DayDraft, DayEvaluation, ScheduleRow } from './manual-day'
 import { ScheduleComparison } from './ScheduleComparison'
 import { SmartScheduleSummary } from './SmartScheduleSummary'
 import type {
@@ -47,6 +51,7 @@ export function LocalSchedule({
   destination,
   rescue,
   dayTitles,
+  previewScenario,
 }: {
   revision: number
   inputs: readonly LocalScheduleInput[]
@@ -57,7 +62,8 @@ export function LocalSchedule({
   scope: '示範' | '本機'
   destination: string
   dayTitles?: readonly string[]
-  rescue?: (index: number, dismiss: () => void) => ReactNode
+  previewScenario?: (draft: DayDraft) => TravelPreview
+  rescue?: (index: number, dismiss: () => void, rain?: RainPreview) => ReactNode
   persistDay: (index: number, draft: DayDraft, expectedRevision: number) => Promise<boolean>
 }) {
   const [day, setDay] = useState(0)
@@ -67,6 +73,8 @@ export function LocalSchedule({
   const [selection, setSelection] = useState<PlaceRouteSelection | null>(null)
   const [error, setError] = useState('')
   const [rescuing, setRescuing] = useState(false)
+  const [rainPreview, setRainPreview] = useState<RainPreview>()
+  const [routePreview, setRoutePreview] = useState<{ key: string; evaluation: DayEvaluation }>()
   const [choice, setChoice] = useState<{ key: string; ids: Set<string> } | null>(null)
   const input = inputs[day]
   const choiceKey = JSON.stringify([
@@ -77,11 +85,17 @@ export function LocalSchedule({
     choice?.key === choiceKey
       ? choice.ids
       : new Set(input.candidates.slice(0, 20).map(({ item }) => item.id))
-  const saved = input.original
+  const projection = projectDayPlaces(input.original, input.date.day, (id) => places.find((place) => place.id === id))
+  const saved = projection.draft
+  const routeKey = `${revision}:${input.date.day}`
+  const liveRows = routePreview?.key === routeKey && !editing && !rescuing
+    ? new Map(routePreview.evaluation.rows.map((row) => [row.id, row])) : null
   useWarnUnsavedChanges(editing !== null && !sameScheduleValue(editing.draft, saved))
   const protectedIds = rescuePrefixIds(saved)
   for (const item of saved.items) if (item.completed) protectedIds.add(item.id)
   const evaluation = evaluateDay(editing?.draft ?? saved)
+  const rows = new Map(evaluation.rows.map((row) => [row.itemId, row]))
+  const closedStops = new Set(evaluation.issues.filter(({ code }) => code === 'closed').map(({ itemId }) => itemId))
   const stale = editing?.revision !== undefined && editing.revision !== revision
   const expired =
     proposal !== null && (proposal.revision !== revision || proposal.viewerId !== member)
@@ -93,6 +107,17 @@ export function LocalSchedule({
       row?.scrollIntoView({ block: 'nearest', behavior: 'auto' })
     }
   }, [selection])
+
+  function visitHoursNotice(row?: ScheduleRow) {
+    if (!row || !row.placeId || row.kind !== 'visit' || row.completed) return null
+    const place = places.find(({ id }) => id === row.placeId)
+    if (!place) return null
+    const live = liveRows?.get(row.id)
+    const starts = live ? Math.max(live.starts, live.arrives) : row.starts
+    return <VisitHoursNotice place={place} day={input.date.day} starts={row.starts} ends={row.ends}
+      liveStarts={starts !== row.starts ? starts : undefined}
+      fallback={row.opening} alreadyFlagged={Boolean(editing) && starts === row.starts && closedStops.has(row.itemId)} />
+  }
 
   function generate() {
     setError('')
@@ -159,6 +184,7 @@ export function LocalSchedule({
               setDay(index)
               setProposal(null)
               setSelection(null)
+              setRoutePreview(undefined)
             }}
           >
             {tripDates(entry.date.day, entry.date.day)[0].label}
@@ -221,6 +247,8 @@ export function LocalSchedule({
                 disabled={busy}
                 onClick={() => {
                   setProposal(null)
+                  setRainPreview(undefined)
+                  setRoutePreview(undefined)
                   setRescuing(true)
                 }}
               >
@@ -233,6 +261,7 @@ export function LocalSchedule({
               disabled={busy}
               onClick={() => {
                 setProposal(null)
+                setRoutePreview(undefined)
                 setEditing({ revision: revision, draft: structuredClone(saved) })
               }}
             >
@@ -241,11 +270,26 @@ export function LocalSchedule({
           </div>
         )}
       </div>
-      {rescuing && rescue?.(day, () => setRescuing(false))}
+      {rescuing && rescue?.(day, () => setRescuing(false), rainPreview)}
+      {!rescuing && !editing && (
+        <GoogleTravelPanel key={routeKey} draft={saved} places={places}
+          day={input.date.day} timeZone={input.date.timeZone}
+          scenario={previewScenario ? () => previewScenario(saved) : undefined}
+          onEvaluation={(result) => setRoutePreview(result ? { key: routeKey, evaluation: result } : undefined)}
+          onRain={rescue ? (rain) => {
+            setProposal(null)
+            setRoutePreview(undefined)
+            setRainPreview(rain)
+            setRescuing(true)
+          } : undefined} />
+      )}
       {error && (
         <p className="notice notice-error" role="alert">
           {error}
         </p>
+      )}
+      {!editing && !rescuing && projection.changed.length > 0 && (
+        <p className="notice" role="status">景點資料已更新，請核對這天的停留時間與路段。</p>
       )}
       {editing && (
         <>
@@ -270,6 +314,7 @@ export function LocalSchedule({
             {editing.draft.items.map((item, index) => (
               <li key={item.id}>
                 <strong>{item.name}</strong>
+                {visitHoursNotice(rows.get(item.id))}
                 <label className="form-field">
                   {item.name}的開始時間
                   <input
@@ -468,10 +513,11 @@ export function LocalSchedule({
                     <PlaceDirections
                       destination={destination}
                       place={itineraryPlace(
-                        saved.items[index],
-                        places.find(({ id }) => id === saved.items[index].placeId),
+                        row,
+                        places.find(({ id }) => id === row.placeId),
                       )}
                     />
+                    {visitHoursNotice(row)}
                     <button
                       type="button"
                       className="text-button"

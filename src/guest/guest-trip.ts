@@ -1,6 +1,7 @@
-import { placeCategories, weekdayKeys } from '../places/place'
+import { placeCategories } from '../places/place'
+import { visitPlaceDetails } from '../scheduling/place-visit'
 import type { PlaceValues } from '../places/place'
-import { draftPlace, placeValues } from '../places/PlaceEditor'
+import { draftPlace, placeValues } from '../places/place-draft'
 import type { PlaceVote } from '../places/vote-store'
 import type { DayDraft } from '../scheduling/manual-day'
 import { sameScheduleValue } from '../scheduling/rebase-day'
@@ -94,16 +95,22 @@ function nextRevision(trip: GuestTrip) {
   return trip.revision + 1
 }
 
-export function upsertGuestPlace(trip: GuestTrip, id: string, value: PlaceValues): GuestTrip {
+export function upsertGuestPlace(
+  trip: GuestTrip,
+  id: string,
+  value: PlaceValues,
+  options?: { mustVisit: boolean; preferred: boolean },
+): GuestTrip {
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/u.test(id)) throw new Error('景點識別格式有誤。')
   if (!Object.hasOwn(placeCategories, value.category)) throw new Error('請選擇有效的景點分類。')
   const checked = placeValues(draftPlace(value))
   const existing = trip.places.find((place) => place.id === id)
   if (!existing && trip.places.length >= 60) throw new Error('本機旅程最多收藏 60 個景點。')
-  const place: GuestPlace = { ...checked, id, mustVisit: existing?.mustVisit ?? false }
+  const place: GuestPlace = { ...checked, id, mustVisit: options?.mustVisit ?? existing?.mustVisit ?? false }
   return {
     ...trip,
     revision: nextRevision(trip),
+    votes: options ? guestVotes(trip, id, options.preferred) : trip.votes,
     places: existing
       ? trip.places.map((current) => (current.id === id ? place : current))
       : [...trip.places, place],
@@ -113,9 +120,13 @@ export function upsertGuestPlace(trip: GuestTrip, id: string, value: PlaceValues
 export function setGuestVote(trip: GuestTrip, placeId: string, selected: boolean): GuestTrip {
   if (typeof selected !== 'boolean' || !trip.places.some(({ id }) => id === placeId))
     throw new Error('請選擇本機旅程中的景點。')
+  return { ...trip, revision: nextRevision(trip), votes: guestVotes(trip, placeId, selected) }
+}
+
+function guestVotes(trip: GuestTrip, placeId: string, selected: boolean) {
   const votes = trip.votes.filter((vote) => vote.placeId !== placeId)
   if (selected) votes.push({ voterId: guestPreferenceOwner, placeId })
-  return { ...trip, revision: nextRevision(trip), votes }
+  return votes
 }
 
 export function guestScheduleInput(trip: GuestTrip, day: number) {
@@ -127,7 +138,6 @@ export function guestScheduleInput(trip: GuestTrip, day: number) {
     (item) => item.kind === 'fixed' || item.completed || prefix.has(item.id),
   )
   const locked = new Set(anchors.flatMap(({ placeId }) => placeId ?? []))
-  const weekday = weekdayKeys[(new Date(day * 86400000).getUTCDay() + 6) % 7]
   const relocated = new Set<string>()
   const candidates: ScheduleCandidate[] = trip.places
     .filter(({ id }) => !locked.has(id))
@@ -142,11 +152,9 @@ export function guestScheduleInput(trip: GuestTrip, day: number) {
           id: previous?.id ?? `guest-${day}-${place.id}`,
           placeId: place.id,
           kind: 'visit',
-          name: place.name,
-          location: place.location,
+          ...visitPlaceDetails(place, day),
           minutes: previous?.minutes ?? place.stayMinutes,
           start: null,
-          opening: place.hours[weekday],
           ...(previous?.routeRevision === undefined
             ? {}
             : { routeRevision: previous.routeRevision }),

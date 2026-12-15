@@ -18,6 +18,7 @@ export interface DayItem extends ItineraryPoint {
   minutes: number
   start: number | null
   opening: OpeningDay
+  notBefore?: number
 }
 
 export interface TravelOverride {
@@ -57,7 +58,7 @@ const minutesInDay = 1440
 export type TravelLeg = {
   minutes: number | null
   meters: number | null
-  source: 'estimate' | 'override' | 'missing' | 'omitted'
+  source: 'estimate' | 'override' | 'missing' | 'omitted' | 'google'
 }
 
 export type DayTravel = (
@@ -135,9 +136,11 @@ function isMinute(value: number) {
 }
 
 function openingStart(item: DayItem, earliest: number) {
-  if (!item.opening) return earliest
+  const restriction = item.notBefore ?? 0
+  if (item.start !== null && item.start < restriction) return null
+  if (!item.opening) return Math.max(earliest, restriction)
   for (const [from, to] of item.opening) {
-    const start = item.start ?? Math.max(earliest, from)
+    const start = item.start ?? Math.max(earliest, from, restriction)
     if (start >= from && start + item.minutes <= to) return start
   }
   return null

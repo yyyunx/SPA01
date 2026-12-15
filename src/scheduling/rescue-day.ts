@@ -37,10 +37,11 @@ export function composeRescueDay(
       : {}),
     items: [
       ...result.prefix,
-      ...result.plan.draft.items.map((item) => ({
-        ...item,
-        start: rows.get(item.id)!.starts,
-      })),
+      ...result.plan.draft.items.map((item) => {
+        const scheduled = { ...item, start: rows.get(item.id)!.starts }
+        delete scheduled.notBefore
+        return scheduled
+      }),
     ],
   }
 }

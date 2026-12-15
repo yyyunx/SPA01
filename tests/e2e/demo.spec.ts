@@ -53,7 +53,7 @@ test('首頁一鍵進入清楚標示的本機虛構示範，可投票且重新�
     'href',
     lighthouseSearch.href,
   )
-  await expect(lighthouse.getByRole('link', { name: '座標定位（備援）' })).toBeVisible()
+  await expect(lighthouse.getByRole('link', { name: /Google Maps/u })).toHaveCount(1)
   await expect(lighthouse.getByRole('link', { name: '景點來源' })).toHaveAttribute(
     'href',
     'https://khh.travel/zh-tw/attractions/detail/119/',

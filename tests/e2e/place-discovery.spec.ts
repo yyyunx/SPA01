@@ -11,11 +11,11 @@ async function createGuest(page: Page, destination: string) {
 }
 
 async function search(page: Page, name: string) {
-  await page.getByLabel('景點名稱', { exact: true }).fill(name)
+  await page.getByLabel('搜尋景點名稱、地址或 Google Maps 連結', { exact: true }).fill(name)
   await page.getByRole('button', { name: '搜尋', exact: true }).click()
 }
 
-test('高雄景點核對後帶入，清單與地圖詳情可查連結，重新整理保留', async ({ page }, info) => {
+test('高雄景點核對後帶入，清單可查連結並開啟獨立編輯頁', async ({ page }, info) => {
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await createGuest(page, '高雄')
   const add = page.getByRole('button', { name: '新增景點', exact: true })
@@ -25,7 +25,7 @@ test('高雄景點核對後帶入，清單與地圖詳情可查連結，重新�
 
   for (const [query, result, address] of [
     ['蓮池潭', '蓮池潭風景區', '高雄市左營區蓮潭路'],
-    ['駁二藝術特區', '駁二藝術特區', '高雄市鹽埕區大勇路1號'],
+    ['高雄市鹽埕區大勇路1號', '駁二藝術特區', '高雄市鹽埕區大勇路1號'],
   ]) {
     await add.click()
     await search(page, query)
@@ -44,7 +44,7 @@ test('高雄景點核對後帶入，清單與地圖詳情可查連結，重新�
     await expect(map.getByText('底圖暫時無法顯示', { exact: false })).toBeVisible()
     if (await listSwitch.isVisible()) await listSwitch.click()
     await candidate.getByRole('button', { name: '使用此景點' }).click()
-    await expect(page.getByLabel('地址（選填）', { exact: true })).toHaveValue(address)
+    await expect(page.getByRole('article', { name: '景點確認' })).toContainText(address)
     await save.click()
     const card = collection.getByRole('listitem').filter({ hasText: result })
     await expect(card).toContainText('營業時間待確認')
@@ -53,18 +53,21 @@ test('高雄景點核對後帶入，清單與地圖詳情可查連結，重新�
     maps.searchParams.set('query', [result, address].join(','))
     await expect(card.getByRole('link', { name: '在 Google Maps 搜尋' }))
       .toHaveAttribute('href', maps.href)
-    await expect(card.getByRole('link', { name: '座標定位（備援）' })).toBeVisible()
-    await card.getByRole('button', { name: '地圖定位', exact: true }).click()
-    const detail = page.getByRole('article', { name: '地圖景點詳情' })
-    await expect(detail).toContainText(address)
-    await expect(detail.getByRole('link', { name: '在 Google Maps 搜尋' }))
-      .toHaveAttribute('href', maps.href)
-    if (await listSwitch.isVisible()) {
-      await expect(collection).toBeHidden()
-      await listSwitch.click()
-    } else {
-      await expect(collection).toBeVisible()
-    }
+    await expect(card.getByRole('link', { name: /Google Maps/u })).toHaveCount(1)
+    await expect(card.getByRole('button')).toHaveCount(0)
+    await card.getByRole('link', { name: '編輯景點' }).click()
+    await expect(page).toHaveURL(/\/guest\/places\/[^/]+\/edit$/u)
+    await expect(collection).toBeHidden()
+    await expect(page.getByRole('article', { name: '景點確認' })).toContainText(address)
+    await page.reload()
+    await expect(page.getByRole('article', { name: '景點確認' })).toContainText(result)
+    await page.getByRole('checkbox', { name: '設為必去', exact: true }).check()
+    await save.click()
+    await expect(card).toContainText('必去')
+    await card.getByRole('link', { name: '編輯景點' }).click()
+    await page.getByRole('checkbox', { name: '設為必去', exact: true }).uncheck()
+    await page.getByRole('button', { name: '取消', exact: true }).click()
+    await expect(card).toContainText('必去')
   }
   await expect(page.getByText('已儲存於此分頁。')).toBeVisible()
   await page.reload()
@@ -93,10 +96,10 @@ test('同名候選分開展示，無結果或索引中斷可以保留草稿手�
   await expect(page.getByRole('link', { name: '在 OpenStreetMap 搜尋' }))
     .toHaveAttribute('href', /^https:\/\/www\.openstreetmap\.org\/search\?query=/u)
   await page.getByRole('button', { name: '手動填寫' }).click()
-  await page.getByLabel('地址（選填）', { exact: true }).fill('僅測試文字地址')
+  await page.getByLabel('地址', { exact: true }).fill('僅測試文字地址')
   await page.getByRole('button', { name: '儲存景點', exact: true }).click()
   const card = collection.getByRole('listitem').filter({ hasText: '此景點不存在QZ918' })
-  await expect(card).toContainText('找不到已確認的景點連結')
+  await expect(card).toContainText('待定位')
   await expect(card.getByRole('link', { name: '在 Google Maps 搜尋', exact: true })).toBeVisible()
   await expect(card.getByRole('button', { name: '地圖定位', exact: true })).toHaveCount(0)
   await page.route('**/place-catalog-v1.json', (route) => route.abort())
@@ -107,4 +110,41 @@ test('同名候選分開展示，無結果或索引中斷可以保留草稿手�
   await expect(page.getByLabel('景點名稱', { exact: true })).toHaveValue('新建手動收藏')
   await page.getByRole('button', { name: '儲存景點', exact: true }).click()
   await expect(collection.getByRole('listitem')).toHaveCount(2)
+})
+
+test('分享連結從確認卡儲存，若重新定位可核對原連結，行程即時採用新資料', async ({ page }) => {
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
+  await createGuest(page, '高雄')
+  await page.getByRole('button', { name: '新增景點', exact: true }).click()
+  const input = page.getByLabel('搜尋景點名稱、地址或 Google Maps 連結', { exact: true })
+  await input.fill('自己的集合點')
+  await search(page, 'https://maps.app.goo.gl/example')
+  const card = page.getByRole('article', { name: '景點確認' })
+  await expect(card).toContainText('自己的集合點')
+  await expect(card.getByRole('link', { name: '在 Google Maps 查看' })).toHaveAttribute('href', 'https://maps.app.goo.gl/example')
+  await page.getByRole('button', { name: '儲存景點', exact: true }).click()
+  await page.getByRole('button', { name: '每日行程', exact: true }).click()
+  await page.getByRole('button', { name: '編輯本機行程', exact: true }).click()
+  await page.getByLabel('選擇收藏景點').selectOption({ label: '自己的集合點' })
+  await page.getByRole('button', { name: '加入時間軸', exact: true }).click()
+  await page.getByRole('button', { name: '儲存本機行程', exact: true }).click()
+  await page.getByRole('button', { name: '景點收藏', exact: true }).click()
+  await page.getByRole('link', { name: '編輯景點', exact: true }).click()
+  await page.getByText('修正景點位置與資訊', { exact: true }).click()
+  await page.getByLabel('景點名稱', { exact: true }).fill('更新後集合點')
+  await page.getByText('手動輸入座標', { exact: true }).click()
+  await page.getByLabel('緯度', { exact: true }).fill('22.67')
+  await page.getByLabel('經度', { exact: true }).fill('120.3')
+  await page.getByRole('button', { name: '套用座標', exact: true }).click()
+  await expect(page.getByRole('button', { name: '儲存景點', exact: true })).toBeDisabled()
+  await expect(page.getByRole('link', { name: '核對原景點連結' })).toHaveAttribute('href', 'https://maps.app.goo.gl/example')
+  await page.getByRole('button', { name: '仍是同一景點，沿用連結' }).click()
+  await page.getByText('營業時間與可造訪時段', { exact: true }).click()
+  await page.getByLabel('星期五', { exact: true }).fill('休息')
+  await page.getByRole('button', { name: '儲存景點', exact: true }).click()
+  await page.getByRole('button', { name: '每日行程', exact: true }).click()
+  const timeline = page.getByRole('list', { name: '本機當日時間軸' })
+  await expect(timeline).toContainText('更新後集合點')
+  await expect(timeline).toContainText('當天休息。')
+  await expect(timeline.getByRole('link', { name: '在 Google Maps 查看' })).toHaveAttribute('href', 'https://maps.app.goo.gl/example')
 })

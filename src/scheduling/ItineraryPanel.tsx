@@ -13,12 +13,15 @@ import {
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { PlaceRouteSelection } from '../places/place-route'
 import { PlaceDirections } from '../places/PlaceFacts'
+import { VisitHoursNotice } from '../places/GooglePlaceHours'
+import { GoogleTravelPanel } from './GoogleTravelPanel'
 import { listenPlaces } from '../places/place-store'
 import type { Place } from '../places/place-store'
 import { getTripFirestore } from '../lib/firestore'
 import { DayMovePanel } from './DayMovePanel'
 import type { ItineraryDate } from './DayMovePanel'
 import { newDay } from './day-store'
+import { projectDayPlaces } from './place-visit'
 import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
 import { formatMinute, ItineraryEditor, parseMinute } from './ItineraryEditor'
 import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
@@ -98,11 +101,16 @@ export function ItineraryPanel({
   const invalid = workspace.invalidDays.has(day)
   const active = canEdit && !invalid ? workspace.editors.get(day) : undefined
   const stored = workspace.saved?.get(day)
-  const model = active?.draft ?? stored?.draft ?? newDay()
-  const hasPlaceStops = model.items.some(({ placeId }) => placeId !== null)
+  const snapshot = active?.draft ?? stored?.draft
+  const hasPlaceStops = snapshot?.items.some(({ placeId }) => placeId !== null) ?? false
   useEffect(() => {
     if (hasPlaceStops) return listenPlaces(getTripFirestore(), tripId, setPlaces, () => setPlaces([]))
   }, [hasPlaceStops, tripId])
+  const projection = useMemo(() => snapshot && projectDayPlaces(snapshot, day, (id) => placesById.get(id)),
+    [snapshot, day, placesById])
+  const model = active?.draft ?? projection?.draft ?? newDay()
+  const openEditor = (keepDraft = false) => workspace.open(day, keepDraft,
+    (draft) => projectDayPlaces(draft, day, (id) => placesById.get(id)).draft)
   const stops = useMemo(
     () =>
       model.items.map((item, index) => ({
@@ -120,6 +128,7 @@ export function ItineraryPanel({
     }
   }, [selection])
   const evaluation = evaluateDay(model)
+  const closedStops = new Set(evaluation.issues.filter(({ code }) => code === 'closed').map(({ itemId }) => itemId))
   const protectedPrefix = rescuePrefixIds(model)
   const rows = new Map(evaluation.rows.map((row) => [row.itemId, row]))
   const stale = active && (active.stale || (stored?.revision ?? 0) !== active.baseRevision)
@@ -200,7 +209,7 @@ export function ItineraryPanel({
               className="button button-outlined"
               type="button"
               disabled={smartOpen || rescueOpen || busy}
-              onClick={() => workspace.open(day)}
+              onClick={() => openEditor()}
             >
               編輯當日行程
             </button>
@@ -363,7 +372,7 @@ export function ItineraryPanel({
                 className="button button-outlined"
                 type="button"
                 disabled={busy || !fresh}
-                onClick={() => workspace.open(day, true)}
+                onClick={() => openEditor(true)}
               >
                 載入已存行程
               </button>
@@ -392,7 +401,7 @@ export function ItineraryPanel({
                   className="text-button"
                   type="button"
                   disabled={busy}
-                  onClick={() => workspace.open(day)}
+                  onClick={() => openEditor()}
                 >
                   改用已存版本
                 </button>
@@ -400,6 +409,13 @@ export function ItineraryPanel({
             </div>
           )}
         </div>
+      )}
+      {stored && !active && !rescueOpen && !smartOpen && (
+        <GoogleTravelPanel key={`${tripId}:${day}:${stored.revision}`} draft={model} places={places}
+          day={day} timeZone={timeZone} />
+      )}
+      {!active && projection && projection.changed.length > 0 && (
+        <p className="notice" role="status">景點資料已更新，請核對這天的停留時間與路段。</p>
       )}
       <div className={active ? 'itinerary-layout' : 'itinerary-layout itinerary-readonly'}>
         {active && (
@@ -520,6 +536,12 @@ export function ItineraryPanel({
                             <p>位置待補</p>
                           )}
                           <PlaceDirections place={stops[index].place} destination={destination} />
+                          {row && item.placeId && item.kind === 'visit' && !item.completed && (
+                            <VisitHoursNotice place={stops[index].place} day={day}
+                              starts={row.starts} ends={row.ends}
+                              fallback={row.opening}
+                              alreadyFlagged={closedStops.has(item.id)} />
+                          )}
                           {row && (
                             <p>
                               {travelLegLabel(row.transit)}

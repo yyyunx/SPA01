@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useMatch } from 'react-router-dom'
 import { TripForm, emptyTripDraft } from '../trips/TripForm'
 import { GuestChangedError, readGuestTrip, saveGuestTrip, storeNewGuestTrip } from './guest-store'
 import type { GuestTrip } from './guest-trip'
@@ -13,6 +13,7 @@ import '../trips/trips.css'
 import '../demo/demo.css'
 
 export default function GuestWorkspace() {
+  const editPlaceId = useMatch('/guest/places/:placeId/edit')?.params.placeId
   const [trip, setTrip] = useState<GuestTrip | null>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
@@ -70,9 +71,7 @@ export default function GuestWorkspace() {
   }
   return (
     <main id="main" className="container demo-page">
-      <Link className="context-link" to="/">
-        回到首頁
-      </Link>
+      {!editPlaceId && <Link className="context-link" to="/">回到首頁</Link>}
       {error && !trip ? (
         <section>
           <h1>本機旅程暫時無法開啟</h1>
@@ -93,6 +92,18 @@ export default function GuestWorkspace() {
         </section>
       ) : !ready ? (
         <p role="status">正在讀取此分頁的本機旅程…</p>
+      ) : editPlaceId ? (
+        <>
+          {error && <p className="notice notice-error" role="alert">{error}</p>}
+          {trip ? (
+            <GuestPlaces key={editPlaceId} trip={trip} busy={busy} commit={commit} editPlaceId={editPlaceId} />
+          ) : (
+            <section className="trip-empty">
+              <h1>此分頁沒有本機景點</h1>
+              <Link className="context-link" to="/guest">回到本機旅程</Link>
+            </section>
+          )}
+        </>
       ) : !trip ? (
         <TripForm
           local
@@ -163,13 +174,14 @@ export default function GuestWorkspace() {
               busy={busy}
               scope="本機"
               destination={trip.settings.destination}
-              rescue={(index, dismiss) => (
+              rescue={(index, dismiss, rain) => (
                 <GuestRescuePanel
                   trip={trip}
                   day={trip.days[index].day}
                   dismiss={dismiss}
                   applied={rescued}
                   refreshed={setTrip}
+                  rain={rain}
                 />
               )}
               persistDay={async (index, draft, revision) => {

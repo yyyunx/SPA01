@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { RescueWorkspace } from '../scheduling/RescueWorkspace'
 import type { RescueRepository } from '../scheduling/RescueWorkspace'
+import type { RainPreview } from '../scheduling/google-travel-preview'
 import { applyGuestRescue, previewGuestRescue, readGuestRescueInputs } from './guest-store'
 import type { GuestTrip } from './guest-trip'
 
@@ -10,12 +11,14 @@ export function GuestRescuePanel({
   dismiss,
   applied,
   refreshed,
+  rain,
 }: {
   trip: GuestTrip
   day: number
   dismiss: () => void
   applied: (trip: GuestTrip) => void
   refreshed: (trip: GuestTrip) => void
+  rain?: RainPreview
 }) {
   const localId = trip.localId
   const repository = useMemo<RescueRepository>(() => {
@@ -44,6 +47,7 @@ export function GuestRescuePanel({
       inputRevision={trip.revision}
       latestRevision={trip.days.find((entry) => entry.day === day)!.revision}
       connected
+      initialRain={rain}
       scope="本機"
       dismiss={dismiss}
       applied={dismiss}

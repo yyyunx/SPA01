@@ -23,6 +23,10 @@ export const weekdays = {
 export type Weekday = keyof typeof weekdays
 export const weekdayKeys = Object.keys(weekdays) as Weekday[]
 
+export function scheduledWeekday(day: number) {
+  return weekdayKeys[(new Date(day * 86400000).getUTCDay() + 6) % 7]
+}
+
 export interface PlaceValues {
   name: string
   category: PlaceCategory
@@ -87,6 +91,14 @@ export function displayOpeningDay(hours: OpeningDay): string {
     `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
   if (!hours) return ''
   return hours.map(([start, end]) => clock(start) + '–' + clock(end)).join(', ') || '休息'
+}
+
+export function visitWindowConflict(hours: OpeningDay, start: number, end: number) {
+  if (hours === null || hours.some(([from, to]) => start >= from && end <= to)) return null
+  if (!hours.length) return '當天休息。'
+  const active = hours.find(([from, to]) => start >= from && start < to)
+  if (active) return '停留時間超過關門時間。'
+  return hours.some(([from]) => start < from) ? '抵達時尚未營業。' : '抵達時已關門。'
 }
 
 export function normalizePlaceName(value: string) {

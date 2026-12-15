@@ -13,12 +13,13 @@ export function itineraryPlace(
   item: { name: string; location: PlaceValues['location'] },
   collectionPlace?: PlaceValues,
 ) {
+  const current = sameScheduleValue(item.location, collectionPlace?.location) ? collectionPlace : undefined
   return {
     name: item.name,
-    location: item.location ?? collectionPlace?.location ?? null,
-    sourceUrl: collectionPlace?.sourceUrl ?? '',
-    address: collectionPlace?.address,
-    mapsUrl: collectionPlace?.mapsUrl,
+    location: item.location,
+    sourceUrl: current?.sourceUrl ?? '',
+    address: current?.address,
+    mapsUrl: current?.mapsUrl,
   }
 }
 

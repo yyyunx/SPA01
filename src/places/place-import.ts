@@ -1,4 +1,4 @@
-import { draftPlace, placeValues } from './PlaceEditor'
+import { draftPlace, placeValues } from './place-draft'
 import { normalizePlaceName, placeCategories } from './place'
 import { readMapsLink } from './maps-import'
 import type { PlaceCategory, PlaceValues } from './place'

@@ -31,20 +31,28 @@ function catalogRows() {
 
 const normalize = (text: string) => normalizePlaceName(text).replaceAll('台', '臺')
 
-export async function findPlaceCandidates(name: string, destination: string): Promise<PlaceCandidate[]> {
-  const query = normalize(name)
+export async function findPlaceCandidates(input: string, destination: string, addressOnly = false): Promise<PlaceCandidate[]> {
+  const query = normalize(input)
   if (!query) return []
   const area = normalize(destination)
   const rows = await catalogRows()
-  const matches = rows.filter(([, title]) => normalize(title).includes(query))
-  const local = matches.filter(([, , city, address]) =>
-    area && (area.includes(normalize(city).replace(/[縣市]$/u, '')) || normalize(address).includes(area)),
-  )
+  const compact = (value: string) => normalize(value).replace(/[\s,，]/gu, '')
+  const addressQuery = compact(query)
+  const matches = rows.flatMap((row) => {
+    const [, title, city, address] = row
+    const name = normalize(title)
+    const placeAddress = compact(address)
+    const local = Boolean(area && ((city && area.includes(normalize(city).replace(/[縣市]$/u, ''))) ||
+      normalize(address).includes(area)))
+    const rank = !addressOnly && name === query ? 4 : placeAddress === addressQuery ? 3 :
+      !addressOnly && name.includes(query) ? 2 : placeAddress.includes(addressQuery) ? 1 : 0
+    return rank ? [{ row, rank, local }] : []
+  })
   const seen = new Set<string>()
-  return (local.length ? local : matches)
-    .sort((a, b) => Number(normalize(b[1]) === query) - Number(normalize(a[1]) === query) ||
-      a[1].length - b[1].length || a[3].localeCompare(b[3], 'zh-TW'))
-    .flatMap(([id, title, city, address, lat, lng, category, sourceUrl]) => {
+  return matches
+    .sort((a, b) => b.rank - a.rank || Number(b.local) - Number(a.local) ||
+      a.row[1].length - b.row[1].length || a.row[3].localeCompare(b.row[3], 'zh-TW'))
+    .flatMap(({ row: [id, title, city, address, lat, lng, category, sourceUrl] }) => {
       const key = JSON.stringify([title, address, lat, lng])
       if (seen.has(key)) return []
       seen.add(key)

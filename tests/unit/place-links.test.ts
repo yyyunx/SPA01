@@ -58,12 +58,12 @@ describe('景點外部連結與選填資料', () => {
     expect(new URL(encoded.url!).searchParams.get('query')).toBe('展館 A&B #2,高雄市左營區蓮潭路')
   })
 
-  it('無地址的舊景點使用旅程目的地，無名稱時只顯示座標備援', () => {
+  it('無地址的舊景點使用旅程目的地，無名稱時才使用純座標', () => {
     const search = placeMapSearch({ name: '安平古堡', location: null, sourceUrl: '' }, ' 台南 ')
     expect(search.kind).toBe('search')
     expect(new URL(search.url!).searchParams.get('query')).toBe('安平古堡,台南')
-    expect(placeMapSearch({ ...lotusPond, name: '22.67873,120.2969' }, '高雄')).toEqual({
-      kind: 'unconfirmed', coordinates: oldCoordinates,
+    expect(placeMapSearch({ ...lotusPond, address: undefined, name: '22.67873,120.2969' }, '高雄')).toEqual({
+      kind: 'coordinates', url: oldCoordinates, coordinates: oldCoordinates,
     })
   })
 

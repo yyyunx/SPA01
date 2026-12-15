@@ -11,6 +11,7 @@ import './smart-schedule.css'
 import type { DayDraft } from './manual-day'
 import type { ScheduleCandidate } from './greedy-schedule'
 import type { PlaceVote } from '../places/vote-store'
+import type { RainPreview } from './google-travel-preview'
 
 export interface RescueInputs {
   original: DayDraft
@@ -40,6 +41,7 @@ export function RescueWorkspace({
   latestRevision,
   connected,
   initialTime,
+  initialRain,
   dismiss,
   applied,
 }: {
@@ -51,6 +53,7 @@ export function RescueWorkspace({
   latestRevision: number
   connected: boolean
   initialTime?: { now: number; rainUntil: number }
+  initialRain?: RainPreview
   dismiss: () => void
   applied: () => void
 }) {
@@ -59,13 +62,13 @@ export function RescueWorkspace({
   const [retry, setRetry] = useState(0)
   const [failed, setFailed] = useState(false)
   const [error, setError] = useState('')
-  const [kind, setKind] = useState<RescueEvent['kind']>('delay')
+  const [kind, setKind] = useState<RescueEvent['kind']>(initialRain ? 'rain' : 'delay')
   const [now, setNow] = useState('')
   const [until, setUntil] = useState('')
   const [rainUntil, setRainUntil] = useState<string | null>(null)
   const [latitude, setLatitude] = useState('')
   const [longitude, setLongitude] = useState('')
-  const [affected, setAffected] = useState(new Set<string>())
+  const [affected, setAffected] = useState(() => new Set(initialRain ? [initialRain.itemId] : []))
   const [from, setFrom] = useState('origin')
   const [to, setTo] = useState('')
   const [minutes, setMinutes] = useState('')
@@ -102,12 +105,14 @@ export function RescueWorkspace({
         if (!initialized.current) {
           const { resume, start: dayStart, end } = value.original
           const start =
-            resume?.at ?? Math.max(dayStart, Math.min(initialTime?.now ?? dayStart, end - 1))
+            Math.min(Math.max(resume?.at ?? dayStart, initialRain?.now ?? resume?.at ?? initialTime?.now ?? dayStart), end - 1)
           setNow(formatMinute(start))
           setUntil(formatMinute(Math.min(start + 60, end)))
-          if (!resume && initialTime)
+          if (initialRain)
+            setRainUntil(formatMinute(Math.min(Math.max(start + 1, initialRain.until), end)))
+          else if (!resume && initialTime)
             setRainUntil(formatMinute(Math.min(Math.max(start + 1, initialTime.rainUntil), end)))
-          const origin = value.original.resume?.point.location ?? value.original.origin?.location
+          const origin = initialRain?.location ?? value.original.resume?.point.location ?? value.original.origin?.location
           setLatitude(origin ? String(origin.lat) : '')
           setLongitude(origin ? String(origin.lng) : '')
           initialized.current = true
@@ -121,7 +126,7 @@ export function RescueWorkspace({
     return () => {
       current = false
     }
-  }, [repository, retry, initialTime])
+  }, [repository, retry, initialTime, initialRain])
 
   const useRainPreset = kind === 'rain' && rainUntil !== null
   const eventTime = useRainPreset ? rainUntil : until

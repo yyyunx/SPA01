@@ -1,6 +1,7 @@
 import { LocalSchedule } from '../scheduling/LocalSchedule'
 import { demoScheduleInput } from './demo-trip'
 import { DemoRescue } from './DemoRescue'
+import { demoTravelScenario } from './demo-travel-scenario'
 import type { DemoTrip } from './demo-trip'
 
 const dayTitles = [
@@ -31,8 +32,9 @@ export function DemoSchedule({
       busy={busy}
       scope="示範"
       destination="高雄"
-      rescue={(index, dismiss) => (
-        <DemoRescue trip={trip} index={index} commit={commit} dismiss={dismiss} />
+      previewScenario={(draft) => demoTravelScenario(draft, trip.places)}
+      rescue={(index, dismiss, rain) => (
+        <DemoRescue trip={trip} index={index} commit={commit} dismiss={dismiss} rain={rain} />
       )}
       persistDay={async (index, draft, revision) => {
         const days: DemoTrip['days'] = [...trip.days]

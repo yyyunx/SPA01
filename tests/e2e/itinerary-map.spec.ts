@@ -21,10 +21,12 @@ async function createTrip(page: Page, request: APIRequestContext) {
 
 async function addPlace(page: Page, name: string, latitude: string, longitude: string) {
   await page.getByRole('button', { name: '新增景點', exact: true }).click()
-  await page.getByLabel('景點名稱', { exact: true }).fill(name)
-  await page.getByText('位置與連結（選填）', { exact: true }).click()
+  await page.getByLabel('搜尋景點名稱、地址或 Google Maps 連結', { exact: true }).fill(name)
+  await page.getByText('修正景點位置與資訊', { exact: true }).click()
+  await page.getByText('手動輸入座標', { exact: true }).click()
   await page.getByLabel('緯度', { exact: true }).fill(latitude)
   await page.getByLabel('經度', { exact: true }).fill(longitude)
+  await page.getByRole('button', { name: '套用座標', exact: true }).click()
   await page.getByRole('button', { name: '儲存景點', exact: true }).click()
   await expect(
     page.getByRole('list', { name: '已收藏景點' }).getByText(name, { exact: true }),

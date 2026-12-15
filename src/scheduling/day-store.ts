@@ -7,7 +7,6 @@ import {
   Timestamp,
 } from 'firebase/firestore'
 import type { DocumentData, Firestore } from 'firebase/firestore'
-import { weekdayKeys } from '../places/place'
 import type { OpeningInterval } from '../places/place'
 import { decodePlace } from '../places/place-store'
 import { itineraryFitsTimeZone } from './itinerary-timezone'
@@ -19,8 +18,8 @@ import type {
   ResumeAnchor,
   TravelOverride,
 } from './manual-day'
-import { sameScheduleValue } from './rebase-day'
 import { preservesRescuePrefix, rescuePrefixIds } from './rescue-anchors'
+import { projectDayPlaces } from './place-visit'
 
 export interface SavedDay {
   day: number
@@ -50,9 +49,7 @@ export class DayReviewError extends Error {
   }
 }
 
-export function scheduledWeekday(day: number) {
-  return weekdayKeys[(new Date(day * 86400000).getUTCDay() + 6) % 7]
-}
+export { scheduledWeekday } from '../places/place'
 
 export function newDay(): DayDraft {
   return {
@@ -344,34 +341,13 @@ export async function saveDay(
         }),
       ),
     )
-    const changes = new Set<string>()
-    const relocated = new Set<string>()
-    const refreshed = items.map((item) => {
-      if (item.kind !== 'visit' || !item.placeId || item.completed || prefix.has(item.id))
-        return item
-      const place = candidates.get(item.placeId)
-      if (!place)
-        throw new DayReviewError('景點「' + item.name + '」已從收藏移除。請先調整該站。')
-      const updated = {
-        ...item,
-        name: place.name,
-        location: place.location,
-        opening: place.hours[scheduledWeekday(day)],
-      }
-      if (!sameScheduleValue(updated, item)) changes.add(item.name)
-      if (!sameScheduleValue(updated.location, item.location)) relocated.add(item.id)
-      return updated
-    })
-    if (changes.size) {
+    const refreshed = projectDayPlaces(draft, day, (id) => candidates.get(id))
+    if (refreshed.missing.length)
+      throw new DayReviewError('景點「' + refreshed.missing[0].name + '」已從收藏移除。請先調整該站。')
+    if (refreshed.changed.length) {
       throw new DayReviewError(
-        '景點資料已更新，請重新核對 ' + [...changes].join('、') + ' 的時間及路段。',
-        {
-          ...draft,
-          items: refreshed,
-          overrides: draft.overrides.filter(
-            (leg) => !relocated.has(leg.from) && !relocated.has(leg.to),
-          ),
-        },
+        '景點資料已更新，請重新核對 ' + [...new Set(refreshed.changed.map(({ name }) => name))].join('、') + ' 的時間及路段。',
+        refreshed.draft,
       )
     }
     const revision = baseRevision + 1

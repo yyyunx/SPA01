@@ -1,7 +1,7 @@
 import { ExternalLink, Landmark, MapPin, ShoppingBag, Trees, Utensils, Ticket } from 'lucide-react'
 import type { PlaceCategory, PlaceValues } from './place'
 import { displayOpeningDay, placeCategories, weekdayKeys, weekdays } from './place'
-import { placeMapSearch, placeSourceLink } from './place-links'
+import { googleMapsLink, placeMapSearch, placeSourceLink } from './place-links'
 import './places.css'
 
 const categoryIcons = {
@@ -19,18 +19,13 @@ export function PlaceDirections({ place, destination }: {
   destination: string
 }) {
   const link = placeMapSearch(place, destination)
+  if (link.kind === 'unconfirmed') return null
   return (
     <div className="place-links">
-      {link.kind !== 'details' && <small>找不到已確認的景點連結</small>}
-      {link.kind !== 'unconfirmed' && (
-        <a className="context-link" href={link.url} target="_blank" rel="noreferrer">
-          <ExternalLink size={14} aria-hidden="true" />{' '}
-          {link.kind === 'details' ? 'Google Maps 查看景點' : '在 Google Maps 搜尋'}
-        </a>
-      )}
-      {link.coordinates && (
-        <small><a href={link.coordinates} target="_blank" rel="noreferrer">座標定位（備援）</a></small>
-      )}
+      <a className="context-link" href={link.url} target="_blank" rel="noreferrer">
+        <ExternalLink size={14} aria-hidden="true" />{' '}
+        {link.kind === 'search' || link.kind === 'address' ? '在 Google Maps 搜尋' : '在 Google Maps 查看'}
+      </a>
     </div>
   )
 }
@@ -56,7 +51,7 @@ export function PlaceFacts({ place, destination }: { place: PlaceValues; destina
         </details>
       )}
       <PlaceDirections place={place} destination={destination} />
-      {source && <a className="context-link" href={source} target="_blank" rel="noreferrer">景點來源</a>}
+      {source && !googleMapsLink(source) && <a className="context-link" href={source} target="_blank" rel="noreferrer">景點來源</a>}
     </>
   )
 }

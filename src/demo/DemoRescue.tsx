@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { RescueWorkspace } from '../scheduling/RescueWorkspace'
 import type { RescueRepository } from '../scheduling/RescueWorkspace'
+import type { RainPreview } from '../scheduling/google-travel-preview'
 import { rescuePlan } from '../scheduling/rescue-plan'
 import { composeRescueDay } from '../scheduling/rescue-day'
 import { openDemoTrip } from './demo-store'
@@ -14,11 +15,13 @@ export function DemoRescue({
   index,
   commit,
   dismiss,
+  rain,
 }: {
   trip: DemoTrip
   index: number
   commit: (trip: DemoTrip, revision?: number) => Promise<boolean>
   dismiss: () => void
+  rain?: RainPreview
 }) {
   const pending = useRef<{
     id: string
@@ -92,6 +95,7 @@ export function DemoRescue({
         latestRevision={trip.revision}
         connected
         initialTime={index === 1 ? westBayRain : undefined}
+        initialRain={rain}
         scope="本機"
         dismiss={dismiss}
         applied={dismiss}

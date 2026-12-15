@@ -18,7 +18,7 @@ test('同帳號的兩個瀏覽器都能投票，仍只計一票，撤票同步�
   await page.getByRole('button', { name: '儲存旅程', exact: true }).click()
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
   await page.getByRole('button', { name: '新增景點', exact: true }).click()
-  await page.getByLabel('景點名稱', { exact: true }).fill('團隊想去的美術館')
+  await page.getByLabel('搜尋景點名稱、地址或 Google Maps 連結', { exact: true }).fill('團隊想去的美術館')
   await page.getByRole('button', { name: '儲存景點', exact: true }).click()
   const cards = page.getByRole('list', { name: '已收藏景點' })
   await expect(cards.getByRole('heading', { name: '團隊想去的美術館' })).toBeVisible()

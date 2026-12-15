@@ -1,86 +1,89 @@
 import { useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+import { PlaceDirections } from './PlaceFacts'
 import {
-  displayOpeningDay,
-  parseOpeningIntervals,
+  applyMapsReference,
+  applyPlaceCandidate,
+  draftLocation,
+  movePlaceDraft,
+} from './place-draft'
+import type { PlaceDraft } from './place-draft'
+import { externalOsmSearch, findPlaceCandidates } from './place-catalog'
+import type { PlaceCandidate } from './place-catalog'
+import { classifyMapsLink, coordinatesFromMapsLink } from './place-links'
+import { GoogleHoursEditor } from './GooglePlaceHours'
+import {
+  distanceMeters,
   parsePlaceCoordinates,
   placeCategories,
   weekdayKeys,
   weekdays,
 } from './place'
-import type { PlaceCategory, PlaceLocation, PlaceValues, Weekday } from './place'
-import { externalOsmSearch, findPlaceCandidates } from './place-catalog'
-import type { PlaceCandidate } from './place-catalog'
-import { googleMapsLink, placeSourceLink } from './place-links'
+import type { PlaceCategory, PlaceLocation } from './place'
 import { sameScheduleValue } from '../scheduling/rebase-day'
 import { useWarnUnsavedChanges } from '../lib/use-warn-unsaved-changes'
 
-export type PlaceDraft = {
-  name: string
-  category: PlaceCategory
-  latitude: string
-  longitude: string
-  sourceUrl: string
-  address: string
-  mapsUrl: string
-  notes: string
-  stayMinutes: string
-  hours: Record<Weekday, string>
+export { draftPlace, placeValues } from './place-draft'
+export type { PlaceDraft } from './place-draft'
+
+type SearchResult = {
+  query: string
+  intent: 'replace' | 'locate'
+  results: PlaceCandidate[]
+  mapsUrl?: string
+  pending?: boolean
+  failed?: boolean
 }
 
-export function draftPlace(value?: Partial<PlaceValues>): PlaceDraft {
-  return {
-    name: value?.name ?? '',
-    category: value?.category ?? 'other',
-    latitude: value?.location?.lat.toString() ?? '',
-    longitude: value?.location?.lng.toString() ?? '',
-    sourceUrl: value?.sourceUrl ?? '',
-    address: value?.address ?? '',
-    mapsUrl: value?.mapsUrl ?? '',
-    notes: value?.notes ?? '',
-    stayMinutes: String(value?.stayMinutes ?? 45),
-    hours: Object.fromEntries(
-      weekdayKeys.map((day) => [day, displayOpeningDay(value?.hours?.[day] ?? null)]),
-    ) as Record<Weekday, string>,
-  }
-}
-
-export function placeValues(draft: PlaceDraft): PlaceValues {
-  const name = draft.name.trim()
-  if (name.length === 0 || name.length > 100 || /\p{Cc}/u.test(name))
-    throw new Error('景點名稱需為 1 至 100 個字元。')
-  const { category } = draft
-  const notes = draft.notes.trim()
-  if (notes.length > 600) throw new Error('景點備註最多 600 個字元。')
-  const enteredSource = draft.sourceUrl.trim()
-  const sourceUrl = placeSourceLink(enteredSource)
-  if (enteredSource && !sourceUrl) throw new Error('請輸入有效的 HTTP 或 HTTPS 來源連結。')
-  const address = draft.address.trim()
-  if (address.length > 240) throw new Error('地址最多 240 個字元。')
-  const enteredMaps = draft.mapsUrl.trim()
-  const mapsUrl = googleMapsLink(enteredMaps)
-  if (enteredMaps && !mapsUrl) throw new Error('請輸入有效的 HTTPS Google Maps 連結。')
-  const stayMinutes = Number(draft.stayMinutes)
-  if (!Number.isInteger(stayMinutes) || stayMinutes < 1 || stayMinutes > 1440)
-    throw new Error('停留時間須為 1 至 1440 分鐘的整數。')
-  const location = parsePlaceCoordinates(draft.latitude, draft.longitude)
-  const hours = Object.fromEntries(
-    weekdayKeys.map((day) => {
-      try {
-        return [day, parseOpeningIntervals(draft.hours[day])]
-      } catch (error) {
-        throw new Error(
-          weekdays[day] + '的' + (error instanceof Error ? error.message : '營業時間格式有誤。'),
-          { cause: error },
-        )
-      }
-    }),
-  ) as PlaceValues['hours']
-  return {
-    name, category, location, sourceUrl, notes, stayMinutes, hours,
-    ...(address ? { address } : {}),
-    ...(mapsUrl ? { mapsUrl } : {}),
-  }
+function CoordinateEditor({
+  point,
+  apply,
+}: {
+  point: PlaceLocation | null
+  apply: (point: PlaceLocation | null) => void
+}) {
+  const [lat, setLat] = useState(point?.lat.toString() ?? '')
+  const [lng, setLng] = useState(point?.lng.toString() ?? '')
+  const [error, setError] = useState('')
+  return (
+    <details>
+      <summary>手動輸入座標</summary>
+      <div className="trip-form-row">
+        <label className="form-field">
+          緯度
+          <input
+            inputMode="decimal"
+            value={lat}
+            onChange={(event) => setLat(event.target.value)}
+          />
+        </label>
+        <label className="form-field">
+          經度
+          <input
+            inputMode="decimal"
+            value={lng}
+            onChange={(event) => setLng(event.target.value)}
+          />
+        </label>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <button
+        type="button"
+        className="text-button"
+        onClick={() => {
+          try {
+            const location = parsePlaceCoordinates(lat, lng)
+            setError('')
+            apply(location)
+          } catch (reason) {
+            setError(reason instanceof Error ? reason.message : '座標格式有誤。')
+          }
+        }}
+      >
+        套用座標
+      </button>
+    </details>
+  )
 }
 
 export function PlaceEditor({
@@ -95,6 +98,9 @@ export function PlaceEditor({
   destination = '',
   preview,
   pickOnMap,
+  page = false,
+  extraFields,
+  extraFieldsChanged = false,
 }: {
   draft: PlaceDraft
   existing: boolean
@@ -107,183 +113,274 @@ export function PlaceEditor({
   destination?: string
   preview?: (point: PlaceLocation) => void
   pickOnMap?: () => void
+  page?: boolean
+  extraFields?: ReactNode
+  extraFieldsChanged?: boolean
 }) {
   const request = useRef(0)
-  const [search, setSearch] = useState<{
-    query: string
-    status: 'loading' | 'ready' | 'error'
-    results: PlaceCandidate[]
-  } | null>(null)
-  const [manual, setManual] = useState(existing || Boolean(draft.latitude || draft.longitude))
   const [initialDraft] = useState(draft)
-  useWarnUnsavedChanges(!sameScheduleValue(initialDraft, draft))
-  const [picked, setPicked] = useState<PlaceCandidate | null>(null)
+  const [query, setQuery] = useState('')
+  const [result, setResult] = useState<SearchResult | null>(null)
+  const [message, setMessage] = useState('')
+  const [details, setDetails] = useState(false)
+  const [identified, setIdentified] = useState(existing || Boolean(draft.name))
+  const [lookupRequired, setLookupRequired] = useState(false)
+  useWarnUnsavedChanges(
+    extraFieldsChanged || lookupRequired || !sameScheduleValue(initialDraft, draft),
+  )
+  const Heading = page ? 'h1' : 'h3'
+  const point = draftLocation(draft)
+  const review = draft.locationReview
+  const hasReview = review && Object.values(review).some(Boolean)
 
-  async function lookup() {
-    const query = draft.name.trim()
-    if (!query) return
+  async function search(input: string, intent: SearchResult['intent'] = 'replace') {
+    const text = input.trim()
+    if (!text) return
     const id = ++request.current
-    setSearch({ query, status: 'loading', results: [] })
+    const link = intent === 'replace' ? classifyMapsLink(text) : null
+    const looksLikeUrl = /^(?:https?:\/\/|www\.|maps\.app\.goo\.gl\/)/iu.test(text)
+    setMessage('')
+    if (!link && intent === 'replace' && looksLikeUrl) {
+      setResult(null)
+      setMessage('請貼上有效的 HTTPS Google Maps 分享連結。')
+      return
+    }
+    setLookupRequired(false)
+    const pinned = link ? coordinatesFromMapsLink(text) : null
+    const hinted =
+      link && (!pinned || link.kind === 'provided') && link.query !== '景點' ? link.query : ''
+    const nameHint = hinted && (link?.kind === 'provided' || !draft.name) ? hinted : undefined
+    const next = link ? applyMapsReference(draft, text, nameHint) : draft
+    if (link) {
+      update(next)
+      setIdentified(true)
+    }
+    if (link && !hinted) {
+      setResult(null)
+      setDetails(true)
+      setMessage(
+        pinned
+          ? '已帶入位置，請確認景點名稱。'
+          : '已保留分享連結。請填寫景點名稱，或用地址搜尋定位。',
+      )
+      return
+    }
+    const lookup = hinted || text
+    const state = { query: lookup, intent, mapsUrl: link?.link, results: [] }
+    setResult({ ...state, pending: true })
     try {
-      const results = await findPlaceCandidates(query, destination)
-      if (request.current === id) setSearch({ query, status: 'ready', results })
+      const matches = await findPlaceCandidates(lookup, destination, intent === 'locate')
+      if (request.current !== id) return
+      const candidates = pinned
+        ? matches.filter((candidate) => distanceMeters(candidate.location, pinned) <= 150)
+        : matches
+      setResult({ ...state, results: candidates })
+      if (!candidates.length) {
+        setIdentified(true)
+        setDetails(true)
+      }
     } catch {
-      if (request.current === id) setSearch({ query, status: 'error', results: [] })
+      if (request.current !== id) return
+      setResult({ ...state, failed: true })
+      setIdentified(true)
+      setDetails(true)
     }
   }
 
-  function applyCandidate(candidate: PlaceCandidate) {
-    setPicked(candidate)
-    setSearch(null)
-    setManual(true)
-    update({
-      ...draft,
-      name: candidate.name,
-      category: candidate.category,
-      address: candidate.address,
-      latitude: String(candidate.location.lat),
-      longitude: String(candidate.location.lng),
-      sourceUrl: candidate.sourceUrl,
-      mapsUrl: '',
-      hours: draftPlace().hours,
-    })
-  }
-
-  function field(
-    key: Exclude<keyof PlaceDraft, 'category' | 'hours' | 'notes'>,
-    label: string,
-    options: { inputMode?: 'decimal' | 'numeric'; maxLength?: number } = {},
-  ) {
-    return (
-      <label className="form-field">
-        {label}
-        <input
-          value={draft[key]}
-          {...options}
-          onKeyDown={key === 'name' && !existing ? (event) => {
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-              event.preventDefault()
-              if (search?.status !== 'loading') void lookup()
-            }
-          } : undefined}
-          onChange={(event) => {
-            if (key === 'name') {
-              request.current++
-              setSearch(null)
-              setPicked(null)
-            }
-            update({ ...draft, [key]: event.target.value })
-          }}
-        />
-      </label>
-    )
+  function choose(candidate: PlaceCandidate, searchResult: SearchResult) {
+    const stored = classifyMapsLink(draft.mapsUrl)
+    const unresolved = !point && stored?.kind === 'provided' && !stored.query
+    const reference = searchResult.mapsUrl ?? (unresolved ? draft.mapsUrl : '')
+    update(applyPlaceCandidate(draft, candidate, searchResult.intent, reference))
+    setIdentified(true)
+    setQuery('')
+    setResult(null)
+    setLookupRequired(false)
+    setMessage('')
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (canWrite && !busy) save()
+    if (lookupRequired) {
+      void search(query)
+      return
+    }
+    if (canWrite && !busy && !result?.pending) save()
   }
+
+  const mapPlace = { ...draft, location: point }
 
   return (
     <section className="places-editor trip-form-panel" aria-labelledby="place-editor-heading">
-      <h3 id="place-editor-heading" tabIndex={-1}>
+      <Heading id="place-editor-heading" tabIndex={-1}>
         {existing ? '編輯景點' : '新增景點'}
-      </h3>
+      </Heading>
       <form className="form-stack" onSubmit={submit} noValidate>
         <fieldset className="trip-form-fields" disabled={busy}>
           <div className="place-search-row">
-            {field('name', '景點名稱', { maxLength: 100 })}
+            <label className="form-field">
+              搜尋景點名稱、地址或 Google Maps 連結
+              <input
+                value={query}
+                placeholder="景點名稱、地址或 Google Maps 分享連結"
+                maxLength={1024}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+                  event.preventDefault()
+                  if (!result?.pending) void search(query)
+                }}
+                onChange={(event) => {
+                  const value = event.target.value
+                  request.current++
+                  setQuery(value)
+                  setResult(null)
+                  setMessage('')
+                  const isLink = /^(?:https?:\/\/|www\.|maps\.app\.goo\.gl\/)/iu.test(
+                    value.trim(),
+                  )
+                  setLookupRequired(isLink)
+                  if (!identified && !isLink) update({ ...draft, name: value.slice(0, 100) })
+                }}
+              />
+            </label>
             <button
               className="button button-outlined"
               type="button"
-              disabled={!draft.name.trim() || search?.status === 'loading'}
-              onClick={() => void lookup()}
+              disabled={!query.trim() || result?.pending}
+              onClick={() => void search(query)}
             >
               搜尋
             </button>
           </div>
-          {picked && <p className="place-muted" role="status">已帶入 {picked.name}，確認後儲存。</p>}
-          {search && (
+          {message && (
+            <p className="place-muted" role="status">
+              {message}
+            </p>
+          )}
+          {result && (
             <div className="place-search-results">
-              {search.status === 'loading' ? (
-                <p role="status">正在搜尋景點…</p>
-              ) : (
-                <>
-                  <p role="status">
-                    {search.status === 'error'
-                      ? '景點搜尋暫時無法使用，你仍可手動新增。'
-                      : search.results.length
-                        ? `找到 ${search.results.length} 個候選，請核對地址後選擇。`
-                        : '找不到符合的景點，你仍可手動新增。'}
-                  </p>
-                  {search.results.length > 0 && (
-                    <ul aria-label="景點搜尋候選">
-                      {search.results.map((candidate) => (
-                        <li key={candidate.id}>
-                          <div>
-                            <strong>{candidate.name}</strong>
-                            <p>{candidate.address} · {placeCategories[candidate.category]}</p>
-                            <a href={candidate.sourceUrl} target="_blank" rel="noreferrer">資料來源</a>
-                          </div>
-                          <div className="place-card-actions">
-                            {preview && <button type="button" className="text-button"
-                              onClick={() => preview(candidate.location)}>在地圖預覽</button>}
-                            <button type="button" className="button button-outlined"
-                              onClick={() => applyCandidate(candidate)}>使用此景點</button>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
+              <p role="status">
+                {result.pending
+                  ? '正在搜尋景點…'
+                  : result.failed
+                    ? '景點搜尋暫時無法使用，你仍可手動新增。'
+                    : result.results.length
+                      ? '請核對名稱與地址，再選擇景點。'
+                      : '找不到符合的景點，你仍可手動新增。'}
+              </p>
+              {result.results.length > 0 && (
+                <ul aria-label="景點搜尋候選">
+                  {result.results.map((candidate) => (
+                    <li key={candidate.id}>
+                      <div>
+                        <strong>{candidate.name}</strong>
+                        <p>
+                          {candidate.address} · {placeCategories[candidate.category]}
+                        </p>
+                        <a href={candidate.sourceUrl} target="_blank" rel="noreferrer">
+                          資料來源
+                        </a>
+                      </div>
+                      <div className="place-card-actions">
+                        {preview && (
+                          <button
+                            type="button"
+                            className="text-button"
+                            onClick={() => preview(candidate.location)}
+                          >
+                            在地圖預覽
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="button button-outlined"
+                          onClick={() => choose(candidate, result)}
+                        >
+                          {result.intent === 'locate' ? '使用此位置' : '使用此景點'}
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!result.pending && (
+                <div className="place-card-actions">
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      setIdentified(true)
+                      setDetails(true)
+                      setResult(null)
+                      requestAnimationFrame(() =>
+                        document.getElementById('place-details')?.focus(),
+                      )
+                    }}
+                  >
+                    手動填寫
+                  </button>
+                  {(result.failed || !result.results.length) && (
+                    <a
+                      href={externalOsmSearch(result.query, destination)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      在 OpenStreetMap 搜尋
+                    </a>
                   )}
-                  <div className="place-card-actions">
-                    <button type="button" className="text-button" onClick={() => {
-                      setManual(true)
-                      setSearch(null)
-                      requestAnimationFrame(() => document.getElementById('place-details')?.focus())
-                    }}>手動填寫</button>
-                    <a href={externalOsmSearch(search.query, destination)}
-                      target="_blank" rel="noreferrer">在 OpenStreetMap 搜尋</a>
-                  </div>
-                </>
+                </div>
               )}
             </div>
           )}
+          {(identified || draft.name || point) && (
+            <article className="place-editor-card" aria-label="景點確認">
+              <strong>{draft.name || '待命名景點'}</strong>
+              {draft.address && <span>{draft.address}</span>}
+              <small className="place-muted">{point ? '已定位' : '尚未定位'}</small>
+              <PlaceDirections place={mapPlace} destination={destination} />
+            </article>
+          )}
+          {!identified && !point && !result?.pending && (
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                setIdentified(true)
+                setDetails(true)
+              }}
+            >
+              建立自訂地點
+            </button>
+          )}
           <div className="trip-form-row">
             <label className="form-field">
-              主要分類
+              景點分類
               <select
                 value={draft.category}
                 onChange={(event) =>
                   update({ ...draft, category: event.target.value as PlaceCategory })
                 }
               >
-                {Object.entries(placeCategories).map(([key, label]) => (
-                  <option value={key} key={key}>
+                {Object.entries(placeCategories).map(([value, label]) => (
+                  <option value={value} key={value}>
                     {label}
                   </option>
                 ))}
               </select>
             </label>
-            {field('stayMinutes', '停留分鐘', { inputMode: 'numeric' })}
+            <label className="form-field">
+              停留分鐘
+              <input
+                type="number"
+                min={1}
+                max={1440}
+                value={draft.stayMinutes}
+                onChange={(event) => update({ ...draft, stayMinutes: event.target.value })}
+              />
+            </label>
           </div>
-          <details className="places-hours" open={manual}
-            onToggle={(event) => setManual(event.currentTarget.open)}>
-            <summary id="place-details">位置與連結（選填）</summary>
-            {field('address', '地址（選填）', { maxLength: 240 })}
-            <div className="trip-form-row">
-              {field('latitude', '緯度', { inputMode: 'decimal' })}
-              {field('longitude', '經度', { inputMode: 'decimal' })}
-            </div>
-            {pickOnMap && <button className="button button-outlined" type="button"
-              onClick={pickOnMap}>在地圖選擇位置</button>}
-            {field('mapsUrl', 'Google Maps 連結（選填）', { maxLength: 1024 })}
-            <small className="place-muted">可貼上從 Google Maps 景點資訊複製的分享連結。</small>
-            {field('sourceUrl', '來源連結（選填）', { maxLength: 1024 })}
-          </details>
-          <details className="places-hours">
-            <summary>備註與營業時間（選填）</summary>
           <label className="form-field">
-            備註（選填）
+            備註
             <textarea
               rows={2}
               maxLength={600}
@@ -291,22 +388,147 @@ export function PlaceEditor({
               onChange={(event) => update({ ...draft, notes: event.target.value })}
             />
           </label>
-          <details className="places-hours">
-            <summary>設定每週營業時間</summary>
-            <p>留白表示待確認。休館填「休息」。多段時間可輸入 08:30–12:00, 13:00–17:30。</p>
-            {weekdayKeys.map((day) => (
-              <label className="form-field" key={day}>
-                {weekdays[day]}
-                <input
-                  value={draft.hours[day]}
-                  onChange={(event) =>
-                    update({ ...draft, hours: { ...draft.hours, [day]: event.target.value } })
+          {hasReview && (
+            <div className="notice" role="status">
+              <p>位置已變更。請確認原地址或景點連結是否仍適用。</p>
+              {review.address && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() =>
+                    update({
+                      ...draft,
+                      address: review.address,
+                      locationReview: { ...review, address: '' },
+                    })
                   }
+                >
+                  沿用原地址：{review.address}
+                </button>
+              )}
+              {(review.mapsUrl || review.sourceUrl) && (
+                <>
+                  <a href={review.mapsUrl || review.sourceUrl} target="_blank" rel="noreferrer">
+                    核對原景點連結
+                  </a>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() =>
+                      update({
+                        ...draft,
+                        mapsUrl: review.mapsUrl || review.sourceUrl,
+                        locationReview: { ...review, mapsUrl: '', sourceUrl: '' },
+                      })
+                    }
+                  >
+                    仍是同一景點，沿用連結
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => update({ ...draft, locationReview: undefined })}
+              >
+                使用修正後的位置
+              </button>
+            </div>
+          )}
+          <details
+            className="places-hours"
+            open={details}
+            onToggle={(event) => setDetails(event.currentTarget.open)}
+          >
+            <summary id="place-details">修正景點位置與資訊</summary>
+            <label className="form-field">
+              景點名稱
+              <input
+                maxLength={100}
+                value={draft.name}
+                onChange={(event) => update({ ...draft, name: event.target.value })}
+              />
+            </label>
+            <div className="place-search-row">
+              <label className="form-field">
+                地址
+                <input
+                  maxLength={240}
+                  value={draft.address}
+                  onChange={(event) => update({ ...draft, address: event.target.value })}
                 />
               </label>
-            ))}
+              <button
+                className="button button-outlined"
+                type="button"
+                disabled={!draft.address.trim() || result?.pending}
+                onClick={() => void search(draft.address, 'locate')}
+              >
+                搜尋地址
+              </button>
+            </div>
+            {pickOnMap && (
+              <button className="text-button" type="button" onClick={pickOnMap}>
+                在地圖選擇位置
+              </button>
+            )}
+            <CoordinateEditor
+              key={JSON.stringify(point)}
+              point={point}
+              apply={(location) => update(movePlaceDraft(draft, location))}
+            />
+            {draft.mapsUrl && (
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => update({ ...draft, mapsUrl: '' })}
+              >
+                移除已貼上的 Google Maps 連結
+              </button>
+            )}
+            <label className="form-field">
+              參考連結
+              <input
+                maxLength={1024}
+                value={draft.sourceUrl}
+                onChange={(event) => update({ ...draft, sourceUrl: event.target.value })}
+              />
+            </label>
           </details>
+          <details className="places-hours">
+            <summary>營業時間與可造訪時段</summary>
+            <GoogleHoursEditor
+              name={draft.name}
+              address={draft.address}
+              mapsUrl={draft.mapsUrl}
+              sourceUrl={draft.sourceUrl}
+              destination={destination}
+              setMapsUrl={(mapsUrl) => update({ ...draft, mapsUrl })}
+              manualHours={
+                <>
+                  <p>只填已知的可造訪時段。休館填「休息」，空白會標為待確認。</p>
+                  <div className="place-hour-fields">
+                    {weekdayKeys.map((day) => (
+                      <label className="form-field" key={day}>
+                        {weekdays[day]}
+                        <input
+                          placeholder="09:00–17:00"
+                          value={draft.hours[day]}
+                          onChange={(event) =>
+                            update({
+                              ...draft,
+                              hours: { ...draft.hours, [day]: event.target.value },
+                            })
+                          }
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </>
+              }
+            />
           </details>
+          {extraFields}
         </fieldset>
         {duplicates.length > 0 && (
           <p className="notice" role="status">
@@ -314,7 +536,11 @@ export function PlaceEditor({
           </p>
         )}
         <div className="trip-actions">
-          <button className="button button-primary" type="submit" disabled={busy || !canWrite}>
+          <button
+            className="button button-primary"
+            type="submit"
+            disabled={busy || !canWrite || result?.pending || hasReview}
+          >
             {busy ? '正在儲存…' : duplicates.length ? '仍要儲存' : '儲存景點'}
           </button>
           <button

@@ -99,10 +99,9 @@ export function rescuePlan(
           exclusions.set(item.id, rescueEventNames[event.kind])
           item.opening = []
         } else if (event.kind === 'rain') {
-          item.opening = (item.opening ?? [[0, 1440]])
-            .map(([start, end]) => [Math.max(start, event.until), end] as [number, number])
-            .filter(([start, end]) => end > start)
-          if (!item.opening.length) exclusions.set(item.id, rescueEventNames.rain)
+          item.notBefore = event.until
+          if (event.until >= original.end || (item.opening && item.opening.every(([, end]) => end <= event.until)))
+            exclusions.set(item.id, rescueEventNames.rain)
         }
       }
       return { ...candidate, item }

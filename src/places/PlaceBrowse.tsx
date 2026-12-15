@@ -11,7 +11,7 @@ const PlacesMap = lazy(() =>
   import('./PlacesMap')
     .then(({ PlacesMap }) => ({ default: PlacesMap }))
     .catch(() => ({
-      default: () => <p role="status">底圖暫時無法載入，仍可使用清單及手動輸入座標。</p>,
+      default: () => <p role="status">底圖暫時無法載入，仍可使用景點清單或搜尋地址。</p>,
     })),
 )
 
@@ -58,6 +58,7 @@ export function PlaceBrowse({
   picking = false,
   draftLocation,
   fallbackCenter,
+  listLabel = '景點清單',
 }: {
   places: readonly (PlaceValues & { id: string })[]
   destination: string
@@ -67,6 +68,7 @@ export function PlaceBrowse({
   picking?: boolean
   draftLocation?: PlaceLocation | null
   fallbackCenter?: PlaceLocation
+  listLabel?: string
 }) {
   const isNarrow = useSyncExternalStore(listenLayout, isCompact)
   const pins = places.map(({ id, name, location }, index) => ({
@@ -88,7 +90,7 @@ export function PlaceBrowse({
           aria-pressed={browse.view === 'list'}
           onClick={() => browse.setView('list')}
         >
-          <List size={16} aria-hidden="true" /> 景點清單
+          <List size={16} aria-hidden="true" /> {listLabel}
         </button>
         <button
           className="button button-outlined"
@@ -116,7 +118,7 @@ export function PlaceBrowse({
                   connect: false,
                   select: (id) => browse.setSelection({ id, from: 'map' }),
                   fallback: () => (
-                    <p className="place-muted">請從景點清單查看地址、座標或連結。</p>
+                    <p className="place-muted">請從景點清單查看地址或開啟 Google Maps。</p>
                   ),
                 }}
               />

@@ -127,7 +127,9 @@ export function App() {
               <GuestWorkspace />
             </Suspense>
           }
-        />
+        >
+          <PageRoute path="places/:placeId/edit" element={<Outlet />} />
+        </PageRoute>
         <PageRoute
           path="demo"
           element={
