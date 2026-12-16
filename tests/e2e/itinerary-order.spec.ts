@@ -108,6 +108,7 @@ test('拖曳與按鈕鍵盤調整使用相同草稿，發布後順序可恢復',
         type: 'touchStart',
         touchPoints: [{ x, y }],
       })
+      await page.waitForTimeout(360)
       let targetVisible = false
       for (let step = 1; step <= 32; step++) {
         const box = (await target.boundingBox())!

@@ -165,8 +165,8 @@ test('更新先排除其他分頁，原分頁保留草稿及本機旅程，再�
   }
 })
 
-test('iOS Safari 安裝說明可展開，窄畫面離線提示不溢出', async ({ browser }, info) => {
-  const context = await browser.newContext({ ...devices['iPhone 15'], baseURL: 'http://127.0.0.1:4175' })
+test('iOS Safari 安裝說明可展開，窄畫面離線提示不溢出', async ({ browser, baseURL }, info) => {
+  const context = await browser.newContext({ ...devices['iPhone 15'], baseURL })
   try {
     const page = await context.newPage()
     await page.goto('/')
