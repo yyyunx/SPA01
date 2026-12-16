@@ -9,6 +9,7 @@ const Account = lazy(() => import('../account/Account'))
 const TripWorkspace = lazy(() => import('../trips/TripWorkspace'))
 const InviteAccess = lazy(() => import('../trips/InviteAccess'))
 const DemoWorkspace = lazy(() => import('../demo/DemoWorkspace'))
+const DemoPracticeWorkspace = lazy(() => import('../demo/DemoPracticeWorkspace'))
 const SessionLinks = lazy(() => import('../account/SessionLinks'))
 const GuestWorkspace = lazy(() => import('../guest/GuestWorkspace'))
 const GuestImportWorkspace = lazy(() => import('../guest/GuestImportWorkspace'))
@@ -152,6 +153,16 @@ export function App() {
             </Suspense>
           }
         />
+        <PageRoute
+          path="demo/new"
+          element={
+            <Suspense fallback={<main id="main" className="container simple-page"><p role="status">正在開啟虛構示範…</p></main>}>
+              <DemoPracticeWorkspace />
+            </Suspense>
+          }
+        >
+          <PageRoute path="places/:placeId/edit" element={<Outlet />} />
+        </PageRoute>
         <PageRoute
           path="guest/import"
           element={

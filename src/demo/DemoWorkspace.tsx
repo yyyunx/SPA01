@@ -116,6 +116,9 @@ export default function DemoWorkspace() {
             </button>
           </div>
         </details>
+        <Link className="button button-outlined demo-create-trip" to="/demo/new">
+          建立旅程
+        </Link>
         {legacy.length > 0 && (
           <span className="workspace-status" role="status">
             舊台南示範可備份
@@ -140,7 +143,7 @@ export default function DemoWorkspace() {
             重設這份虛構示範？
           </h2>
           <p>
-            這會以高雄初始樣本取代本機高雄示範的操作及支出。舊台南備份、私人帳號與自訂訪客資料仍保留。
+            這會還原高雄示範並清除自訂示範旅程。舊台南備份、私人帳號與自訂訪客資料仍保留。
           </p>
           <div className="trip-actions">
             <button

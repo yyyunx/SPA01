@@ -5,6 +5,7 @@ import { decodeDemoTrip } from './demo-validation'
 // 高雄版本使用獨立資料庫。台南版本保留供下載備份。
 const databaseName = 'tripsync-fictional-demo-v3'
 const storeName = 'demo'
+export const practiceTripKey = 'practice-trip'
 
 function readLegacyDemo(name: string): Promise<unknown> {
   return new Promise((resolve) => {
@@ -50,10 +51,10 @@ export class DemoChangedError extends Error {
 }
 
 // 此資料庫僅存虛構示範，與私人帳號及未來自訂訪客旅程使用不同儲存空間。
-function transact(
-  change: (stored: DemoTrip | undefined) => DemoTrip,
-  replace = false,
-): Promise<DemoTrip> {
+export function transactDemo<T>(
+  key: string,
+  change: (stored: unknown, store: IDBObjectStore) => T,
+): Promise<T> {
   return new Promise((resolve, reject) => {
     let opening: IDBOpenDBRequest
     try {
@@ -78,15 +79,12 @@ function transact(
       try {
         const transaction = db.transaction(storeName, 'readwrite')
         const store = transaction.objectStore(storeName)
-        const request = store.get('trip')
-        let result: DemoTrip
+        const request = store.get(key)
+        let result: T
         let failure: unknown
         request.onsuccess = () => {
           try {
-            const stored =
-              replace || request.result === undefined ? undefined : decodeDemoTrip(request.result)
-            result = decodeDemoTrip(change(stored))
-            store.put(result, 'trip')
+            result = change(request.result, store)
           } catch (error) {
             failure = error
             transaction.abort()
@@ -105,6 +103,15 @@ function transact(
         reject(new Error('本機示範儲存空間暫時無法開啟，請重試。'))
       }
     }
+  })
+}
+
+function transact(change: (stored: DemoTrip | undefined) => DemoTrip, replace = false) {
+  return transactDemo('trip', (stored, store) => {
+    const trip = decodeDemoTrip(change(replace || stored === undefined ? undefined : decodeDemoTrip(stored)))
+    store.put(trip, 'trip')
+    if (replace) store.delete(practiceTripKey)
+    return trip
   })
 }
 

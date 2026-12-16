@@ -18,11 +18,13 @@ export function GuestPlaces({
   busy,
   commit,
   editPlaceId,
+  basePath = '/guest',
 }: {
   trip: GuestTrip
   busy: boolean
   commit: (value: GuestTrip, expectedRevision?: number) => Promise<boolean>
   editPlaceId?: string
+  basePath?: string
 }) {
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -74,7 +76,7 @@ export function GuestPlaces({
   function closeEditor() {
     if (editPlaceId) {
       if (state?.fromGuestPlaces === true) void navigate(-1)
-      else void navigate('/guest', { replace: true })
+      else void navigate(basePath, { replace: true })
       return
     }
     setEditing(null)
@@ -101,7 +103,7 @@ export function GuestPlaces({
     return (
       <section className="trip-empty">
         <h1>找不到這個景點</h1>
-        <Link className="context-link" to="/guest">
+        <Link className="context-link" to={basePath}>
           回到景點收藏
         </Link>
       </section>
@@ -109,7 +111,7 @@ export function GuestPlaces({
   return (
     <section aria-label={editPlaceId ? '編輯本機景點' : '本機景點收藏'}>
       {editPlaceId && (
-        <Link className="context-link" to="/guest" replace>
+        <Link className="context-link" to={basePath} replace>
           回到景點收藏
         </Link>
       )}
@@ -265,7 +267,7 @@ export function GuestPlaces({
                   <div className="place-card-actions">
                     <Link
                       className="button button-outlined"
-                      to={`/guest/places/${place.id}/edit`}
+                      to={`${basePath}/places/${place.id}/edit`}
                       state={{ fromGuestPlaces: true }}
                     >
                       編輯景點

@@ -48,7 +48,15 @@ export function storeNewGuestTrip(settings: TripValues) {
 }
 
 export function saveGuestTrip(localId: string, expectedRevision: number, value: GuestTrip) {
-  const current = readGuestTrip()
+  return writeGuestTrip(nextGuestTripRevision(readGuestTrip(), localId, expectedRevision, value))
+}
+
+export function nextGuestTripRevision(
+  current: GuestTrip | null,
+  localId: string,
+  expectedRevision: number,
+  value: GuestTrip,
+) {
   if (
     !current ||
     current.localId !== localId ||
@@ -67,7 +75,7 @@ export function saveGuestTrip(localId: string, expectedRevision: number, value: 
   }
   if (!sameScheduleValue(current.rescueHistory, value.rescueHistory))
     throw new Error('救援歷史只能與救援行程一起保存。')
-  return writeGuestTrip({ ...value, revision: current.revision + 1 })
+  return { ...value, revision: current.revision + 1 }
 }
 
 function protectPast(original: DayDraft, next: DayDraft) {
@@ -123,7 +131,10 @@ function currentGuest(localId: string, revision?: number) {
 }
 
 export function readGuestRescueInputs(localId: string, day: number) {
-  const trip = currentGuest(localId)
+  return guestRescueInputs(currentGuest(localId), day)
+}
+
+export function guestRescueInputs(trip: GuestTrip, day: number) {
   const input = guestScheduleInput(trip, day)
   return { ...input, validVotes: trip.votes, scheduleRevision: trip.revision, trip }
 }
@@ -161,22 +172,31 @@ export function previewGuestRescue(
   selected: ReadonlySet<string>,
 ) {
   const trip = currentGuest(localId, revision)
-  const request: GuestRescueRequest = {
-    id: crypto.randomUUID(),
-    localId,
-    revision,
-    dayRevision: guestScheduleInput(trip, context.day).dayRevision,
-    event,
-    context,
-    selected: [...selected],
-  }
-  const { result } = planGuestRescue(trip, request)
+  const { request, result } = prepareGuestRescue(trip, event, context, selected)
   try {
     sessionStorage.setItem(previewKey(localId, context.day), JSON.stringify(request))
   } catch {
     throw new Error('救援預覽尚未保存，請確認本機儲存空間與權限。')
   }
   return { id: request.id, result }
+}
+
+export function prepareGuestRescue(
+  trip: GuestTrip,
+  event: RescueEvent,
+  context: RescueContext,
+  selected: ReadonlySet<string>,
+) {
+  const request: GuestRescueRequest = {
+    id: crypto.randomUUID(),
+    localId: trip.localId,
+    revision: trip.revision,
+    dayRevision: guestScheduleInput(trip, context.day).dayRevision,
+    event,
+    context,
+    selected: [...selected],
+  }
+  return { request, result: planGuestRescue(trip, request).result }
 }
 
 export function applyGuestRescue(localId: string, day: number, id: string) {
@@ -197,13 +217,19 @@ export function applyGuestRescue(localId: string, day: number, id: string) {
   } catch {
     throw new Error('救援草稿無法辨識或已有新版，請重新預覽。')
   }
+  return writeGuestTrip(applyGuestRescueDraft(current, request))
+}
+
+export function applyGuestRescueDraft(current: GuestTrip, request: GuestRescueRequest): GuestTrip {
+  if (current.localId !== request.localId) throw new GuestChangedError()
   if (current.revision !== request.revision) throw new GuestChangedError()
+  const { id, context: { day } } = request
   const { input, result } = planGuestRescue(current, request)
   if (input.dayRevision !== request.dayRevision) throw new GuestChangedError()
   const target = composeRescueDay(input.original, result)
   const appliedRevision = current.revision + 1
   // 正式日程與歷史位於同一份資料，一次 setItem 成功後才回報套用完成。
-  return writeGuestTrip({
+  return {
     ...current,
     revision: appliedRevision,
     days: current.days.map((entry) =>
@@ -225,5 +251,5 @@ export function applyGuestRescue(localId: string, day: number, id: string) {
         changes: result.difference.changes,
       },
     ],
-  })
+  }
 }

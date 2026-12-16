@@ -1,6 +1,6 @@
 import { WorkspaceTabs } from '../app/WorkspaceTabs'
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useMatch } from 'react-router-dom'
+import { Link, useMatch, useNavigate } from 'react-router-dom'
 import { TripForm, emptyTripDraft } from '../trips/TripForm'
 import { GuestChangedError, readGuestTrip, saveGuestTrip, storeNewGuestTrip } from './guest-store'
 import type { GuestTrip } from './guest-trip'
@@ -9,12 +9,22 @@ import { LocalSchedule } from '../scheduling/LocalSchedule'
 import { sameScheduleValue } from '../scheduling/rebase-day'
 import { GuestPlaces } from './GuestPlaces'
 import { GuestRescuePanel } from './GuestRescuePanel'
+import type { GuestRescueStore } from './GuestRescuePanel'
 import { rescueEventNames } from '../scheduling/rescue-plan'
 import '../trips/trips.css'
 import '../demo/demo.css'
 
-export default function GuestWorkspace() {
-  const editPlaceId = useMatch('/guest/places/:placeId/edit')?.params.placeId
+interface DemoWorkspaceStorage {
+  read: () => Promise<GuestTrip | null>
+  create: (settings: Parameters<typeof storeNewGuestTrip>[0]) => Promise<GuestTrip>
+  save: (...args: Parameters<typeof saveGuestTrip>) => Promise<GuestTrip>
+  createRescueStore: () => GuestRescueStore
+}
+
+export default function GuestWorkspace({ demo }: { demo?: DemoWorkspaceStorage }) {
+  const basePath = demo ? '/demo/new' : '/guest'
+  const editPlaceId = useMatch(`${basePath}/places/:placeId/edit`)?.params.placeId
+  const navigate = useNavigate()
   const [trip, setTrip] = useState<GuestTrip | null>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
@@ -33,32 +43,35 @@ export default function GuestWorkspace() {
   }, [])
   useEffect(() => {
     let current = true
-    queueMicrotask(() => {
+    void (async () => {
+      await Promise.resolve()
       if (!current) return
       try {
-        setTrip(readGuestTrip())
+        const value = demo ? await demo.read() : readGuestTrip()
+        if (!current) return
+        setTrip(value)
         setReady(true)
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : '無法讀取本機旅程。')
+        if (current) setError(reason instanceof Error ? reason.message : '無法讀取本機旅程。')
       }
-    })
+    })()
     return () => {
       current = false
     }
-  }, [attempt])
+  }, [attempt, demo])
   async function commit(value: GuestTrip, revision = trip?.revision) {
     if (!trip || busy || revision === undefined) return false
     setBusy(true)
     setNotice('')
     setError('')
     try {
-      setTrip(saveGuestTrip(trip.localId, revision, value))
-      setNotice('已儲存於此分頁。')
+      setTrip(demo ? await demo.save(trip.localId, revision, value) : saveGuestTrip(trip.localId, revision, value))
+      setNotice(demo ? '已儲存於此瀏覽器。' : '已儲存於此分頁。')
       return true
     } catch (reason) {
       if (reason instanceof GuestChangedError) {
         try {
-          const latest = readGuestTrip()
+          const latest = demo ? await demo.read() : readGuestTrip()
           if (latest?.localId === trip.localId) setTrip(latest)
         } catch {
           /* 來源暫時無法讀取時仍保留畫面上的草稿。 */
@@ -72,7 +85,11 @@ export default function GuestWorkspace() {
   }
   return (
     <main id="main" className="container demo-page">
-      {!editPlaceId && <Link className="context-link" to="/">回到首頁</Link>}
+      {!editPlaceId && (
+        <Link className="context-link" to={demo ? '/demo' : '/'}>
+          {demo ? '回到高雄示範' : '回到首頁'}
+        </Link>
+      )}
       {error && !trip ? (
         <section>
           <h1>本機旅程暫時無法開啟</h1>
@@ -97,11 +114,11 @@ export default function GuestWorkspace() {
         <>
           {error && <p className="notice notice-error" role="alert">{error}</p>}
           {trip ? (
-            <GuestPlaces key={editPlaceId} trip={trip} busy={busy} commit={commit} editPlaceId={editPlaceId} />
+            <GuestPlaces key={editPlaceId} trip={trip} busy={busy} commit={commit} editPlaceId={editPlaceId} basePath={basePath} />
           ) : (
             <section className="trip-empty">
               <h1>此分頁沒有本機景點</h1>
-              <Link className="context-link" to="/guest">回到本機旅程</Link>
+              <Link className="context-link" to={basePath}>回到旅程</Link>
             </section>
           )}
         </>
@@ -109,12 +126,13 @@ export default function GuestWorkspace() {
         <TripForm
           local
           initial={emptyTripDraft}
-          title="建立自己的本機旅程"
+          title={demo ? '建立示範旅程' : '建立自己的本機旅程'}
           onCancel={() => {
-            window.history.back()
+            if (demo) void navigate('/demo')
+            else window.history.back()
           }}
           onSave={async (settings) => {
-            setTrip(storeNewGuestTrip(settings))
+            setTrip(demo ? await demo.create(settings) : storeNewGuestTrip(settings))
           }}
         />
       ) : (
@@ -125,6 +143,7 @@ export default function GuestWorkspace() {
               {trip.settings.destination}・{trip.days.length} 天・{trip.settings.timeZone}
             </p>
             <div className="guest-header-actions">
+              {demo ? <span className="demo-badge">自訂示範・僅存於此瀏覽器</span> : <>
               <details className="workspace-help">
                 <summary>資料僅儲存在此分頁</summary>
                 <p>重新整理可續用。關閉分頁或清除網站資料可能遺失本機內容。</p>
@@ -132,6 +151,7 @@ export default function GuestWorkspace() {
               <Link className="text-button" to="/guest/import">
                 登入並預覽匯入
               </Link>
+              </>}
               {notice && (
                 <span className="workspace-status" role="status">
                   {notice}
@@ -151,7 +171,7 @@ export default function GuestWorkspace() {
             onSelect={setView}
           />
           {view === 'places' ? (
-            <GuestPlaces trip={trip} busy={busy} commit={commit} />
+            <GuestPlaces trip={trip} busy={busy} commit={commit} basePath={basePath} />
           ) : (
             <LocalSchedule
               key={trip.localId}
@@ -161,7 +181,7 @@ export default function GuestWorkspace() {
               votes={trip.votes}
               member={guestPreferenceOwner}
               busy={busy}
-              scope="本機"
+              scope={demo ? '示範' : '本機'}
               destination={trip.settings.destination}
               rescue={(index, dismiss, rain) => (
                 <GuestRescuePanel
@@ -171,6 +191,7 @@ export default function GuestWorkspace() {
                   applied={rescued}
                   refreshed={setTrip}
                   rain={rain}
+                  createStore={demo?.createRescueStore}
                 />
               )}
               persistDay={async (index, draft, revision) => {
