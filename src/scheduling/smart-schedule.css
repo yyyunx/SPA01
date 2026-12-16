@@ -23,6 +23,221 @@
   gap: 0.5rem;
   color: #086055;
 }
+.rescue-form,
+.rescue-result {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rescue-result-heading h4,
+.rescue-timeline h4 {
+  color: var(--teal-dark);
+  font-weight: 800;
+}
+.rescue-progress,
+.rescue-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.4rem;
+  margin: 0;
+}
+.rescue-progress div,
+.rescue-metrics div,
+.rescue-required {
+  background: var(--surface-soft);
+  border-radius: var(--control-radius);
+  padding: 0.55rem 0.7rem;
+  overflow-wrap: anywhere;
+}
+.rescue-progress dt,
+.rescue-metrics dt {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--teal-dark);
+  font-size: 0.82rem;
+}
+.rescue-progress dd,
+.rescue-metrics dd {
+  margin: 0.15rem 0 0;
+  font-weight: 750;
+}
+.rescue-progress small {
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+}
+.rescue-muted,
+.rescue-timeline small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.rescue-events,
+.rescue-affected {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rescue-events legend,
+.rescue-affected legend {
+  margin-block-end: 0.3rem;
+  font-weight: 750;
+}
+.rescue-event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr));
+  gap: 0.4rem;
+}
+.rescue-event {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.55rem;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.rescue-event svg {
+  flex: none;
+  color: var(--teal-dark);
+}
+.rescue-event input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.rescue-event:has(:checked) {
+  background: var(--accent-soft);
+  border-color: var(--teal);
+  font-weight: 750;
+}
+.rescue-event:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.rescue-event-fields,
+.rescue-advanced[open] {
+  display: grid;
+  gap: 0.5rem;
+}
+.rescue-field-row,
+.rescue-quick-times,
+.rescue-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+}
+.rescue-field-row .form-field,
+.rescue-short-field {
+  max-width: 16rem;
+  min-width: min(8rem, 100%);
+}
+.rescue-form select {
+  display: block;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 0.35rem;
+  padding-inline: 0.55rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.rescue-quick-times .button {
+  min-height: 44px;
+  padding-inline: 0.55rem;
+}
+.rescue-quick-times [aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--teal);
+}
+.rescue-checklist {
+  max-height: 13rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+.rescue-disclosure {
+  border-top: 1px solid var(--line);
+}
+.rescue-disclosure > summary {
+  padding: 0.4rem 0;
+  color: var(--teal-dark);
+  cursor: pointer;
+  font-weight: 750;
+}
+.rescue-actions {
+  justify-content: flex-end;
+}
+.rescue-actions > p {
+  flex: 1 0 100%;
+}
+.rescue-result {
+  border-top: 1px solid var(--line);
+  padding-top: 0.65rem;
+}
+.rescue-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rescue-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.55rem;
+}
+.rescue-timeline {
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+.rescue-timeline li,
+.rescue-changes li {
+  padding-block: 0.35rem;
+}
+.rescue-timeline ol {
+  max-height: 17rem;
+  overflow-y: auto;
+}
+.rescue-timeline small {
+  display: block;
+  margin-inline-start: 0;
+}
+.rescue-timeline time {
+  color: var(--teal-dark);
+  font-variant-numeric: tabular-nums;
+}
+.rescue-changes li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+.rescue-changes li > span {
+  flex: none;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  padding: 0.1rem 0.45rem;
+  font-size: 0.8rem;
+}
+.rescue-changes li > span[data-kind='removed'] {
+  background: #f8e4e6;
+  color: #8f2d38;
+}
+.rescue-required ul,
+.rescue-constraints {
+  margin: 0.2rem 0 0;
+  padding-left: 1.1rem;
+}
 .smart-schedule p,
 .smart-schedule h3,
 .smart-schedule h4 {

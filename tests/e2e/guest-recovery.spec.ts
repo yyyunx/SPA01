@@ -46,10 +46,12 @@ test('本機救援拒絕持久來源新版後，可重新讀取並再次預覽�
   await page.getByRole('button', { name: '每日行程', exact: true }).click()
   await page.getByRole('button', { name: '行程救援', exact: true }).click()
   const rescue = page.getByRole('region', { name: '行程救援', exact: true })
+  await rescue.getByText('進階設定', { exact: true }).click()
+  await rescue.getByLabel('目前位置', { exact: true }).selectOption('manual')
   await rescue.getByLabel('目前緯度', { exact: true }).fill('23')
   await rescue.getByLabel('目前經度', { exact: true }).fill('120')
-  await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
-  await expect(rescue.getByRole('button', { name: '確認套用救援', exact: true })).toBeVisible()
+  await rescue.getByRole('button', { name: '重新規劃行程', exact: true }).click()
+  await expect(rescue.getByRole('button', { name: '套用新行程', exact: true })).toBeVisible()
   await page.evaluate(async () => {
     const path = '/src/guest/guest-store.ts'
     const { readGuestTrip, saveGuestTrip } = (await import(
@@ -61,11 +63,11 @@ test('本機救援拒絕持久來源新版後，可重新讀取並再次預覽�
       settings: { ...trip.settings, description: '較新的來源' },
     })
   })
-  await rescue.getByRole('button', { name: '確認套用救援', exact: true }).click()
+  await rescue.getByRole('button', { name: '套用新行程', exact: true }).click()
   await expect(rescue.getByRole('alert')).toContainText('本機旅程已有新版')
   await rescue.getByRole('button', { name: '重新讀取救援輸入', exact: true }).click()
-  await expect(rescue.getByRole('button', { name: '預覽救援草稿', exact: true })).toBeEnabled()
-  await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
-  await rescue.getByRole('button', { name: '確認套用救援', exact: true }).click()
+  await expect(rescue.getByRole('button', { name: '重新規劃行程', exact: true })).toBeEnabled()
+  await rescue.getByRole('button', { name: '重新規劃行程', exact: true }).click()
+  await rescue.getByRole('button', { name: '套用新行程', exact: true }).click()
   await expect(page.getByText('已套用本機救援行程。', { exact: true })).toBeVisible()
 })

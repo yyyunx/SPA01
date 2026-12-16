@@ -13,10 +13,19 @@ export const scheduleIssueText: Record<ScheduleIssueCode, string> = {
   'time-zone': '行程遇到當地時區切換，請調整時間。',
 }
 
+export function formatTravelDistance(meters: number) {
+  return (meters / 1000).toFixed(1) + ' 公里'
+}
+
+export function travelDistanceLabel(leg: TravelLeg) {
+  if (leg.meters === null || !Number.isFinite(leg.meters) || leg.meters < 0) return ''
+  return (leg.source === 'google' ? '實際路線 ' : '直線 ') + formatTravelDistance(leg.meters)
+}
+
 export function travelLegLabel(leg: TravelLeg) {
-  if (leg.source === 'google') return `Google Maps 預估 ${leg.minutes} 分鐘`
-  const distance = leg.meters === null ? '' : ` · 直線 ${(leg.meters / 1000).toFixed(1)} 公里`
+  const distance = travelDistanceLabel(leg)
+  if (leg.source === 'google') return `Google Maps 預估 ${leg.minutes} 分鐘` + (distance && ' · ' + distance)
   if (leg.source === 'omitted') return '路段未納入'
   if (leg.source === 'missing') return '交通資料待補'
-  return (leg.source === 'override' ? '手動交通' : '估算交通') + ` ${leg.minutes} 分鐘${distance}`
+  return (leg.source === 'override' ? '手動交通' : '估算交通') + ` ${leg.minutes} 分鐘` + (distance && ' · ' + distance)
 }

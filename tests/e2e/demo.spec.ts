@@ -117,19 +117,19 @@ test('Flagship 的三方案、六事件入口及虛構還款可直接操作，�
   }
   await page.getByRole('button', { name: '12月5日', exact: true }).click()
   await page.getByRole('button', { name: '行程救援', exact: true }).click()
-  await expect(page.getByRole('combobox', { name: '發生事件' }).getByRole('option')).toHaveCount(
-    6,
-  )
-  await expect(page.getByLabel('延誤後可用時間', { exact: true })).toHaveValue('11:00')
-  const event = page.getByRole('combobox', { name: '發生事件' })
-  await event.selectOption('rain')
+  const rescue = page.getByRole('region', { name: '行程救援', exact: true })
+  await expect(rescue.getByRole('radio')).toHaveCount(6)
+  await expect(rescue.getByRole('button', { name: '使用裝置定位' })).toHaveCount(0)
+  await expect(rescue.getByLabel('模擬時間', { exact: true })).toBeHidden()
+  await expect(rescue.getByText('延誤後可用時間', { exact: false })).toContainText('10:30')
+  await rescue.getByRole('radio', { name: '突然下雨', exact: true }).check()
   await expect(page.getByLabel('雨勢影響至', { exact: true })).toHaveValue('19:00')
   await page
     .getByRole('group', { name: '受影響景點', exact: true })
     .getByRole('checkbox', { name: '西子灣風景區', exact: true })
     .check()
-  await page.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
-  await page.getByRole('button', { name: '確認套用救援', exact: true }).click()
+  await page.getByRole('button', { name: '重新規劃行程', exact: true }).click()
+  await page.getByRole('button', { name: '套用新行程', exact: true }).click()
   const day = page.getByRole('list', { name: '示範當日時間軸' })
   await expect(day).toContainText('西子灣午餐')
   await expect(day.getByRole('listitem').filter({ hasText: '國立中山大學' })).toContainText(

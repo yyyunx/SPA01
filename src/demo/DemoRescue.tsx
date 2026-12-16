@@ -80,26 +80,19 @@ export function DemoRescue({
     [trip, index, commit],
   )
   return (
-    <>
-      <p className="notice">六事件均為本機虛構情境，使用正式救援演算法；不會同步到其他旅伴。</p>
-      {index === 1 && (
-        <p>
-          示範下雨時可勾選西子灣。臨時休館可改選領事館；提前結束時，先把目前時間調到活動進行中，再填實際結束時間。
-        </p>
-      )}
-      <RescueWorkspace
-        repository={repository}
-        day={demoDates[index]}
-        timeZone="Asia/Taipei"
-        inputRevision={trip.revision}
-        latestRevision={trip.revision}
-        connected
-        initialTime={index === 1 ? westBayRain : undefined}
-        initialRain={rain}
-        scope="本機"
-        dismiss={dismiss}
-        applied={dismiss}
-      />
-    </>
+    <RescueWorkspace
+      repository={repository}
+      day={demoDates[index]}
+      timeZone="Asia/Taipei"
+      inputRevision={trip.revision}
+      latestRevision={trip.revision}
+      connected
+      simulation
+      initialTime={index === 1 ? westBayRain : undefined}
+      initialRain={rain}
+      scope="本機"
+      dismiss={dismiss}
+      applied={dismiss}
+    />
   )
 }

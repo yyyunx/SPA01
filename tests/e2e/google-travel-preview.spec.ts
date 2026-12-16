@@ -11,14 +11,23 @@ test('公開高雄示範不使用 Google API 即可查看路線、打烊提醒�
   await page.getByRole('button', { name: '12月5日', exact: true }).click()
   await page.getByRole('button', { name: '體驗路線與天氣檢查', exact: true }).click()
   const panel = page.getByRole('region', { name: '路線與天氣示範' })
-  await expect(panel).toContainText('此情境使用模擬車程、營業時間與降雨資料。')
-  await expect(panel.getByRole('heading', { name: '情境路線試算' })).toBeVisible()
+  await expect(panel).toContainText('模擬車程、營業時間與降雨資料')
+  await expect(panel).toContainText('實際路線 未取得')
+  await expect(panel.getByRole('table')).toBeHidden()
+  await panel.getByText('詳細路段試算', { exact: true }).click()
+  await expect(panel.getByRole('table')).toContainText('直線')
+  await panel.getByText('查看行程提醒', { exact: false }).click()
   await expect(panel.getByRole('list', { name: '路線試算提醒' })).toContainText(/打狗英國領事館文化園區.*打烊/u)
+  await panel.getByText('各景點天氣', { exact: true }).click()
   await expect(panel).toContainText('降水機率 80%')
   await panel.getByRole('button', { name: '用西子灣風景區的預報規劃雨天備案' }).click()
-  await expect(page.getByLabel('發生事件')).toHaveValue('rain')
-  await page.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
-  await expect(page.getByRole('button', { name: '確認套用救援', exact: true })).toBeVisible()
+  await expect(page.getByRole('radio', { name: '突然下雨', exact: true })).toBeChecked()
+  await page.getByRole('button', { name: '重新規劃行程', exact: true }).click()
+  await expect(page.getByRole('button', { name: '套用新行程', exact: true })).toBeVisible()
+  await expect(page.getByRole('list', { name: '原本行程', exact: true })).toContainText('西子灣風景區')
+  await expect(page.getByRole('list', { name: '調整後行程', exact: true })).not.toContainText('西子灣風景區')
+  await page.getByRole('button', { name: '保留原行程', exact: true }).click()
+  await expect(page.getByRole('list', { name: '示範當日時間軸', exact: true })).toContainText('西子灣風景區')
   expect(google).toEqual([])
 })
 
@@ -27,7 +36,9 @@ test('本機行程可批次試算路段、核對逐時天氣並帶入雨天救�
   await page.clock.setFixedTime(new Date('2026-12-15T00:15:00Z'))
   let routeCalls = 0
   let weatherCalls = 0
+  let rejectRequests = false
   await page.route('**/__tripsync/maps-demo/route', async (route) => {
+    if (rejectRequests) return route.fulfill({ status: 503, json: {} })
     routeCalls++
     expect(route.request().postDataJSON()).toMatchObject({ mode: 'driving', points: [
       { lat: 22.67, lng: 120.29 }, { lat: 22.68, lng: 120.29 }, { lat: 22.69, lng: 120.29 },
@@ -37,6 +48,7 @@ test('本機行程可批次試算路段、核對逐時天氣並帶入雨天救�
     ] }] } })
   })
   await page.route('**/__tripsync/maps-demo/weather?**', async (route) => {
+    if (rejectRequests) return route.fulfill({ status: 503, json: {} })
     weatherCalls++
     expect(new URL(route.request().url()).searchParams.get('lat')).toBe('22.68')
     await route.fulfill({ json: { forecastHours: [{
@@ -69,13 +81,30 @@ test('本機行程可批次試算路段、核對逐時天氣並帶入雨天救�
   await page.reload()
   await page.getByRole('button', { name: '每日行程', exact: true }).click()
   expect([routeCalls, weatherCalls]).toEqual([0, 0])
+  await expect(page.getByRole('region', { name: 'Google 路線與天氣', exact: true })).toContainText('尚未檢查')
   await page.getByRole('button', { name: '檢查路線與天氣', exact: true }).click()
-  await expect(page.getByText('湖畔公園 · 預計 10:10 抵達 · Google Maps 預估 70 分鐘')).toBeVisible()
+  const routePanel = page.getByRole('region', { name: 'Google 路線與天氣', exact: true })
+  await expect(routePanel).toContainText('實際路線 2.6 公里')
+  await expect(routePanel.getByRole('table')).toBeHidden()
+  await routePanel.getByText('詳細路段試算', { exact: true }).click()
+  const leg = routePanel.getByRole('row').filter({ hasText: '湖畔公園' })
+  await expect(leg).toContainText('10:10')
+  await expect(leg).toContainText('70 分鐘')
+  await expect(leg).toContainText('實際路線 1.6 公里')
+  const timeline = page.getByRole('list', { name: '本機當日時間軸' })
+  await expect(timeline.getByText('Google Maps 預估 70 分鐘 · 實際路線 1.6 公里')).toBeVisible()
+  await routePanel.getByText('各景點天氣', { exact: true }).click()
   await expect(page.getByText('依路線試算，這個停留時段可能遇到休息或打烊。')).toBeVisible()
-  await expect(page.getByText(/降水機率 80% · 建議準備室內備案/u)).toBeVisible()
+  await expect(routePanel.getByText(/降水機率 80%/u)).toBeVisible()
   expect([routeCalls, weatherCalls]).toEqual([1, 1])
   await page.getByRole('button', { name: '用湖畔公園的預報規劃雨天備案' }).click()
-  await expect(page.getByLabel('發生事件')).toHaveValue('rain')
+  await expect(page.getByRole('radio', { name: '突然下雨', exact: true })).toBeChecked()
   await expect(page.getByLabel('雨勢影響至', { exact: true })).toHaveValue('11:00')
   await expect(page.getByRole('checkbox', { name: '湖畔公園' })).toBeChecked()
+  await page.getByRole('button', { name: '關閉救援', exact: true }).click()
+  rejectRequests = true
+  await routePanel.getByRole('button', { name: '檢查路線與天氣', exact: true }).click()
+  await expect(routePanel.getByRole('alert')).toHaveText('檢查失敗')
+  await expect(routePanel).toContainText('實際路線 未取得')
+  await expect(routePanel).toContainText('沿用行程估算')
 })

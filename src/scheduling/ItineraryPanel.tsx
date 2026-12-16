@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { PlaceRouteSelection } from '../places/place-route'
 import { PlaceDirections } from '../places/PlaceFacts'
 import { VisitHoursNotice } from '../places/GooglePlaceHours'
-import { GoogleTravelPanel } from './GoogleTravelPanel'
+import { GoogleTravelPanel, TimelineTravelLeg } from './GoogleTravelPanel'
 import { listenPlaces } from '../places/place-store'
 import type { Place } from '../places/place-store'
 import { getTripFirestore } from '../lib/firestore'
@@ -24,7 +24,7 @@ import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
 import { formatMinute, ItineraryEditList, ItineraryEditor } from './ItineraryEditor'
 import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
 import { destinationId, evaluateDay, originId } from './manual-day'
-import type { DayDraft, DayItem } from './manual-day'
+import type { DayDraft, DayEvaluation, DayItem } from './manual-day'
 import { SmartSchedulePanel } from './SmartSchedulePanel'
 import { RescuePanel } from './RescuePanel'
 import { RescueHistory } from './RescueHistory'
@@ -93,6 +93,7 @@ export function ItineraryPanel({
   const [selection, setSelection] = useState<PlaceRouteSelection | null>(null)
   const [orderTarget, setOrderTarget] = useState<string | null>(null)
   const [orderNotice, setOrderNotice] = useState('')
+  const [routePreview, setRoutePreview] = useState<{ key: string; evaluation: DayEvaluation }>()
   const [places, setPlaces] = useState<Place[]>([])
   const placesById = useMemo(() => new Map(places.map((place) => [place.id, place])), [places])
   const invalid = workspace.invalidDays.has(day)
@@ -107,6 +108,7 @@ export function ItineraryPanel({
     [snapshot, day, placesById])
   const model = active?.draft ?? projection?.draft ?? newDay()
   const openEditor = (keepDraft = false) => {
+    setRoutePreview(undefined)
     setView('timeline')
     return workspace.open(day, keepDraft,
       (draft) => projectDayPlaces(draft, day, (id) => placesById.get(id)).draft)
@@ -128,6 +130,10 @@ export function ItineraryPanel({
     }
   }, [selection])
   const evaluation = evaluateDay(model)
+  const routeKey = `${tripId}:${day}:${stored?.revision ?? 0}:${JSON.stringify(model)}`
+  const liveEvaluation = !active && !rescueOpen && !smartOpen && routePreview?.key === routeKey
+    ? routePreview.evaluation : undefined
+  const liveRows = liveEvaluation ? new Map(liveEvaluation.rows.map((row) => [row.id, row])) : null
   const closedStops = new Set(evaluation.issues.filter(({ code }) => code === 'closed').map(({ itemId }) => itemId))
   const protectedPrefix = rescuePrefixIds(model)
   const rows = new Map(evaluation.rows.map((row) => [row.itemId, row]))
@@ -218,6 +224,7 @@ export function ItineraryPanel({
               disabled={!fresh || !online || busy || smartOpen || rescueOpen}
               onClick={() => {
                 setSmartApplied(false)
+                setRoutePreview(undefined)
                 setSmartOpen(true)
               }}
             >
@@ -231,6 +238,7 @@ export function ItineraryPanel({
                 disabled={!fresh || !online || busy || smartOpen || rescueOpen}
                 onClick={() => {
                   setRescueApplied(false)
+                  setRoutePreview(undefined)
                   setRescueOpen(true)
                 }}
               >
@@ -400,8 +408,8 @@ export function ItineraryPanel({
         </div>
       )}
       {stored && !active && !rescueOpen && !smartOpen && (
-        <GoogleTravelPanel key={`${tripId}:${day}:${stored.revision}`} draft={model} places={places}
-          day={day} timeZone={timeZone} />
+        <GoogleTravelPanel key={routeKey} draft={model} places={places} day={day} timeZone={timeZone}
+          onEvaluation={(value) => setRoutePreview(value ? { key: routeKey, evaluation: value } : undefined)} />
       )}
       {!active && projection && projection.changed.length > 0 && (
         <p className="notice" role="status">景點資料已更新，請核對這天的停留時間與路段。</p>
@@ -527,12 +535,14 @@ export function ItineraryPanel({
                 <ol className="itinerary-timeline" role="list" aria-label="當日時間軸">
                   {model.items.map((item, index) => {
                     const row = rows.get(item.id)
+                    const live = liveRows?.get(item.id)
                     return (
                       <li
                         className="itinerary-row"
                         key={item.id}
                         data-selected={selection?.id === item.id}
                       >
+                        {row && <TimelineTravelLeg row={live ?? row} checked={Boolean(live)} />}
                         <div className="itinerary-row-time">
                           <span className="itinerary-sequence" aria-label={`第 ${index + 1} 站`}>
                             {index + 1}
@@ -575,15 +585,11 @@ export function ItineraryPanel({
                           {row && item.placeId && item.kind === 'visit' && !item.completed && (
                             <VisitHoursNotice place={stops[index].place} day={day}
                               starts={row.starts} ends={row.ends}
+                              liveStarts={live ? Math.max(live.arrives, live.starts) : undefined}
                               fallback={row.opening}
                               alreadyFlagged={closedStops.has(item.id)} />
                           )}
-                          {row && (
-                            <p>
-                              {travelLegLabel(row.transit)}
-                              {row.waitMinutes ? ' · 等待 ' + row.waitMinutes + ' 分鐘' : ''}
-                            </p>
-                          )}
+                          {row && row.waitMinutes > 0 && <p>等待 {row.waitMinutes} 分鐘</p>}
                           {canEdit &&
                             stored &&
                             !item.completed &&
@@ -612,8 +618,8 @@ export function ItineraryPanel({
               )}
               {model.destination && (
                 <p className="itinerary-end">
-                  抵達 {model.destination.name} · {formatMinute(evaluation.finish)} ·{' '}
-                  {travelLegLabel(evaluation.finalLeg)}
+                  抵達 {model.destination.name} · {formatMinute(liveEvaluation?.finish ?? evaluation.finish)} ·{' '}
+                  {travelLegLabel(liveEvaluation?.finalLeg ?? evaluation.finalLeg)}
                 </p>
               )}
             </div>

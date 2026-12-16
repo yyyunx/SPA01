@@ -85,21 +85,26 @@ test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async
   await page.getByRole('button', { name: '每日行程', exact: true }).click()
   await page.getByRole('button', { name: '行程救援', exact: true }).click({ timeout: 8000 })
   const rescue = page.getByRole('region', { name: '行程救援', exact: true })
+  await page.context().grantPermissions(['geolocation'])
+  await page.context().setGeolocation({ latitude: 23, longitude: 120 })
+  await rescue.getByText('進階設定', { exact: true }).click()
   await rescue.getByLabel('目前時間', { exact: true }).fill('09:00')
-  await rescue.getByLabel('目前緯度', { exact: true }).fill('23')
-  await rescue.getByLabel('目前經度', { exact: true }).fill('120')
-  await rescue.getByLabel('發生事件', { exact: true }).selectOption('rain')
-  await rescue.getByRole('checkbox', { name: '戶外公園', exact: true }).check()
+  await rescue.getByRole('button', { name: '使用裝置定位' }).click()
+  await expect(rescue.getByText('已取得裝置位置。', { exact: true })).toBeVisible()
+  await rescue.getByRole('radio', { name: '突然下雨', exact: true }).check()
+  await rescue.getByRole('group', { name: '受影響景點', exact: true })
+    .getByRole('checkbox', { name: '戶外公園', exact: true }).check()
   await rescue.getByLabel('雨勢影響至', { exact: true }).fill('11:00')
-  await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
+  await rescue.getByRole('button', { name: '重新規劃行程', exact: true }).click()
   await expect(rescue.getByText('已產生剩餘行程草稿。')).toBeVisible()
+  await rescue.getByText('景點變動與原因', { exact: true }).click()
   const changes = rescue.getByRole('list', { name: '救援差異' })
   await expect(changes.getByRole('listitem').filter({ hasText: '戶外公園' })).toContainText(
     '10:00 → 11:00',
   )
   await expect(
     rescue
-      .getByRole('list', { name: '剩餘行程' })
+      .getByRole('list', { name: '調整後行程' })
       .getByRole('listitem')
       .filter({ hasText: '已訂餐廳' }),
   ).toContainText('12:00')
@@ -110,30 +115,31 @@ test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async
       .filter({ hasText: '戶外公園' }),
   ).toContainText('10:00')
   for (const kind of ['closure', 'cancel']) {
-    await rescue.getByLabel('發生事件', { exact: true }).selectOption(kind)
-    await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
+    await rescue.getByRole('radio', { name: kind === 'closure' ? '臨時休館' : '取消可調整項目', exact: true }).check()
+    await rescue.getByRole('button', { name: '重新規劃行程', exact: true }).click()
+    await rescue.getByText('景點變動與原因', { exact: true }).click()
     await expect(changes.getByRole('listitem').filter({ hasText: '戶外公園' })).toContainText(
       '移除',
     )
   }
-  await rescue.getByLabel('發生事件', { exact: true }).selectOption('traffic')
+  await rescue.getByRole('radio', { name: '交通時間增加', exact: true }).check()
   await rescue.getByLabel('延誤路段終點', { exact: true }).selectOption('park-visit')
   await rescue.getByLabel('更新後交通分鐘', { exact: true }).fill('40')
-  await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
+  await rescue.getByRole('button', { name: '重新規劃行程', exact: true }).click()
   await expect(
     rescue
-      .getByRole('list', { name: '剩餘行程' })
+      .getByRole('list', { name: '調整後行程' })
       .getByRole('listitem')
       .filter({ hasText: '戶外公園' }),
   ).toContainText('手動交通 40 分鐘')
-  await rescue.getByLabel('發生事件', { exact: true }).selectOption('delay')
-  await rescue.getByLabel('延誤後可用時間', { exact: true }).fill('09:30')
-  await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
+  await rescue.getByRole('radio', { name: '行程延誤', exact: true }).check()
+  await rescue.getByLabel('延誤分鐘數', { exact: true }).fill('30')
+  await rescue.getByRole('button', { name: '重新規劃行程', exact: true }).click()
   await expect(rescue.getByText(/重排起點 09:30/u)).toBeVisible()
-  await rescue.getByLabel('發生事件', { exact: true }).selectOption('early-finish')
+  await rescue.getByRole('radio', { name: '提前結束', exact: true }).check()
   await rescue.getByLabel('目前時間', { exact: true }).fill('10:10')
   await rescue.getByLabel('實際結束時間', { exact: true }).fill('10:05')
-  await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
+  await rescue.getByRole('button', { name: '重新規劃行程', exact: true }).click()
   await expect(rescue.getByText(/重排起點 10:05/u)).toBeVisible()
   await expect(rescue.getByText(/保留已過與進行中活動 · 戶外公園/u)).toBeVisible()
   const otherBrowser = await browser.newContext({ viewport: page.viewportSize() ?? undefined })
@@ -148,7 +154,7 @@ test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async
       .getByRole('button', { name: '投一票', exact: true })
       .click()
     await expect(peer.getByRole('button', { name: '撤回投票', exact: true })).toBeVisible()
-    await rescue.getByRole('button', { name: '確認套用救援', exact: true }).click()
+    await rescue.getByRole('button', { name: '套用新行程', exact: true }).click()
     await expect(rescue.getByText(/排程輸入有新版/u)).toBeVisible()
     await peer.getByRole('button', { name: '每日行程', exact: true }).click()
     await expect(
@@ -158,12 +164,13 @@ test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async
         .filter({ hasText: '戶外公園' }),
     ).toContainText('10:00')
     await rescue.getByRole('button', { name: '重新讀取救援輸入', exact: true }).click()
+    await rescue.getByText('進階設定', { exact: true }).click()
     await rescue.getByLabel('目前時間', { exact: true }).fill('10:10')
     await rescue.getByLabel('實際結束時間', { exact: true }).fill('10:05')
-    await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
+    await rescue.getByRole('button', { name: '重新規劃行程', exact: true }).click()
     await expect(rescue.getByText(/重排起點 10:05/u)).toBeVisible()
     await rescue
-      .getByRole('button', { name: '確認套用救援', exact: true })
+      .getByRole('button', { name: '套用新行程', exact: true })
       .click({ timeout: 8000 })
     await expect(page.getByText('已套用救援行程。', { exact: true })).toBeVisible()
     await expect(
@@ -184,16 +191,17 @@ test('旅伴可以回報下雨並預覽固定活動保留及移時差異', async
       page.getByRole('list', { name: '救援歷史紀錄' }).getByRole('heading'),
     ).toHaveCount(1)
     await page.getByRole('button', { name: '行程救援', exact: true }).click()
+    await rescue.getByText('進階設定', { exact: true }).click()
     await rescue.getByLabel('目前時間', { exact: true }).fill('10:10')
-    await expect(rescue.getByText('目前進行中活動 · 無', { exact: true })).toBeVisible()
-    await rescue.getByLabel('延誤後可用時間', { exact: true }).fill('10:20')
-    await rescue.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
+    await expect(rescue.locator('dl').first().getByText('無', { exact: true })).toBeVisible()
+    await rescue.getByLabel('延誤分鐘數', { exact: true }).fill('10')
+    await rescue.getByRole('button', { name: '重新規劃行程', exact: true }).click()
     await expect(rescue.getByText(/重排起點 10:20/u)).toBeVisible()
     await page.screenshot({
       path: '.scratch/t20-' + testInfo.project.name + '.png',
       fullPage: true,
     })
-    await rescue.getByRole('button', { name: '確認套用救援', exact: true }).click()
+    await rescue.getByRole('button', { name: '套用新行程', exact: true }).click()
     await expect(page.getByText('已套用救援行程。', { exact: true })).toBeVisible()
     await expect(
       page.getByRole('list', { name: '救援歷史紀錄' }).getByRole('heading'),

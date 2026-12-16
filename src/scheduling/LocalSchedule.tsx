@@ -9,10 +9,11 @@ import { ItineraryEditList, ItineraryEditorFields, formatMinute } from './Itiner
 import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
 import { PlaceDirections } from '../places/PlaceFacts'
 import { VisitHoursNotice } from '../places/GooglePlaceHours'
-import { GoogleTravelPanel } from './GoogleTravelPanel'
+import { GoogleTravelPanel, TimelineTravelLeg } from './GoogleTravelPanel'
 import type { RainPreview, TravelPreview } from './google-travel-preview'
 import { projectDayPlaces } from './place-visit'
 import { evaluateDay } from './manual-day'
+import { travelLegLabel } from './itinerary-copy'
 import type { DayDraft, DayEvaluation, ScheduleRow } from './manual-day'
 import { ScheduleComparison } from './ScheduleComparison'
 import { SmartScheduleSummary } from './SmartScheduleSummary'
@@ -90,8 +91,9 @@ export function LocalSchedule({
   const projection = projectDayPlaces(input.original, input.date.day, (id) => places.find((place) => place.id === id))
   const saved = projection.draft
   const routeKey = `${revision}:${input.date.day}`
-  const liveRows = routePreview?.key === routeKey && !editing && !rescuing
-    ? new Map(routePreview.evaluation.rows.map((row) => [row.id, row])) : null
+  const liveEvaluation = routePreview?.key === routeKey && !editing && !rescuing
+    ? routePreview.evaluation : undefined
+  const liveRows = liveEvaluation ? new Map(liveEvaluation.rows.map((row) => [row.id, row])) : null
   useWarnUnsavedChanges(editing !== null && !sameScheduleValue(editing.draft, saved))
   const protectedIds = rescuePrefixIds(saved)
   for (const item of saved.items) if (item.completed) protectedIds.add(item.id)
@@ -454,45 +456,53 @@ export function LocalSchedule({
                   data-selected={selection?.id === row.itemId}
                 >
                   <div className="demo-stop-number">{index + 1}</div>
-                  <div className="timeline-stop-card">
-                    <p className="demo-stop-time">
-                      <Clock3 size={15} aria-hidden="true" />
-                      {formatMinute(row.starts)}–{formatMinute(row.ends)}
-                    </p>
-                    <h3>{row.name}</h3>
-                    <p>
-                      {row.completed && '已完成 · '}
-                      {row.kind === 'fixed' ? '固定活動' : '景點停留'}
-                      {row.travelMinutes > 0 && ` · 移動 ${row.travelMinutes} 分鐘`}
-                      {row.waitMinutes > 0 && ` · 等待 ${row.waitMinutes} 分鐘`}
-                    </p>
-                    <div className="timeline-actions">
-                      <PlaceDirections
-                        button
-                        destination={destination}
-                        place={itineraryPlace(
-                          row,
-                          places.find(({ id }) => id === row.placeId),
-                        )}
-                      />
-                      <button
-                        type="button"
-                        className="button button-outlined timeline-map-link"
-                        aria-label={`在地圖查看 ${row.name}`}
-                        onClick={() => {
-                          setShowMap(true)
-                          setSelection({ id: row.itemId, from: 'timeline' })
-                        }}
-                      >
-                        <MapPin size={16} aria-hidden="true" />
-                        在地圖定位
-                      </button>
+                  <div className="timeline-stop-content">
+                    <TimelineTravelLeg row={liveRows?.get(row.id) ?? row} checked={liveRows?.has(row.id)} simulated={Boolean(previewScenario)} />
+                    <div className="timeline-stop-card">
+                      <p className="demo-stop-time">
+                        <Clock3 size={15} aria-hidden="true" />
+                        {formatMinute(row.starts)}–{formatMinute(row.ends)}
+                      </p>
+                      <h3>{row.name}</h3>
+                      <p>
+                        {row.completed && '已完成 · '}
+                        {row.kind === 'fixed' ? '固定活動' : '景點停留'}
+                        {row.waitMinutes > 0 && ` · 等待 ${row.waitMinutes} 分鐘`}
+                      </p>
+                      <div className="timeline-actions">
+                        <PlaceDirections
+                          button
+                          destination={destination}
+                          place={itineraryPlace(
+                            row,
+                            places.find(({ id }) => id === row.placeId),
+                          )}
+                        />
+                        <button
+                          type="button"
+                          className="button button-outlined timeline-map-link"
+                          aria-label={`在地圖查看 ${row.name}`}
+                          onClick={() => {
+                            setShowMap(true)
+                            setSelection({ id: row.itemId, from: 'timeline' })
+                          }}
+                        >
+                          <MapPin size={16} aria-hidden="true" />
+                          在地圖定位
+                        </button>
+                      </div>
+                      {visitHoursNotice(row)}
                     </div>
-                    {visitHoursNotice(row)}
                   </div>
                 </li>
               ))}
             </ol>
+            {saved.destination && (
+              <p className="itinerary-end local-itinerary-end">
+                抵達 {saved.destination.name} · {formatMinute(liveEvaluation?.finish ?? evaluation.finish)} ·{' '}
+                {travelLegLabel(liveEvaluation?.finalLeg ?? evaluation.finalLeg)}
+              </p>
+            )}
           </div>
           {!evaluation.rows.length && (
             <p className="notice">這天還沒有行程，加入收藏或固定活動開始規劃。</p>

@@ -26,5 +26,5 @@ export function RescuePanel(props: {
     }),
     [db, tripId, viewerId, day, timeZone],
   )
-  return <RescueWorkspace {...props} repository={repository} />
+  return <RescueWorkspace {...props} repository={repository} allowDeviceLocation />
 }

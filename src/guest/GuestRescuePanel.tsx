@@ -58,6 +58,7 @@ export function GuestRescuePanel({
       inputRevision={trip.revision}
       latestRevision={trip.days.find((entry) => entry.day === day)!.revision}
       connected
+      simulation={Boolean(createStore)}
       initialRain={rain}
       scope="本機"
       dismiss={dismiss}
