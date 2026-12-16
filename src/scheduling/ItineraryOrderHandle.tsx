@@ -159,7 +159,6 @@ export function ItineraryOrderHandle({
       }}
     >
       <GripVertical size={20} aria-hidden="true" />
-      <span>拖曳排序</span>
     </button>
   )
 }

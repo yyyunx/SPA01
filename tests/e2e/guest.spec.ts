@@ -131,9 +131,14 @@ test('自己的景點可排程並拖曳排序，儲存後重新整理保留', as
   await expect(timeline).not.toContainText('等待 0 分鐘')
   await page.getByRole('button', { name: '編輯本機行程', exact: true }).click()
   const handle = page.getByRole('button', { name: `拖曳排序${names[0]}`, exact: true })
+  const targetRow = page.locator('[data-order-item]').nth(1)
+  // 先將兩站移離畫面邊緣，這裡驗證固定座標的相鄰拖曳。
+  await targetRow.evaluate((row) =>
+    row.closest('ol')?.scrollIntoView({ block: 'center', behavior: 'instant' }),
+  )
   await handle.scrollIntoViewIfNeeded()
   const start = (await handle.boundingBox())!
-  const target = (await page.locator('[data-order-item]').nth(1).boundingBox())!
+  const target = (await targetRow.boundingBox())!
   const x = start.x + start.width / 2
   const y = start.y + start.height / 2
   const endY = target.y + target.height / 2
@@ -145,9 +150,11 @@ test('自己的景點可排程並拖曳排序，儲存後重新整理保留', as
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await touch.detach()
   } else {
+    expect(endY).toBeLessThan(page.viewportSize()!.height - 64)
     await page.mouse.move(x, y)
     await page.mouse.down()
     await page.mouse.move(x, endY, { steps: 8 })
+    await expect(targetRow).toHaveAttribute('data-order-target', 'true')
     await page.mouse.up()
   }
   await expect(page.locator('[data-order-item]').first().getByText(names[1], { exact: true })).toBeVisible()

@@ -81,6 +81,7 @@ test('時間軸與編號地標雙向定位，切日僅顯示當日行程', async
   await expect(map.getByText('順序示意', { exact: true })).toBeVisible()
   if (!isMobile) {
     await page.getByRole('button', { name: '編輯當日行程', exact: true }).click()
+    await page.getByLabel('更多操作（孔廟）', { exact: true }).click()
     const minutes = page.getByLabel('孔廟的停留分鐘', { exact: true })
     await minutes.fill('41')
     await expect(minutes).toBeFocused()

@@ -58,6 +58,7 @@ test('可用收藏編排並發布當日時間軸，另一工作階段會看到�
     await second.goto(page.url())
     await loginAs(second, account)
     await second.getByRole('button', { name: '編輯當日行程', exact: true }).click()
+    await second.getByText('進階設定', { exact: true }).click()
     await second.getByLabel('可用時間結束').fill('17:00')
     await second.getByText('新增固定活動', { exact: true }).click()
     await second.getByLabel('固定活動名稱').fill('第二工作階段安排')
@@ -109,10 +110,12 @@ test('衝突會攔截儲存，切換日期仍保留離線草稿並可回線提�
   await expect(save).toBeDisabled()
   await page.getByLabel('另一場導覽的開始時間').fill('11:00')
   await expect(page.getByText('缺少位置資料', { exact: false })).toBeVisible()
+  await page.getByText('進階設定', { exact: true }).click()
   await page.getByText('手動覆寫交通時間', { exact: true }).click()
   await page.getByLabel('已訂導覽 → 另一場導覽（分鐘）', { exact: true }).fill('0')
   await expect(page.getByText('手動交通 0 分鐘', { exact: false })).toBeVisible()
   await expect(save).toBeEnabled()
+  await page.getByLabel('更多操作（另一場導覽）', { exact: true }).click()
   await page
     .getByRole('listitem')
     .filter({ has: page.getByRole('heading', { name: '另一場導覽' }) })
@@ -190,6 +193,7 @@ test('目的日更新會使跨日預覽失效，解決衝突後只在目的日�
     await expect(apply).toBeDisabled()
 
     await second.getByRole('button', { name: '編輯當日行程', exact: true }).click()
+    await second.getByLabel('更多操作（同期已安排活動）', { exact: true }).click()
     await second.getByRole('button', { name: '移除項目', exact: true }).click()
     await saveTarget.click()
     await expect(second.getByText('已儲存共用行程。')).toBeVisible()

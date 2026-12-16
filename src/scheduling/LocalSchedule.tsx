@@ -5,15 +5,13 @@ import { rescuePrefixIds } from './rescue-anchors'
 import { BaselineComparison, BeforeAfterComparison } from './BeforeAfterComparison'
 import { compareBaselineSchedules } from './baseline-comparison'
 import { compareFairSchedules } from './compare-schedules'
-import { ItineraryEditorFields, formatMinute, parseMinute } from './ItineraryEditor'
-import { ItineraryOrderHandle } from './ItineraryOrderHandle'
+import { ItineraryEditList, ItineraryEditorFields, formatMinute } from './ItineraryEditor'
 import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
 import { PlaceDirections } from '../places/PlaceFacts'
 import { VisitHoursNotice } from '../places/GooglePlaceHours'
 import { GoogleTravelPanel } from './GoogleTravelPanel'
 import type { RainPreview, TravelPreview } from './google-travel-preview'
 import { projectDayPlaces } from './place-visit'
-import { scheduleIssueText } from './itinerary-copy'
 import { evaluateDay } from './manual-day'
 import type { DayDraft, DayEvaluation, ScheduleRow } from './manual-day'
 import { ScheduleComparison } from './ScheduleComparison'
@@ -99,7 +97,6 @@ export function LocalSchedule({
   for (const item of saved.items) if (item.completed) protectedIds.add(item.id)
   const evaluation = evaluateDay(editing?.draft ?? saved)
   const rows = new Map(evaluation.rows.map((row) => [row.itemId, row]))
-  const closedStops = new Set(evaluation.issues.filter(({ code }) => code === 'closed').map(({ itemId }) => itemId))
   const stale = editing?.revision !== undefined && editing.revision !== revision
   const expired =
     proposal !== null && (proposal.revision !== revision || proposal.viewerId !== member)
@@ -133,7 +130,7 @@ export function LocalSchedule({
     const starts = live ? Math.max(live.starts, live.arrives) : row.starts
     return <VisitHoursNotice place={place} day={input.date.day} starts={row.starts} ends={row.ends}
       liveStarts={starts !== row.starts ? starts : undefined}
-      fallback={row.opening} alreadyFlagged={Boolean(editing) && starts === row.starts && closedStops.has(row.itemId)} />
+      fallback={row.opening} alreadyFlagged={false} />
   }
 
   function generate() {
@@ -315,9 +312,7 @@ export function LocalSchedule({
       )}
       {editing && (
         <>
-          <p className="notice" role="status">
-            正在編輯本機草稿，尚未儲存。請先儲存或取消，再切換日期。
-          </p>
+          <p className="itinerary-draft-status" role="status">草稿尚未儲存</p>
           {stale && (
             <p className="notice notice-error" role="alert">
               {scope}資料已有新版，目前草稿尚未覆寫；請取消並重新編排。
@@ -330,101 +325,37 @@ export function LocalSchedule({
             locked={busy || stale}
             freezePast={protectedIds.size > 0}
             places={places}
-            scheduledElsewhere={new Set()}
-          />
-          <p id="itinerary-order-help">手機長按排序把手再拖曳，電腦可直接拖曳，也可用往前移和往後移按鈕。</p>
-          <p role="status" aria-live="polite" className="itinerary-order-status">{orderNotice}</p>
-          <ol className="demo-edit-items" data-itinerary-order-list>
-            {editing.draft.items.map((item, index) => (
-              <li key={item.id} data-order-item={item.id} data-order-target={orderTarget === item.id}>
-                <strong>{item.name}</strong>
-                {visitHoursNotice(rows.get(item.id))}
-                <label className="form-field">
-                  {item.name}的開始時間
-                  <input
-                    type="time"
-                    value={item.start === null ? '' : formatMinute(item.start)}
-                    disabled={busy || stale || protectedIds.has(item.id)}
-                    onChange={(event) =>
-                      setEditing({
-                        ...editing,
-                        draft: {
-                          ...editing.draft,
-                          items: editing.draft.items.map((current) =>
-                            current.id === item.id
-                              ? {
-                                  ...current,
-                                  start: event.target.value
-                                    ? parseMinute(event.target.value)
-                                    : null,
-                                }
-                              : current,
-                          ),
-                        },
-                      })
-                    }
-                  />
-                </label>
-                <div className="trip-actions">
-                  <ItineraryOrderHandle
-                    name={item.name}
-                    disabled={busy || stale || protectedIds.has(item.id)}
-                    highlight={setOrderTarget}
-                    nudge={(offset) => moveItem(index, index + offset)}
-                    drop={(target) => moveItem(index, editing.draft.items.findIndex(({ id }) => id === target))}
-                  />
-                  {([-1, 1] as const).map((offset) => (
-                    <button
-                      type="button"
-                      className="text-button"
-                      key={offset}
-                      disabled={
-                        busy ||
-                        stale ||
-                        protectedIds.has(item.id) ||
-                        protectedIds.has(editing.draft.items[index + offset]?.id) ||
-                        index + offset < 0 ||
-                        index + offset >= editing.draft.items.length
-                      }
-                      onClick={() => moveItem(index, index + offset)}
-                    >
-                      {offset < 0 ? '往前移' : '往後移'}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="text-button"
-                    disabled={busy || stale || protectedIds.has(item.id)}
-                    onClick={() =>
-                      setEditing({
-                        ...editing,
-                        draft: {
-                          ...editing.draft,
-                          items: editing.draft.items.filter(({ id }) => id !== item.id),
-                        },
-                      })
-                    }
-                  >
-                    移除項目
-                  </button>
-                </div>
-              </li>
+            scheduledElsewhere={new Set(inputs.flatMap(({ original }, index) =>
+              index === day ? [] : original.items.flatMap(({ placeId }) => placeId ?? []),
             ))}
-          </ol>
-          {evaluation.issues.map((issue, index) => (
-            <p key={index} className={issue.hard ? 'notice notice-error' : 'notice'}>
-              {scheduleIssueText[issue.code]}
-            </p>
-          ))}
-          <div className="trip-actions">
-            <button
-              type="button"
-              className="button button-primary"
-              disabled={busy || stale || !evaluation.canSave}
-              onClick={() => void save(editing.draft, editing.revision)}
-            >
-              儲存{scope}行程
-            </button>
+          />
+          <ItineraryEditList
+            draft={editing.draft}
+            label={`${scope}當日時間軸`}
+            locked={busy || stale}
+            protectedIds={protectedIds}
+            issues={evaluation.issues}
+            orderTarget={orderTarget}
+            orderNotice={orderNotice}
+            highlight={setOrderTarget}
+            move={moveItem}
+            update={(item) => setEditing({
+              ...editing,
+              draft: {
+                ...editing.draft,
+                items: editing.draft.items.map((current) => current.id === item.id ? item : current),
+              },
+            })}
+            remove={(id) => setEditing({
+              ...editing,
+              draft: {
+                ...editing.draft,
+                items: editing.draft.items.filter((item) => item.id !== id),
+              },
+            })}
+            hoursNotice={(item) => visitHoursNotice(rows.get(item.id))}
+          />
+          <div className="trip-actions itinerary-submit">
             <button
               type="button"
               className="button button-outlined"
@@ -435,6 +366,14 @@ export function LocalSchedule({
               }}
             >
               取消編排
+            </button>
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={busy || stale || !evaluation.canSave}
+              onClick={() => void save(editing.draft, editing.revision)}
+            >
+              儲存{scope}行程
             </button>
           </div>
         </>

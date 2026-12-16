@@ -168,8 +168,7 @@
     grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   }
 }
-.demo-timeline,
-.demo-edit-items {
+.demo-timeline {
   list-style: none;
   padding: 0;
   display: grid;
@@ -232,12 +231,6 @@
 }
 .demo-timeline p {
   font-size: 0.9rem;
-}
-.demo-edit-items li {
-  padding: 1rem;
-  background: white;
-  border: 1px solid #dce4dd;
-  border-radius: 0.8rem;
 }
 .demo-search {
   max-width: 34rem;
