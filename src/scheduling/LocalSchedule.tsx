@@ -9,12 +9,13 @@ import { ItineraryEditList, ItineraryEditorFields, formatMinute } from './Itiner
 import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
 import { PlaceDirections } from '../places/PlaceFacts'
 import { VisitHoursNotice } from '../places/GooglePlaceHours'
-import { GoogleTravelPanel, TimelineTravelLeg } from './GoogleTravelPanel'
+import { GoogleTravelPanel, TimelineTravelLeg, TimelineWeather } from './GoogleTravelPanel'
+import { travelInputKey } from './google-travel-preview'
 import type { RainPreview, TravelPreview } from './google-travel-preview'
 import { projectDayPlaces } from './place-visit'
 import { evaluateDay } from './manual-day'
 import { travelLegLabel } from './itinerary-copy'
-import type { DayDraft, DayEvaluation, ScheduleRow } from './manual-day'
+import type { DayDraft, ScheduleRow } from './manual-day'
 import { ScheduleComparison } from './ScheduleComparison'
 import { SmartScheduleSummary } from './SmartScheduleSummary'
 import type {
@@ -63,7 +64,7 @@ export function LocalSchedule({
   scope: '示範' | '本機'
   destination: string
   dayTitles?: readonly string[]
-  previewScenario?: (draft: DayDraft) => TravelPreview
+  previewScenario?: (draft: DayDraft, dayIndex: number) => TravelPreview
   rescue?: (index: number, dismiss: () => void, rain?: RainPreview) => ReactNode
   persistDay: (index: number, draft: DayDraft, expectedRevision: number) => Promise<boolean>
 }) {
@@ -77,7 +78,7 @@ export function LocalSchedule({
   const [orderNotice, setOrderNotice] = useState('')
   const [rescuing, setRescuing] = useState(false)
   const [rainPreview, setRainPreview] = useState<RainPreview>()
-  const [routePreview, setRoutePreview] = useState<{ key: string; evaluation: DayEvaluation }>()
+  const [routePreview, setRoutePreview] = useState<{ key: string; result: TravelPreview }>()
   const [choice, setChoice] = useState<{ key: string; ids: Set<string> } | null>(null)
   const input = inputs[day]
   const choiceKey = JSON.stringify([
@@ -90,10 +91,11 @@ export function LocalSchedule({
       : new Set(input.candidates.slice(0, 20).map(({ item }) => item.id))
   const projection = projectDayPlaces(input.original, input.date.day, (id) => places.find((place) => place.id === id))
   const saved = projection.draft
-  const routeKey = `${revision}:${input.date.day}`
-  const liveEvaluation = routePreview?.key === routeKey && !editing && !rescuing
-    ? routePreview.evaluation : undefined
+  const routeKey = `${input.date.day}:${input.date.timeZone}:${travelInputKey(saved, places)}`
+  const liveResult = routePreview?.key === routeKey && !editing && !rescuing ? routePreview.result : undefined
+  const liveEvaluation = liveResult?.evaluation
   const liveRows = liveEvaluation ? new Map(liveEvaluation.rows.map((row) => [row.id, row])) : null
+  const weather = new Map(liveResult?.weather.map((stop) => [stop.row.id, stop]))
   useWarnUnsavedChanges(editing !== null && !sameScheduleValue(editing.draft, saved))
   const protectedIds = rescuePrefixIds(saved)
   for (const item of saved.items) if (item.completed) protectedIds.add(item.id)
@@ -102,6 +104,12 @@ export function LocalSchedule({
   const stale = editing?.revision !== undefined && editing.revision !== revision
   const expired =
     proposal !== null && (proposal.revision !== revision || proposal.viewerId !== member)
+
+  function openRainRescue(rain: RainPreview) {
+    setProposal(null)
+    setRainPreview(rain)
+    setRescuing(true)
+  }
 
   function moveItem(from: number, to: number) {
     if (!editing || stale || busy || from === to || to < 0 || to >= editing.draft.items.length) return
@@ -200,7 +208,6 @@ export function LocalSchedule({
               setDay(index)
               setProposal(null)
               setSelection(null)
-              setRoutePreview(undefined)
             }}
           >
             <CalendarDays size={16} aria-hidden="true" />
@@ -266,7 +273,6 @@ export function LocalSchedule({
                 onClick={() => {
                   setProposal(null)
                   setRainPreview(undefined)
-                  setRoutePreview(undefined)
                   setRescuing(true)
                 }}
               >
@@ -280,7 +286,6 @@ export function LocalSchedule({
               disabled={busy}
               onClick={() => {
                 setProposal(null)
-                setRoutePreview(undefined)
                 setOrderNotice('')
                 setEditing({ revision, draft: structuredClone(saved) })
               }}
@@ -295,14 +300,9 @@ export function LocalSchedule({
       {!rescuing && !editing && (
         <GoogleTravelPanel key={routeKey} draft={saved} places={places}
           day={input.date.day} timeZone={input.date.timeZone}
-          scenario={previewScenario ? () => previewScenario(saved) : undefined}
-          onEvaluation={(result) => setRoutePreview(result ? { key: routeKey, evaluation: result } : undefined)}
-          onRain={rescue ? (rain) => {
-            setProposal(null)
-            setRoutePreview(undefined)
-            setRainPreview(rain)
-            setRescuing(true)
-          } : undefined} />
+          scenario={previewScenario ? () => previewScenario(saved, day) : undefined}
+          result={liveResult} stale={Boolean(routePreview && routePreview.key !== routeKey)}
+          onResult={(result) => setRoutePreview(result ? { key: routeKey, result } : undefined)} />
       )}
       {error && (
         <p className="notice notice-error" role="alert">
@@ -458,40 +458,44 @@ export function LocalSchedule({
                   <div className="demo-stop-number">{index + 1}</div>
                   <div className="timeline-stop-content">
                     <TimelineTravelLeg row={liveRows?.get(row.id) ?? row} checked={liveRows?.has(row.id)} simulated={Boolean(previewScenario)} />
-                    <div className="timeline-stop-card">
-                      <p className="demo-stop-time">
-                        <Clock3 size={15} aria-hidden="true" />
-                        {formatMinute(row.starts)}–{formatMinute(row.ends)}
-                      </p>
-                      <h3>{row.name}</h3>
-                      <p>
-                        {row.completed && '已完成 · '}
-                        {row.kind === 'fixed' ? '固定活動' : '景點停留'}
-                        {row.waitMinutes > 0 && ` · 等待 ${row.waitMinutes} 分鐘`}
-                      </p>
-                      <div className="timeline-actions">
-                        <PlaceDirections
-                          button
-                          destination={destination}
-                          place={itineraryPlace(
-                            row,
-                            places.find(({ id }) => id === row.placeId),
-                          )}
-                        />
-                        <button
-                          type="button"
-                          className="button button-outlined timeline-map-link"
-                          aria-label={`在地圖查看 ${row.name}`}
-                          onClick={() => {
-                            setShowMap(true)
-                            setSelection({ id: row.itemId, from: 'timeline' })
-                          }}
-                        >
-                          <MapPin size={16} aria-hidden="true" />
-                          在地圖定位
-                        </button>
+                    <div className="timeline-stop-card timeline-with-weather">
+                      <div className="timeline-stop-main">
+                        <p className="demo-stop-time">
+                          <Clock3 size={15} aria-hidden="true" />
+                          {formatMinute(row.starts)}–{formatMinute(row.ends)}
+                        </p>
+                        <h3>{row.name}</h3>
+                        <p>
+                          {row.completed && '已完成 · '}
+                          {row.kind === 'fixed' ? '固定活動' : '景點停留'}
+                          {row.waitMinutes > 0 && ` · 等待 ${row.waitMinutes} 分鐘`}
+                        </p>
+                        <div className="timeline-actions">
+                          <PlaceDirections
+                            button
+                            destination={destination}
+                            place={itineraryPlace(
+                              row,
+                              places.find(({ id }) => id === row.placeId),
+                            )}
+                          />
+                          <button
+                            type="button"
+                            className="button button-outlined timeline-map-link"
+                            aria-label={`在地圖查看 ${row.name}`}
+                            onClick={() => {
+                              setShowMap(true)
+                              setSelection({ id: row.itemId, from: 'timeline' })
+                            }}
+                          >
+                            <MapPin size={16} aria-hidden="true" />
+                            在地圖定位
+                          </button>
+                        </div>
+                        {visitHoursNotice(row)}
                       </div>
-                      {visitHoursNotice(row)}
+                      <TimelineWeather stop={weather.get(row.id)} simulated={Boolean(previewScenario)}
+                        onRain={rescue ? openRainRescue : undefined} />
                     </div>
                   </div>
                 </li>

@@ -79,7 +79,7 @@ export function googleTravelDemo(key?: string): Plugin {
             if (!coordinate(lat, 90) || !coordinate(lng, 180)) throw new Error()
             const url = new URL('https://weather.googleapis.com/v1/forecast/hours:lookup')
             url.search = new URLSearchParams({ 'location.latitude': String(lat), 'location.longitude': String(lng),
-              hours: '24', pageSize: '24', languageCode: 'zh-TW' }).toString()
+              hours: '24', pageSize: '24', languageCode: 'zh-TW', unitsSystem: 'METRIC' }).toString()
             send = () => callGoogle(url, key)
           } else {
             reply(response, 404, '{}')

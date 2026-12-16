@@ -4,6 +4,7 @@ import { readSmartScheduleInputs } from './smart-schedule-store'
 import { applyRescue, persistRescuePreview } from './rescue-store'
 import { RescueWorkspace } from './RescueWorkspace'
 import type { RescueRepository } from './RescueWorkspace'
+import type { RainPreview } from './google-travel-preview'
 
 export function RescuePanel(props: {
   tripId: string
@@ -12,6 +13,7 @@ export function RescuePanel(props: {
   timeZone: string
   latestRevision: number
   connected: boolean
+  initialRain?: RainPreview
   dismiss: () => void
   applied: () => void
 }) {

@@ -12,7 +12,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { PlaceRouteSelection } from '../places/place-route'
 import { PlaceDirections } from '../places/PlaceFacts'
 import { VisitHoursNotice } from '../places/GooglePlaceHours'
-import { GoogleTravelPanel, TimelineTravelLeg } from './GoogleTravelPanel'
+import { GoogleTravelPanel, TimelineTravelLeg, TimelineWeather } from './GoogleTravelPanel'
+import { travelInputKey } from './google-travel-preview'
+import type { RainPreview, TravelPreview } from './google-travel-preview'
 import { listenPlaces } from '../places/place-store'
 import type { Place } from '../places/place-store'
 import { getTripFirestore } from '../lib/firestore'
@@ -24,7 +26,7 @@ import { scheduleIssueText, travelLegLabel } from './itinerary-copy'
 import { formatMinute, ItineraryEditList, ItineraryEditor } from './ItineraryEditor'
 import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
 import { destinationId, evaluateDay, originId } from './manual-day'
-import type { DayDraft, DayEvaluation, DayItem } from './manual-day'
+import type { DayDraft, DayItem } from './manual-day'
 import { SmartSchedulePanel } from './SmartSchedulePanel'
 import { RescuePanel } from './RescuePanel'
 import { RescueHistory } from './RescueHistory'
@@ -82,6 +84,7 @@ export function ItineraryPanel({
   const [movedNotice, setMovedNotice] = useState('')
   const [smartOpen, setSmartOpen] = useState(false)
   const [rescueOpen, setRescueOpen] = useState(false)
+  const [rainPreview, setRainPreview] = useState<RainPreview>()
   const [historyOpen, setHistoryOpen] = useState(false)
   const [rescueApplied, setRescueApplied] = useState(false)
   const historyButton = useRef<HTMLButtonElement | null>(null)
@@ -93,7 +96,7 @@ export function ItineraryPanel({
   const [selection, setSelection] = useState<PlaceRouteSelection | null>(null)
   const [orderTarget, setOrderTarget] = useState<string | null>(null)
   const [orderNotice, setOrderNotice] = useState('')
-  const [routePreview, setRoutePreview] = useState<{ key: string; evaluation: DayEvaluation }>()
+  const [routePreview, setRoutePreview] = useState<{ key: string; result: TravelPreview }>()
   const [places, setPlaces] = useState<Place[]>([])
   const placesById = useMemo(() => new Map(places.map((place) => [place.id, place])), [places])
   const invalid = workspace.invalidDays.has(day)
@@ -108,7 +111,6 @@ export function ItineraryPanel({
     [snapshot, day, placesById])
   const model = active?.draft ?? projection?.draft ?? newDay()
   const openEditor = (keepDraft = false) => {
-    setRoutePreview(undefined)
     setView('timeline')
     return workspace.open(day, keepDraft,
       (draft) => projectDayPlaces(draft, day, (id) => placesById.get(id)).draft)
@@ -130,10 +132,12 @@ export function ItineraryPanel({
     }
   }, [selection])
   const evaluation = evaluateDay(model)
-  const routeKey = `${tripId}:${day}:${stored?.revision ?? 0}:${JSON.stringify(model)}`
-  const liveEvaluation = !active && !rescueOpen && !smartOpen && routePreview?.key === routeKey
-    ? routePreview.evaluation : undefined
+  const routeKey = `${tripId}:${day}:${timeZone}:${travelInputKey(model, places)}`
+  const liveResult = !active && !rescueOpen && !smartOpen && routePreview?.key === routeKey
+    ? routePreview.result : undefined
+  const liveEvaluation = liveResult?.evaluation
   const liveRows = liveEvaluation ? new Map(liveEvaluation.rows.map((row) => [row.id, row])) : null
+  const weather = new Map(liveResult?.weather.map((stop) => [stop.row.id, stop]))
   const closedStops = new Set(evaluation.issues.filter(({ code }) => code === 'closed').map(({ itemId }) => itemId))
   const protectedPrefix = rescuePrefixIds(model)
   const rows = new Map(evaluation.rows.map((row) => [row.itemId, row]))
@@ -224,7 +228,6 @@ export function ItineraryPanel({
               disabled={!fresh || !online || busy || smartOpen || rescueOpen}
               onClick={() => {
                 setSmartApplied(false)
-                setRoutePreview(undefined)
                 setSmartOpen(true)
               }}
             >
@@ -238,7 +241,7 @@ export function ItineraryPanel({
                 disabled={!fresh || !online || busy || smartOpen || rescueOpen}
                 onClick={() => {
                   setRescueApplied(false)
-                  setRoutePreview(undefined)
+                  setRainPreview(undefined)
                   setRescueOpen(true)
                 }}
               >
@@ -327,6 +330,7 @@ export function ItineraryPanel({
           timeZone={timeZone}
           latestRevision={stored?.revision ?? 0}
           connected={fresh && online}
+          initialRain={rainPreview}
           applied={() => {
             setRescueOpen(false)
             setRescueApplied(true)
@@ -409,7 +413,8 @@ export function ItineraryPanel({
       )}
       {stored && !active && !rescueOpen && !smartOpen && (
         <GoogleTravelPanel key={routeKey} draft={model} places={places} day={day} timeZone={timeZone}
-          onEvaluation={(value) => setRoutePreview(value ? { key: routeKey, evaluation: value } : undefined)} />
+          result={liveResult} stale={Boolean(routePreview && routePreview.key !== routeKey)}
+          onResult={(result) => setRoutePreview(result ? { key: routeKey, result } : undefined)} />
       )}
       {!active && projection && projection.changed.length > 0 && (
         <p className="notice" role="status">景點資料已更新，請核對這天的停留時間與路段。</p>
@@ -550,66 +555,72 @@ export function ItineraryPanel({
                           {row ? formatMinute(row.starts) : '—'}
                           <span>{row && formatMinute(row.ends)}</span>
                         </div>
-                        <div className="itinerary-row-main">
-                          <div className="itinerary-row-title">
-                            <h3
-                              id={!item.location ? 'itinerary-stop-' + item.id : undefined}
-                              tabIndex={!item.location ? -1 : undefined}
-                            >
-                              {item.name}
-                            </h3>
-                            {item.kind === 'fixed' && <span>固定活動</span>}
-                            {item.kind === 'visit' && <span className="itinerary-visit-label">景點停留</span>}
-                            {protectedPrefix.has(item.id) && <span>救援保留的已過活動</span>}
-                          </div>
-                          <div className="timeline-actions">
-                            {item.location ? (
-                              <button
-                                className="button button-outlined itinerary-locate"
-                                type="button"
-                                id={'itinerary-stop-' + item.id}
-                                aria-label={'在地圖定位' + item.name}
-                                aria-pressed={selection?.id === item.id}
-                                onClick={() => {
-                                  setSelection({ id: item.id, from: 'timeline' })
-                                  showMap()
-                                }}
+                        <div className="itinerary-row-main timeline-with-weather">
+                          <div className="timeline-stop-main">
+                            <div className="itinerary-row-title">
+                              <h3
+                                id={!item.location ? 'itinerary-stop-' + item.id : undefined}
+                                tabIndex={!item.location ? -1 : undefined}
                               >
-                                <MapPin size={15} aria-hidden="true" /> 在地圖定位
-                              </button>
-                            ) : (
-                              <p>位置待補</p>
+                                {item.name}
+                              </h3>
+                              {item.kind === 'fixed' && <span>固定活動</span>}
+                              {item.kind === 'visit' && <span className="itinerary-visit-label">景點停留</span>}
+                              {protectedPrefix.has(item.id) && <span>救援保留的已過活動</span>}
+                            </div>
+                            <div className="timeline-actions">
+                              {item.location ? (
+                                <button
+                                  className="button button-outlined itinerary-locate"
+                                  type="button"
+                                  id={'itinerary-stop-' + item.id}
+                                  aria-label={'在地圖定位' + item.name}
+                                  aria-pressed={selection?.id === item.id}
+                                  onClick={() => {
+                                    setSelection({ id: item.id, from: 'timeline' })
+                                    showMap()
+                                  }}
+                                >
+                                  <MapPin size={15} aria-hidden="true" /> 在地圖定位
+                                </button>
+                              ) : (
+                                <p>位置待補</p>
+                              )}
+                              <PlaceDirections button place={stops[index].place} destination={destination} />
+                            </div>
+                            {row && item.placeId && item.kind === 'visit' && !item.completed && (
+                              <VisitHoursNotice place={stops[index].place} day={day}
+                                starts={row.starts} ends={row.ends}
+                                liveStarts={live ? Math.max(live.arrives, live.starts) : undefined}
+                                fallback={row.opening}
+                                alreadyFlagged={closedStops.has(item.id)} />
                             )}
-                            <PlaceDirections button place={stops[index].place} destination={destination} />
+                            {row && row.waitMinutes > 0 && <p>等待 {row.waitMinutes} 分鐘</p>}
+                            {canEdit &&
+                              stored &&
+                              !item.completed &&
+                              !protectedPrefix.has(item.id) &&
+                              dates.length > 1 &&
+                              !smartOpen &&
+                              !rescueOpen &&
+                              !movingItem && (
+                                <button
+                                  className="text-button itinerary-move-link"
+                                  type="button"
+                                  disabled={!fresh || !online || busy}
+                                  onClick={() => {
+                                    setMovedNotice('')
+                                    setMovingItem(item)
+                                  }}
+                                >
+                                  移至其他日期
+                                </button>
+                              )}
                           </div>
-                          {row && item.placeId && item.kind === 'visit' && !item.completed && (
-                            <VisitHoursNotice place={stops[index].place} day={day}
-                              starts={row.starts} ends={row.ends}
-                              liveStarts={live ? Math.max(live.arrives, live.starts) : undefined}
-                              fallback={row.opening}
-                              alreadyFlagged={closedStops.has(item.id)} />
-                          )}
-                          {row && row.waitMinutes > 0 && <p>等待 {row.waitMinutes} 分鐘</p>}
-                          {canEdit &&
-                            stored &&
-                            !item.completed &&
-                            !protectedPrefix.has(item.id) &&
-                            dates.length > 1 &&
-                            !smartOpen &&
-                            !rescueOpen &&
-                            !movingItem && (
-                              <button
-                                className="text-button itinerary-move-link"
-                                type="button"
-                                disabled={!fresh || !online || busy}
-                                onClick={() => {
-                                  setMovedNotice('')
-                                  setMovingItem(item)
-                                }}
-                              >
-                                移至其他日期
-                              </button>
-                            )}
+                          <TimelineWeather stop={weather.get(item.id)} onRain={canEdit && fresh && online ? (rain) => {
+                            setRainPreview(rain)
+                            setRescueOpen(true)
+                          } : undefined} />
                         </div>
                       </li>
                     )

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, ArrowDown, CloudSun, MapPin, Route, Timer } from 'lucide-react'
+import { AlertTriangle, ArrowDown, CloudRain, CloudSun, MapPin, Route, Snowflake, Sun, Timer } from 'lucide-react'
 import { googleHoursEnabled } from '../places/google-place-hours'
 import { previewGoogleTravel, rainThreshold } from './google-travel-preview'
-import type { RainPreview, TravelPreview } from './google-travel-preview'
+import type { RainPreview, TravelPreview, WeatherStop } from './google-travel-preview'
 import { formatMinute } from './ItineraryEditor'
 import { formatTravelDistance, scheduleIssueText, travelDistanceLabel, travelLegLabel } from './itinerary-copy'
 import { destinationId, originId } from './manual-day'
-import type { DayDraft, DayEvaluation, ScheduleRow } from './manual-day'
+import type { DayDraft, ScheduleRow } from './manual-day'
 import type { LocalSchedulePlace } from './schedule-preview'
 
 export function TimelineTravelLeg({ row, checked = false, simulated = false }: {
@@ -19,23 +19,62 @@ export function TimelineTravelLeg({ row, checked = false, simulated = false }: {
   return (
     <p className="timeline-travel-leg">
       <ArrowDown size={15} aria-hidden="true" />
-      <span>{checked && simulated ? '示範 · ' : ''}{travelLegLabel(transit)}</span>
+      <span>{checked && simulated && transit.source === 'estimate'
+        ? ['模擬交通 ' + transit.minutes + ' 分鐘', travelDistanceLabel(transit)].filter(Boolean).join(' · ')
+        : travelLegLabel(transit)}</span>
       {checked && transit.source !== 'missing' && <small>預計 {formatMinute(row.arrives)} 抵達</small>}
     </p>
   )
 }
 
-export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEvaluation, scenario }: {
+export function TimelineWeather({ stop, simulated = false, onRain }: {
+  stop?: WeatherStop
+  simulated?: boolean
+  onRain?: (rain: RainPreview) => void
+}) {
+  if (!stop) return null
+  const { row, hour, unavailable, outdoor, rain } = stop
+  const condition = hour?.condition ?? ''
+  const rainy = hour?.percent != null && hour.percent >= rainThreshold
+  const Icon = /SNOW|SLEET/u.test(condition) ? Snowflake : rainy || /RAIN|THUNDER/u.test(condition)
+    ? CloudRain : condition === 'CLEAR' ? Sun : CloudSun
+  return (
+    <aside className="timeline-weather" aria-label="該站天氣">
+      <p className="timeline-weather-time">
+        <Icon size={16} aria-hidden="true" />
+        {formatMinute(row.arrives)} 抵達{simulated && ' · 模擬'}
+      </p>
+      {hour ? (
+        <>
+          <p className="timeline-weather-values">
+            {hour.temperature !== null && <strong>{Math.round(hour.temperature)}°C</strong>}
+            {hour.percent === null ? '降雨機率未取得' : '降雨 ' + hour.percent + '%'}
+          </p>
+          {hour.description && <p>{hour.description}</p>}
+          {rainy && <p className="timeline-weather-risk">{outdoor ? '戶外活動可能受雨勢影響' : '前往時留意降雨'}</p>}
+          {rain && onRain && (
+            <button className="text-button" type="button"
+              aria-label={`用${row.name}的預報規劃雨天備案`} onClick={() => onRain(rain)}>
+              規劃雨天備案
+            </button>
+          )}
+        </>
+      ) : <p>{unavailable}</p>}
+    </aside>
+  )
+}
+
+export function GoogleTravelPanel({ draft, places, day, timeZone, result, stale, onResult, scenario }: {
   draft: DayDraft
   places: readonly LocalSchedulePlace[]
   day: number
   timeZone: string
-  onRain?: (rain: RainPreview) => void
-  onEvaluation?: (evaluation: DayEvaluation | null) => void
+  result?: TravelPreview
+  stale?: boolean
+  onResult: (result: TravelPreview | null) => void
   scenario?: () => TravelPreview
 }) {
   const request = useRef<AbortController | null>(null)
-  const [result, setResult] = useState<TravelPreview | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => () => request.current?.abort(), [])
@@ -47,14 +86,12 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEval
     request.current?.abort()
     request.current = signal
     setBusy(true)
-    setResult(null)
-    onEvaluation?.(null)
+    onResult(null)
     setError('')
     try {
       const next = scenario ? scenario() : await previewGoogleTravel(draft, places, day, timeZone, signal.signal)
       if (!signal.signal.aborted) {
-        setResult(next)
-        onEvaluation?.(next.evaluation)
+        onResult(next)
       }
     } catch {
       if (!signal.signal.aborted) setError('暫時無法完成路線與天氣檢查，請重試。')
@@ -83,7 +120,8 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEval
   }
   const weather = result?.weather ?? []
   const forecasts = weather.filter(({ hour }) => hour)
-  const rainy = forecasts.filter(({ hour }) => hour && hour.percent >= rainThreshold)
+  const rainy = forecasts.filter(({ hour }) => hour?.percent != null && hour.percent >= rainThreshold)
+  const noPrecipitation = forecasts.filter(({ hour }) => hour?.percent == null).length
   const conflicts = evaluation?.issues.filter(({ code }) => code !== 'hours-unknown') ?? []
   const unknownHours = evaluation?.issues.filter(({ code }) => code === 'hours-unknown').length ?? 0
   const names = new Map(draft.items.map(({ id, name }) => [id, name]))
@@ -95,7 +133,7 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEval
   const state = busy ? 'checking' : failed ? 'failed' : result ? 'complete' : 'idle'
   const stateLabel = busy ? '檢查中' : failed ? '檢查失敗' : result
     ? partial ? '檢查完成・部分資料未取得' : '檢查完成'
-    : '尚未檢查'
+    : stale ? '行程已更新，請重新檢查' : '尚未檢查'
 
   return (
     <section className="travel-check" aria-label={scenario ? '路線與天氣示範' : 'Google 路線與天氣'}>
@@ -108,7 +146,7 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEval
           </p>
         </div>
         <button type="button" className="button button-outlined" disabled={busy} onClick={() => void preview()}>
-          {busy ? '正在檢查…' : result || error ? '重新檢查' : scenario ? '體驗路線與天氣檢查' : '檢查路線與天氣'}
+          {busy ? '正在檢查…' : result || error || stale ? '重新檢查' : scenario ? '體驗路線與天氣檢查' : '檢查路線與天氣'}
         </button>
       </div>
       {error && <p className="notice notice-error">{error}</p>}
@@ -126,11 +164,14 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEval
             <dt><MapPin size={16} aria-hidden="true" /> 累計距離</dt>
             <dd>實際路線 {distance(actual)}</dd>
             <small>直線 {distance(straight)}</small>
+            {scenario && <small className="travel-source-note">示範模式未查詢導航路線</small>}
           </div>
           <div>
-            <dt><CloudSun size={16} aria-hidden="true" /> 戶外景點天氣</dt>
-            <dd>{!weather.length ? '沒有適用景點' : !forecasts.length ? '未取得預報' : rainy.length ? rainy.length + ' 站降雨機率偏高' : '已查景點降雨機率較低'}</dd>
+            <dt><CloudSun size={16} aria-hidden="true" /> 景點天氣</dt>
+            <dd>{!forecasts.length ? '未取得預報' : rainy.length ? rainy.length + ' 站降雨機率偏高'
+              : noPrecipitation === forecasts.length ? '已查景點缺少降雨資料' : '有降雨資料的景點風險較低'}</dd>
             {weather.length > 0 && <small>已查 {forecasts.length}／{weather.length} 站</small>}
+            {forecasts.length !== weather.length && <small className="travel-source-note">可在時間軸查看各站原因</small>}
           </div>
           <div>
             <dt><AlertTriangle size={16} aria-hidden="true" /> 行程提醒</dt>
@@ -139,29 +180,7 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEval
           </div>
         </dl>
 
-        {weather.length > 0 && (
-          <details className="travel-check-details">
-            <summary>各景點天氣</summary>
-            <ul className="travel-check-weather" role="list" aria-label="各景點天氣">
-              {weather.map(({ row, unavailable, hour, rain }) => (
-                <li key={row.id}>
-                  <div>
-                    <strong>{row.name}</strong>
-                    <p>{formatMinute(Math.max(row.arrives, row.starts))} · {hour
-                      ? <>降水機率 {hour.percent}%{hour.description ? ' · ' + hour.description : ''}</>
-                      : unavailable}</p>
-                  </div>
-                  {rain && onRain && (
-                    <button className="button button-outlined" type="button" onClick={() => onRain(rain)}>
-                      用{row.name}的預報規劃雨天備案
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {!scenario && forecasts.length > 0 && <small className="place-muted">資料來源包含 Google 天氣資料</small>}
-          </details>
-        )}
+        {!scenario && forecasts.length > 0 && <small className="place-muted">時間軸的預報來源為 Google 天氣資料</small>}
 
         {legs.length > 0 && (
           <details className="travel-check-details">
@@ -176,6 +195,7 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEval
                       <td>{transit.minutes === null ? '待確認' : formatMinute(arrives)}</td>
                       <td>{transit.minutes === null ? '待確認' : transit.minutes + ' 分鐘'}
                         {transit.source === 'override' && <small>手動設定</small>}
+                        {transit.source === 'estimate' && <small>{scenario ? '模擬交通' : '直線估算'}</small>}
                       </td>
                       <td>{travelDistanceLabel(transit) || '未取得'}</td>
                     </tr>

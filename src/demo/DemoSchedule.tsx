@@ -32,7 +32,7 @@ export function DemoSchedule({
       busy={busy}
       scope="示範"
       destination="高雄"
-      previewScenario={(draft) => demoTravelScenario(draft, trip.places)}
+      previewScenario={(draft, day) => demoTravelScenario(draft, trip.places, day)}
       rescue={(index, dismiss, rain) => (
         <DemoRescue trip={trip} index={index} commit={commit} dismiss={dismiss} rain={rain} />
       )}

@@ -1,5 +1,6 @@
 import { googleMapsPlaceIdFor } from '../places/place-links'
 import { fetchGooglePlaceLocation } from '../places/google-place-hours'
+import { distanceMeters } from '../places/place'
 import type { PlaceLocation } from '../places/place'
 import { calendarInstant } from './itinerary-timezone'
 import { destinationId, evaluateDay, originId, resolveTravel } from './manual-day'
@@ -8,10 +9,11 @@ import type { LocalSchedulePlace } from './schedule-preview'
 
 type Waypoint = PlaceLocation | { placeId: string }
 type RouteStop = { id: string; waypoint: Waypoint; departure: number }
-type Forecast = { start: number; end: number; percent: number; description?: string }
+export type StopForecast = { percent: number | null; temperature: number | null; description?: string; condition?: string }
+type Forecast = StopForecast & { start: number; end: number }
 
 export type RainPreview = { itemId: string; now: number; until: number; location: PlaceLocation | null }
-type WeatherStop = { row: ScheduleRow; unavailable?: string; hour?: Pick<Forecast, 'percent' | 'description'>; rain?: RainPreview }
+export type WeatherStop = { row: ScheduleRow; unavailable?: string; hour?: StopForecast; outdoor?: boolean; rain?: RainPreview }
 export const hourMs = 3600000
 export const rainThreshold = 50
 const endpoint = '/__tripsync/maps-demo'
@@ -21,14 +23,31 @@ function confirmedPlaceId(place?: LocalSchedulePlace) {
   return place && googleMapsPlaceIdFor(place)
 }
 
+export function validTravelLocation(point?: PlaceLocation | null): point is PlaceLocation {
+  return Boolean(point && Number.isFinite(point.lat) && Number.isFinite(point.lng) &&
+    Math.abs(point.lat) <= 90 && Math.abs(point.lng) <= 180)
+}
+
+function stopLocation(point: ItineraryPoint, place?: LocalSchedulePlace) {
+  return validTravelLocation(point.location) ? point.location
+    : validTravelLocation(place?.location) ? place.location : null
+}
+
+export function travelInputKey(draft: DayDraft, places: readonly LocalSchedulePlace[]) {
+  const ids = new Set(draft.items.map(({ placeId }) => placeId))
+  return JSON.stringify([draft, places.filter(({ id }) => ids.has(id))
+    .map(({ id, category, location, mapsUrl, sourceUrl }) => [id, category, location, mapsUrl, sourceUrl])])
+}
+
 async function readGoogle<T>(path: string, signal: AbortSignal, body?: object): Promise<T> {
   const result = await fetch(endpoint + path, { signal, ...(body && {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }) })
   if (!result.ok) {
-    if (result.status === 429) throw new Error('Google Maps 的查詢額度暫時用完。')
-    if (result.status === 401 || result.status === 403) throw new Error('Google Maps 未授權此次查詢。')
-    throw new Error('Google Maps 暫時無法提供資料。')
+    const provider = path.startsWith('/weather?') ? 'Google 天氣' : 'Google 路線'
+    if (result.status === 429) throw new Error(provider + '的查詢額度暫時用完。')
+    if (result.status === 401 || result.status === 403) throw new Error(provider + '未授權此次查詢。')
+    throw new Error(provider + '暫時無法提供資料。')
   }
   return result.json() as Promise<T>
 }
@@ -40,7 +59,7 @@ function routeChunks(draft: DayDraft, places: Map<string, LocalSchedulePlace>) {
   function append(id: string, point: ItineraryPoint | DayItem, departure: number) {
     const place = 'placeId' in point && point.placeId ? places.get(point.placeId) : undefined
     const placeId = confirmedPlaceId(place)
-    const waypoint = placeId ? { placeId } : point.location ?? place?.location
+    const waypoint = stopLocation(point, place) ?? (placeId ? { placeId } : null)
     if (!waypoint) {
       if (chunk.length > 1) chunks.push(chunk)
       chunk = []
@@ -69,6 +88,8 @@ async function lookupRoutes(draft: DayDraft, places: Map<string, LocalSchedulePl
   const groups = routeChunks(draft, places)
   const routeLegs = new Map<string, TravelLeg>()
   const failures: string[] = []
+  if (!groups.length && (draft.items.length > 1 || draft.origin || draft.resume || draft.destination))
+    failures.push('相鄰站點缺少可供路線查詢的位置。')
   for (const stops of groups) {
     if (signal.aborted) signal.throwIfAborted()
     try {
@@ -79,10 +100,16 @@ async function lookupRoutes(draft: DayDraft, places: Map<string, LocalSchedulePl
       const legs = result.routes?.[0]?.legs
       if (!legs || legs.length !== stops.length - 1) throw new Error('找不到可用的 Google Maps 路線。')
       legs.forEach((leg, index) => {
-        if (!/^\d+(?:\.\d+)?s$/u.test(leg.duration ?? '')) return
+        if (!/^\d+(?:\.\d+)?s$/u.test(leg.duration ?? '')) {
+          failures.push('部分 Google 路段沒有回傳交通時間。')
+          return
+        }
         const seconds = Number(leg.duration!.slice(0, -1))
+        if (!Number.isFinite(seconds)) return
+        const meters = leg.distanceMeters
         routeLegs.set(segmentKey(stops[index].id, stops[index + 1].id), {
-          source: 'google', minutes: Math.ceil(seconds / 60), meters: leg.distanceMeters ?? null,
+          source: 'google', minutes: Math.ceil(seconds / 60),
+          meters: typeof meters === 'number' && Number.isFinite(meters) && meters >= 0 ? meters : null,
         })
       })
     } catch (error) {
@@ -98,15 +125,21 @@ async function lookupWeather(location: PlaceLocation, signal: AbortSignal) {
   const value = await readGoogle<{ forecastHours?: {
     interval?: { startTime?: string; endTime?: string }
     precipitation?: { probability?: { percent?: number } }
-    weatherCondition?: { description?: { text?: string } }
+    temperature?: { degrees?: number }
+    weatherCondition?: { type?: string; description?: { text?: string } }
   }[] }>('/weather?' + query, signal)
   return (value.forecastHours ?? []).flatMap((hour): Forecast[] => {
     const start = Date.parse(hour.interval?.startTime ?? '')
     const end = Date.parse(hour.interval?.endTime ?? '')
     const percent = hour.precipitation?.probability?.percent
-    return Number.isFinite(start) && end > start && typeof percent === 'number' && percent >= 0 && percent <= 100
-      ? [{ start, end, percent, description: hour.weatherCondition?.description?.text }]
-      : []
+    const temperature = hour.temperature?.degrees
+    if (!Number.isFinite(start) || !(end > start)) return []
+    const probability = typeof percent === 'number' && Number.isFinite(percent) && percent >= 0 && percent <= 100 ? percent : null
+    const degrees = typeof temperature === 'number' && Number.isFinite(temperature) ? temperature : null
+    const description = hour.weatherCondition?.description?.text
+    const condition = hour.weatherCondition?.type
+    return probability !== null || degrees !== null || description || condition
+      ? [{ start, end, percent: probability, temperature: degrees, description, condition }] : []
   })
 }
 
@@ -120,44 +153,47 @@ export async function previewGoogleTravel(draft: DayDraft, places: readonly Loca
   })
   const forecastStart = Math.floor(now / hourMs) * hourMs
   const forecastEnd = forecastStart + 24 * hourMs
-  const pending = new Map<string, Promise<Forecast[]>>()
+  const pending: { location: PlaceLocation; forecast: Promise<Forecast[]> }[] = []
   const base = new Map(evaluateDay(draft).rows.map((row) => [row.id, row.starts]))
   const dayStart = calendarInstant(day, draft.start, timeZone)
   const anchor = Math.max(draft.resume?.at ?? draft.start,
     dayStart === null ? draft.start : draft.start + Math.floor((now - dayStart) / 60000))
-  const outdoor = evaluation.rows.filter((row) => !row.completed && row.kind === 'visit' && row.placeId &&
-    byId.get(row.placeId)?.category === 'nature')
-  const weather = await Promise.all(outdoor.map(async (row): Promise<WeatherStop> => {
+  const weather = await Promise.all(evaluation.rows.map(async (row): Promise<WeatherStop> => {
     const place = row.placeId ? byId.get(row.placeId) : undefined
-    const arrival = Math.max(row.starts, row.arrives)
+    const outdoor = place?.category === 'nature'
+    const arrival = row.arrives
     const instant = calendarInstant(day, arrival, timeZone)
-    if (instant === null || instant < now || instant >= forecastEnd)
-      return { row, unavailable: '不在未來 24 小時的預報範圍' }
+    const savedLocation = stopLocation(row, place)
+    const placeId = confirmedPlaceId(place)
+    if (!savedLocation && !placeId) return { row, unavailable: '缺少有效位置' }
+    if (instant === null) return { row, unavailable: '抵達時間無法對應當地時區' }
+    if (instant < forecastStart || instant >= forecastEnd)
+      return { row, unavailable: instant < forecastStart ? '抵達時段已過，無法取得預報' : '超出這次查詢的 24 小時預報範圍' }
     try {
-      const placeId = confirmedPlaceId(place)
-      const location = row.location ?? place?.location ?? (placeId ? await fetchGooglePlaceLocation(placeId) : null)
+      const location = savedLocation ?? (placeId ? await fetchGooglePlaceLocation(placeId) : null)
       signal.throwIfAborted()
-      if (!location) return { row, unavailable: '缺少位置資料' }
-      const key = `${location.lat},${location.lng}`
-      let request = pending.get(key)
-      if (!request) {
-        request = lookupWeather(location, signal)
-        pending.set(key, request)
+      if (!validTravelLocation(location)) return { row, unavailable: '缺少有效位置' }
+      let nearby = pending.find((entry) => distanceMeters(entry.location, location) <= 500)
+      if (!nearby) {
+        nearby = { location, forecast: lookupWeather(location, signal) }
+        pending.push(nearby)
       }
-      const hours = await request
+      const hours = await nearby.forecast
       const index = hours.findIndex((hour) => hour.start <= instant && hour.end > instant)
       if (index < 0) return { row, unavailable: '此時段沒有預報' }
       const hour = hours[index]
       let end = hour.end
       for (const next of hours.slice(index + 1)) {
-        if (next.percent < rainThreshold || next.start !== end) break
+        if (next.percent === null || next.percent < rainThreshold || next.start !== end) break
         end = next.end
       }
       const until = Math.min(draft.end, arrival + Math.ceil((end - instant) / 60000))
-      const rain: RainPreview | undefined = hour.percent >= rainThreshold && (base.get(row.id) ?? 0) > anchor && until > anchor
+      const rain: RainPreview | undefined = outdoor && !row.completed && row.kind === 'visit' &&
+        hour.percent !== null && hour.percent >= rainThreshold && (base.get(row.id) ?? 0) > anchor &&
+        until > Math.max(anchor, row.starts)
         ? { itemId: row.id, now: anchor, until, location: draft.resume?.point.location ?? draft.origin?.location ?? null }
         : undefined
-      return { row, hour, rain }
+      return { row, hour, rain, outdoor }
     } catch (error: unknown) {
       signal.throwIfAborted()
       return { row, unavailable: error instanceof Error ? error.message : '天氣查詢暫時無法使用' }
