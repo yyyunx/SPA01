@@ -35,10 +35,6 @@
   font-size: 0.85rem;
   font-weight: 750;
 }
-.demo-create-trip {
-  padding-inline: 0.65rem;
-  font-size: 0.85rem;
-}
 .demo-member-control {
   display: grid;
   justify-items: start;
@@ -288,10 +284,5 @@
   .demo-member-control select {
     font-size: 0.8rem;
     text-overflow: ellipsis;
-  }
-  .local-day-actions > .button {
-    gap: 0.35rem;
-    padding-inline: 0.55rem;
-    font-size: 0.8rem;
   }
 }

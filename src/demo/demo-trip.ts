@@ -11,7 +11,7 @@ import catalog from './flagship-places.json'
 export interface DemoPlace extends PlaceValues {
   id: string
   mustVisit: boolean
-  demoDay: number
+  demoDay: number | null
   setting: 'indoor' | 'outdoor' | 'mixed'
 }
 export interface DemoMember {
@@ -252,6 +252,8 @@ export function demoScheduleInput(trip: DemoTrip, day: number) {
     .filter((p) => !elsewhere.has(p.id) && !anchors.some((i) => i.placeId === p.id))
     .sort(
       (a, b) =>
+        Number(b.mustVisit && b.demoDay === day) - Number(a.mustVisit && a.demoDay === day) ||
+        Number(b.demoDay === null) - Number(a.demoDay === null) ||
         Number(b.demoDay === day) - Number(a.demoDay === day) ||
         Number(b.mustVisit) - Number(a.mustVisit),
     )

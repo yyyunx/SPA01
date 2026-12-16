@@ -1,5 +1,5 @@
-import { CalendarDays, Clock3, LifeBuoy, MapPin, Pencil, Plus, Sparkles } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { CalendarDays, Clock3, LifeBuoy, MapPin, Pencil, Sparkles } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { rescuePrefixIds } from './rescue-anchors'
 import { BaselineComparison, BeforeAfterComparison } from './BeforeAfterComparison'
@@ -69,16 +69,7 @@ export function LocalSchedule({
   persistDay: (index: number, draft: DayDraft, expectedRevision: number) => Promise<boolean>
 }) {
   const [day, setDay] = useState(0)
-  const [editing, setEditing] = useState<{
-    revision: number
-    draft: DayDraft
-    entry: 'edit' | 'add'
-  } | null>(null)
-  const addHeading = useRef<HTMLHeadingElement>(null)
-  const adding = editing?.entry === 'add'
-  useEffect(() => {
-    if (adding) addHeading.current?.focus()
-  }, [adding])
+  const [editing, setEditing] = useState<{ revision: number; draft: DayDraft } | null>(null)
   const [proposal, setProposal] = useState<Proposal | null>(null)
   const [showMap, setShowMap] = useState(() => window.matchMedia('(min-width: 900px)').matches)
   const [selection, setSelection] = useState<PlaceRouteSelection | null>(null)
@@ -196,13 +187,6 @@ export function LocalSchedule({
       setProposal(null)
     }
   }
-  function openEditor(entry: 'edit' | 'add') {
-    setProposal(null)
-    setRoutePreview(undefined)
-    setOrderNotice('')
-    setEditing({ revision, draft: structuredClone(saved), entry })
-  }
-
   return (
     <section aria-label={`${scope}每日行程`}>
       <div className="trip-date-buttons" aria-label={`切換${scope}日期`}>
@@ -275,17 +259,6 @@ export function LocalSchedule({
                 <span className="workspace-status">候選 {chosen.size}／20</span>
               )}
             </section>
-            {scope === '示範' && (
-              <button
-                className="button button-outlined"
-                type="button"
-                disabled={busy}
-                onClick={() => openEditor('add')}
-              >
-                <Plus size={17} aria-hidden="true" />
-                新增行程
-              </button>
-            )}
             {rescue && (
               <button
                 className="button button-outlined"
@@ -306,7 +279,12 @@ export function LocalSchedule({
               className="button button-outlined"
               type="button"
               disabled={busy}
-              onClick={() => openEditor('edit')}
+              onClick={() => {
+                setProposal(null)
+                setRoutePreview(undefined)
+                setOrderNotice('')
+                setEditing({ revision, draft: structuredClone(saved) })
+              }}
             >
               <Pencil size={17} aria-hidden="true" />
               編輯{scope}行程
@@ -353,7 +331,6 @@ export function LocalSchedule({
             freezePast={protectedIds.size > 0}
             places={places}
             scheduledElsewhere={new Set()}
-            addHeadingRef={adding ? addHeading : undefined}
           />
           <p id="itinerary-order-help">手機長按排序把手再拖曳，電腦可直接拖曳，也可用往前移和往後移按鈕。</p>
           <p role="status" aria-live="polite" className="itinerary-order-status">{orderNotice}</p>

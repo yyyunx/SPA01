@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import type { Ref } from 'react'
 import { getTripFirestore } from '../lib/firestore'
 import { listenPlaces } from '../places/place-store'
 import type { Place } from '../places/place-store'
@@ -70,13 +69,11 @@ export function ItineraryEditorFields({
   placesError = false,
   retry,
   freezePast = false,
-  addHeadingRef,
 }: EditorProps & {
   places: readonly EditablePlace[] | null
   placesError?: boolean
   retry?: () => void
   freezePast?: boolean
-  addHeadingRef?: Ref<HTMLHeadingElement>
 }) {
   const [placeId, setPlaceId] = useState('')
   const [fixedName, setFixedName] = useState('')
@@ -237,9 +234,7 @@ export function ItineraryEditorFields({
         </div>
       </section>
       <section className="itinerary-controls" aria-labelledby="itinerary-add">
-        <h3 id="itinerary-add" ref={addHeadingRef} tabIndex={addHeadingRef ? -1 : undefined}>
-          加入景點或活動
-        </h3>
+        <h3 id="itinerary-add">加入景點或活動</h3>
         {missingRequired.length > 0 && (
           <p className="notice" role="status">
             尚未排入的必去景點 {missingRequired.map((place) => place.name).join('、')}。

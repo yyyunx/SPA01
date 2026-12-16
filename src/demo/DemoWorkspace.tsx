@@ -116,9 +116,6 @@ export default function DemoWorkspace() {
             </button>
           </div>
         </details>
-        <Link className="button button-outlined demo-create-trip" to="/demo/new">
-          建立旅程
-        </Link>
         {legacy.length > 0 && (
           <span className="workspace-status" role="status">
             舊台南示範可備份

@@ -4,6 +4,8 @@ import { itineraryFitsTimeZone } from '../scheduling/itinerary-timezone'
 import { createDemoTrip, demoDates, demoPlaceCatalog } from './demo-trip'
 import type { DemoTrip } from './demo-trip'
 import { summarizeExpenses } from '../finance/settlement'
+import { placeCategories, weekdayKeys } from '../places/place'
+import { draftPlace, placeValues } from '../places/place-draft'
 
 const text = (value: unknown, maximum = 100): value is string =>
   typeof value === 'string' &&
@@ -50,6 +52,7 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
       !integer(trip.revision, 1) ||
       JSON.stringify(trip.members) !== JSON.stringify(initial.members) ||
       !Array.isArray(trip.places) ||
+      trip.places.length > 60 ||
       !Array.isArray(trip.votes) ||
       !Array.isArray(trip.days) ||
       trip.days.length !== 3 ||
@@ -60,25 +63,27 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
     const catalog = new Map(demoPlaceCatalog().map((place) => [place.id, place]))
     const places = new Set<string>()
     for (const place of trip.places) {
+      if (!place || typeof place.id !== 'string') throw new Error()
       const source = catalog.get(place.id)
+      const validMetadata = source
+        ? place.demoDay === source.demoDay && place.setting === source.setting
+        : /^demo-custom-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(place.id) &&
+          place.demoDay === null && place.setting === 'mixed' && place.mustVisit === false
       if (
-        !source ||
+        !validMetadata ||
         places.has(place.id) ||
-        place.name !== source.name ||
-        place.category !== source.category ||
-        place.address !== source.address ||
-        place.mapsUrl !== source.mapsUrl ||
-        place.setting !== source.setting ||
-        place.sourceUrl !== source.sourceUrl ||
-        place.demoDay !== source.demoDay ||
-        JSON.stringify(place.location) !== JSON.stringify(source.location) ||
+        !text(place.name) ||
+        !Object.hasOwn(placeCategories, place.category) ||
+        !location(place.location) ||
         !integer(place.stayMinutes, 1, 1440) ||
         typeof place.mustVisit !== 'boolean' ||
+        typeof place.sourceUrl !== 'string' ||
         typeof place.notes !== 'string' ||
-        place.notes.length > 2000 ||
-        JSON.stringify(place.hours) !== JSON.stringify(source.hours)
+        !place.hours ||
+        weekdayKeys.some((day) => !Object.hasOwn(place.hours, day))
       )
         throw new Error()
+      placeValues(draftPlace(place))
       places.add(place.id)
     }
     const members = new Set(initial.members.map(({ uid }) => uid))
