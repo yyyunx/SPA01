@@ -40,6 +40,8 @@ export function PlacesMap({ location, choose, route, fallbackCenter }: PlacesMap
   )
   const pick = useEffectEvent((point: PlaceLocation) => choose?.(point))
   const ready = status === 'ready' || status === 'degraded'
+  const latitude = location?.lat
+  const longitude = location?.lng
   const itinerary = route && route.connect !== false
 
   useEffect(() => {
@@ -102,17 +104,17 @@ export function PlacesMap({ location, choose, route, fallbackCenter }: PlacesMap
 
   useEffect(() => {
     const view = map.current
-    if (!view || !location || !ready) {
+    if (!view || latitude === undefined || longitude === undefined || !ready) {
       marker.current?.remove()
       marker.current = null
       return
     }
-    const position = mapPosition(location)
+    const position = mapPosition({ lat: latitude, lng: longitude })
     if (!marker.current)
       marker.current = new Marker({ color: '#086055' }).setLngLat(position).addTo(view)
     else marker.current.setLngLat(position)
     view.jumpTo({ center: position, zoom: Math.max(view.getZoom(), 12) })
-  }, [location, ready, attempt])
+  }, [latitude, longitude, ready, attempt])
 
   usePlaceRoute(map, route?.stops, route?.selection, ready, route?.select, route?.connect)
 

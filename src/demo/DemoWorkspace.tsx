@@ -1,3 +1,4 @@
+import { WorkspaceTabs } from '../app/WorkspaceTabs'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { openDemoTrip, readTainanDemoBackups, resetDemoTrip, saveDemoTrip } from './demo-store'
@@ -82,12 +83,15 @@ export default function DemoWorkspace() {
   }
   return (
     <main id="main" className="container demo-page">
-      <header className="workspace-header demo-header">
+      <header className="workspace-header workspace-hero demo-header">
         <h1>高雄港都三天兩夜好友之旅</h1>
         <span className="demo-badge">虛構示範・免登入</span>
         <details className="workspace-help">
           <summary>示範說明</summary>
           <p>景點可查來源。旅伴、投票、訂位、支出與還款皆為虛構。</p>
+          <a className="text-button" href="https://commons.wikimedia.org/wiki/File:The_Sunset_in_National_Sun_Yat-sen_University.jpg" target="_blank" rel="noreferrer">
+            西子灣照片：Tze Chiang Hao（CC BY-SA 4.0）
+          </a>
           <p>
             修改只保存在此瀏覽器，不會匯入私人帳號。登入後可在私人旅程協作、跨日拖曳及確認真實還款。
           </p>
@@ -116,6 +120,18 @@ export default function DemoWorkspace() {
           <span className="workspace-status" role="status">
             舊台南示範可備份
           </span>
+        )}
+        {trip && (
+          <label className="demo-member-control">
+            體驗旅伴偏好
+            <select value={member} onChange={(event) => setMember(event.target.value)}>
+              {trip.members.map(({ uid, displayName, preference }) => (
+                <option key={uid} value={uid}>
+                  {displayName} · {preference}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
       </header>
       {confirmReset && (
@@ -194,37 +210,12 @@ export default function DemoWorkspace() {
       {!trip && !error && <p role="status">正在開啟本機虛構旅程…</p>}
       {trip && (
         <>
-          <div className="demo-navigation">
-            <nav className="demo-tabs" aria-label="示範工作區">
-              {(
-                [
-                  ['itinerary', '每日行程'],
-                  ['places', '景點收藏'],
-                  ['finance', '旅費分帳'],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  type="button"
-                  className="button button-outlined"
-                  aria-pressed={view === key}
-                  key={key}
-                  onClick={() => setView(key)}
-                >
-                  {label}
-                </button>
-              ))}
-            </nav>
-            <label className="demo-member-control">
-              體驗旅伴偏好
-              <select value={member} onChange={(event) => setMember(event.target.value)}>
-                {trip.members.map(({ uid, displayName, preference }) => (
-                  <option key={uid} value={uid}>
-                    {displayName} · {preference}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <WorkspaceTabs
+            label="示範工作區"
+            views={['itinerary', 'places', 'finance']}
+            selected={view}
+            onSelect={setView}
+          />
           {view === 'itinerary' && (
             <DemoSchedule
               key={trip.instanceId}

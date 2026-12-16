@@ -1,3 +1,4 @@
+import { CalendarDays, Clock3, LifeBuoy, MapPin, Pencil, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { rescuePrefixIds } from './rescue-anchors'
@@ -5,6 +6,7 @@ import { BaselineComparison, BeforeAfterComparison } from './BeforeAfterComparis
 import { compareBaselineSchedules } from './baseline-comparison'
 import { compareFairSchedules } from './compare-schedules'
 import { ItineraryEditorFields, formatMinute, parseMinute } from './ItineraryEditor'
+import { ItineraryOrderHandle } from './ItineraryOrderHandle'
 import { itineraryPlace, ItineraryMapPanel } from './ItineraryMapPanel'
 import { PlaceDirections } from '../places/PlaceFacts'
 import { VisitHoursNotice } from '../places/GooglePlaceHours'
@@ -69,9 +71,11 @@ export function LocalSchedule({
   const [day, setDay] = useState(0)
   const [editing, setEditing] = useState<{ revision: number; draft: DayDraft } | null>(null)
   const [proposal, setProposal] = useState<Proposal | null>(null)
-  const [showMap, setShowMap] = useState(false)
+  const [showMap, setShowMap] = useState(() => window.matchMedia('(min-width: 900px)').matches)
   const [selection, setSelection] = useState<PlaceRouteSelection | null>(null)
   const [error, setError] = useState('')
+  const [orderTarget, setOrderTarget] = useState<string | null>(null)
+  const [orderNotice, setOrderNotice] = useState('')
   const [rescuing, setRescuing] = useState(false)
   const [rainPreview, setRainPreview] = useState<RainPreview>()
   const [routePreview, setRoutePreview] = useState<{ key: string; evaluation: DayEvaluation }>()
@@ -99,6 +103,19 @@ export function LocalSchedule({
   const stale = editing?.revision !== undefined && editing.revision !== revision
   const expired =
     proposal !== null && (proposal.revision !== revision || proposal.viewerId !== member)
+
+  function moveItem(from: number, to: number) {
+    if (!editing || stale || busy || from === to || to < 0 || to >= editing.draft.items.length) return
+    const items = [...editing.draft.items]
+    if (items.slice(Math.min(from, to), Math.max(from, to) + 1).some(({ id }) => protectedIds.has(id))) {
+      setOrderNotice('已完成與救援保留的活動不能移動或被跨越。')
+      return
+    }
+    const [moving] = items.splice(from, 1)
+    items.splice(to, 0, moving)
+    setEditing({ ...editing, draft: { ...editing.draft, items } })
+    setOrderNotice(`${moving.name}已移至第 ${to + 1} 站。`)
+  }
 
   useEffect(() => {
     if (selection?.from === 'map') {
@@ -187,6 +204,7 @@ export function LocalSchedule({
               setRoutePreview(undefined)
             }}
           >
+            <CalendarDays size={16} aria-hidden="true" />
             {tripDates(entry.date.day, entry.date.day)[0].label}
           </button>
         ))}
@@ -204,6 +222,7 @@ export function LocalSchedule({
                 disabled={busy}
                 onClick={generate}
               >
+                <Sparkles size={17} aria-hidden="true" />
                 智慧排程
               </button>
               {input.candidates.length > 20 ? (
@@ -252,6 +271,7 @@ export function LocalSchedule({
                   setRescuing(true)
                 }}
               >
+                <LifeBuoy size={17} aria-hidden="true" />
                 行程救援
               </button>
             )}
@@ -262,9 +282,11 @@ export function LocalSchedule({
               onClick={() => {
                 setProposal(null)
                 setRoutePreview(undefined)
+                setOrderNotice('')
                 setEditing({ revision: revision, draft: structuredClone(saved) })
               }}
             >
+              <Pencil size={17} aria-hidden="true" />
               編輯{scope}行程
             </button>
           </div>
@@ -310,9 +332,11 @@ export function LocalSchedule({
             places={places}
             scheduledElsewhere={new Set()}
           />
-          <ol className="demo-edit-items">
+          <p id="itinerary-order-help">手機長按排序把手再拖曳，電腦可直接拖曳，也可用往前移和往後移按鈕。</p>
+          <p role="status" aria-live="polite" className="itinerary-order-status">{orderNotice}</p>
+          <ol className="demo-edit-items" data-itinerary-order-list>
             {editing.draft.items.map((item, index) => (
-              <li key={item.id}>
+              <li key={item.id} data-order-item={item.id} data-order-target={orderTarget === item.id}>
                 <strong>{item.name}</strong>
                 {visitHoursNotice(rows.get(item.id))}
                 <label className="form-field">
@@ -342,6 +366,13 @@ export function LocalSchedule({
                   />
                 </label>
                 <div className="trip-actions">
+                  <ItineraryOrderHandle
+                    name={item.name}
+                    disabled={busy || stale || protectedIds.has(item.id)}
+                    highlight={setOrderTarget}
+                    nudge={(offset) => moveItem(index, index + offset)}
+                    drop={(target) => moveItem(index, editing.draft.items.findIndex(({ id }) => id === target))}
+                  />
                   {([-1, 1] as const).map((offset) => (
                     <button
                       type="button"
@@ -355,14 +386,7 @@ export function LocalSchedule({
                         index + offset < 0 ||
                         index + offset >= editing.draft.items.length
                       }
-                      onClick={() => {
-                        const items = [...editing.draft.items]
-                        ;[items[index], items[index + offset]] = [
-                          items[index + offset],
-                          items[index],
-                        ]
-                        setEditing({ ...editing, draft: { ...editing.draft, items } })
-                      }}
+                      onClick={() => moveItem(index, index + offset)}
                     >
                       {offset < 0 ? '往前移' : '往後移'}
                     </button>
@@ -464,33 +488,24 @@ export function LocalSchedule({
       )}
       {!editing && (
         <>
-          <button
-            type="button"
-            className="text-button"
-            aria-pressed={showMap}
-            onClick={() => setShowMap((current) => !current)}
-          >
-            {showMap ? '收合行程地圖' : '查看行程地圖'}
-          </button>
           <div className="local-itinerary" data-show-map={showMap}>
-            {showMap && (
-              <ItineraryMapPanel
-                load
-                destination={destination}
-                stops={saved.items.map((item, index) => ({
-                  id: item.id,
-                  number: index + 1,
-                  label: `${index + 1}. ${item.name}`,
-                  location: item.location,
-                  place: itineraryPlace(
-                    item,
-                    places.find(({ id }) => id === item.placeId),
-                  ),
-                }))}
-                selection={selection}
-                select={(id) => setSelection({ id, from: 'map' })}
-              />
-            )}
+            <ItineraryMapPanel
+              load={showMap}
+              onToggle={() => setShowMap((current) => !current)}
+              destination={destination}
+              stops={saved.items.map((item, index) => ({
+                id: item.id,
+                number: index + 1,
+                label: `${index + 1}. ${item.name}`,
+                location: item.location,
+                place: itineraryPlace(
+                  item,
+                  places.find(({ id }) => id === item.placeId),
+                ),
+              }))}
+              selection={selection}
+              select={(id) => setSelection({ id, from: 'map' })}
+            />
             <ol className="demo-timeline" aria-label={`${scope}當日時間軸`}>
               {evaluation.rows.map((row, index) => (
                 <li
@@ -500,34 +515,41 @@ export function LocalSchedule({
                   data-selected={selection?.id === row.itemId}
                 >
                   <div className="demo-stop-number">{index + 1}</div>
-                  <div>
+                  <div className="timeline-stop-card">
                     <p className="demo-stop-time">
+                      <Clock3 size={15} aria-hidden="true" />
                       {formatMinute(row.starts)}–{formatMinute(row.ends)}
                     </p>
                     <h3>{row.name}</h3>
                     <p>
                       {row.completed && '已完成 · '}
-                      {row.kind === 'fixed' ? '固定活動' : '景點停留'} · 移動 {row.travelMinutes}{' '}
-                      分鐘 · 等待 {row.waitMinutes} 分鐘
+                      {row.kind === 'fixed' ? '固定活動' : '景點停留'}
+                      {row.travelMinutes > 0 && ` · 移動 ${row.travelMinutes} 分鐘`}
+                      {row.waitMinutes > 0 && ` · 等待 ${row.waitMinutes} 分鐘`}
                     </p>
-                    <PlaceDirections
-                      destination={destination}
-                      place={itineraryPlace(
-                        row,
-                        places.find(({ id }) => id === row.placeId),
-                      )}
-                    />
+                    <div className="timeline-actions">
+                      <PlaceDirections
+                        button
+                        destination={destination}
+                        place={itineraryPlace(
+                          row,
+                          places.find(({ id }) => id === row.placeId),
+                        )}
+                      />
+                      <button
+                        type="button"
+                        className="button button-outlined timeline-map-link"
+                        aria-label={`在地圖查看 ${row.name}`}
+                        onClick={() => {
+                          setShowMap(true)
+                          setSelection({ id: row.itemId, from: 'timeline' })
+                        }}
+                      >
+                        <MapPin size={16} aria-hidden="true" />
+                        在地圖定位
+                      </button>
+                    </div>
                     {visitHoursNotice(row)}
-                    <button
-                      type="button"
-                      className="text-button"
-                      onClick={() => {
-                        setShowMap(true)
-                        setSelection({ id: row.itemId, from: 'timeline' })
-                      }}
-                    >
-                      在地圖查看 {row.name}
-                    </button>
                   </div>
                 </li>
               ))}

@@ -34,6 +34,12 @@ const draft: DayDraft = {
 }
 
 describe('單日手動行程共用驗證', () => {
+  it('未設定起點時，第一站前的空檔不算抵達後等待', () => {
+    const result = evaluateDay({ ...draft, origin: null })
+    expect(result.rows[0]).toMatchObject({ starts: 570, waitMinutes: 0 })
+    expect(result.rows[1].waitMinutes).toBe(8)
+    expect(result.totalWait).toBe(8)
+  })
   it('重疊提示指向實際占用時段的活動', () => {
     const result = evaluateDay({
       ...draft,

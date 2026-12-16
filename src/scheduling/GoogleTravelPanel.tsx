@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Route } from 'lucide-react'
 import { googleHoursEnabled } from '../places/google-place-hours'
 import { previewGoogleTravel, rainThreshold } from './google-travel-preview'
 import type { RainPreview, TravelPreview } from './google-travel-preview'
@@ -52,14 +53,20 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEval
   const names = new Map(draft.items.map(({ id, name }) => [id, name]))
 
   return (
-    <section className="trip-form-panel form-stack" aria-label={scenario ? '路線與天氣示範' : 'Google 路線與天氣'}>
-      <button type="button" className="button button-outlined" disabled={busy} onClick={() => void preview()}>
-        {scenario ? '體驗路線與天氣檢查' : busy ? '正在查詢路線與天氣…' : result ? '重新查詢路線與天氣' : '檢查路線與天氣'}
-      </button>
-      {scenario && <p className="place-muted">此情境使用模擬車程、營業時間與降雨資料。</p>}
+    <section className="travel-check" aria-label={scenario ? '路線與天氣示範' : 'Google 路線與天氣'}>
+      <div className="travel-check-header">
+        <span className="travel-check-icon"><Route size={24} aria-hidden="true" /></span>
+        <div>
+          <h3>{scenario ? '路線與天氣示範' : 'Google 路線與天氣'}</h3>
+          {scenario && <p className="place-muted">此情境使用模擬車程、營業時間與降雨資料。</p>}
+        </div>
+        <button type="button" className="button button-outlined" disabled={busy} onClick={() => void preview()}>
+          {scenario ? '體驗路線與天氣檢查' : busy ? '正在查詢路線與天氣…' : result ? '重新查詢路線與天氣' : '檢查路線與天氣'}
+        </button>
+      </div>
       {busy && <p role="status">正在向 Google 查詢當日路線和戶外景點預報。</p>}
       {error && <p className="notice notice-error" role="alert">{error}</p>}
-      {result && evaluation && <>
+      {result && evaluation && <div className="travel-check-results">
         <div aria-live="polite">
           <h3>{scenario ? '情境路線試算' : 'Google Maps 路線試算'}</h3>
           {road.length || finalLeg ? <ul>
@@ -89,7 +96,7 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, onRain, onEval
           </ul> : <p>當日沒有歸類為自然戶外的造訪景點。</p>}
           {!scenario && result.weather.some(({ hour }) => hour) && <small className="place-muted">資料來源包含 Google 天氣資料</small>}
         </div>
-      </>}
+      </div>}
     </section>
   )
 }

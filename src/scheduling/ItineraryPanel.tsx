@@ -354,7 +354,7 @@ export function ItineraryPanel({
       {active && (
         <div className="itinerary-edit-status">
           <p id="itinerary-order-help">
-            拖曳排序把手可調整順序，靠近畫面邊緣會捲動。也可用把手的方向鍵或上移、下移按鈕，按 Esc
+            手機長按排序把手再拖曳，電腦可直接拖曳。靠近畫面邊緣會捲動，也可用方向鍵或上下移按鈕。按 Esc
             取消拖曳。
           </p>
           <p role="status" aria-live="polite" className="itinerary-order-status">
@@ -492,7 +492,7 @@ export function ItineraryPanel({
                 </div>
               )}
               {model.items.length > 0 && (
-                <ol className="itinerary-timeline" role="list" aria-label="當日時間軸">
+                <ol className="itinerary-timeline" data-itinerary-order-list role="list" aria-label="當日時間軸">
                   {model.items.map((item, index) => {
                     const row = rows.get(item.id)
                     return (
@@ -504,6 +504,9 @@ export function ItineraryPanel({
                         data-order-target={orderTarget === item.id}
                       >
                         <div className="itinerary-row-time">
+                          <span className="itinerary-sequence" aria-label={`第 ${index + 1} 站`}>
+                            {index + 1}
+                          </span>
                           {row ? formatMinute(row.starts) : '—'}
                           <span>{row && formatMinute(row.ends)}</span>
                         </div>
@@ -516,26 +519,29 @@ export function ItineraryPanel({
                               {item.name}
                             </h3>
                             {item.kind === 'fixed' && <span>固定活動</span>}
+                            {item.kind === 'visit' && <span className="itinerary-visit-label">景點停留</span>}
                             {protectedPrefix.has(item.id) && <span>救援保留的已過活動</span>}
                           </div>
-                          {item.location ? (
-                            <button
-                              className="text-button itinerary-locate"
-                              type="button"
-                              id={'itinerary-stop-' + item.id}
-                              aria-label={'在地圖定位' + item.name}
-                              aria-pressed={selection?.id === item.id}
-                              onClick={() => {
-                                setSelection({ id: item.id, from: 'timeline' })
-                                showMap()
-                              }}
-                            >
-                              <MapPin size={15} aria-hidden="true" /> 第 {index + 1} 站
-                            </button>
-                          ) : (
-                            <p>位置待補</p>
-                          )}
-                          <PlaceDirections place={stops[index].place} destination={destination} />
+                          <div className="timeline-actions">
+                            {item.location ? (
+                              <button
+                                className="button button-outlined itinerary-locate"
+                                type="button"
+                                id={'itinerary-stop-' + item.id}
+                                aria-label={'在地圖定位' + item.name}
+                                aria-pressed={selection?.id === item.id}
+                                onClick={() => {
+                                  setSelection({ id: item.id, from: 'timeline' })
+                                  showMap()
+                                }}
+                              >
+                                <MapPin size={15} aria-hidden="true" /> 在地圖定位
+                              </button>
+                            ) : (
+                              <p>位置待補</p>
+                            )}
+                            <PlaceDirections button place={stops[index].place} destination={destination} />
+                          </div>
                           {row && item.placeId && item.kind === 'visit' && !item.completed && (
                             <VisitHoursNotice place={stops[index].place} day={day}
                               starts={row.starts} ends={row.ends}

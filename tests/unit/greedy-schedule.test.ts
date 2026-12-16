@@ -59,7 +59,7 @@ describe('Greedy Insertion 單日智慧草稿', () => {
     ).toMatchObject({ id: 'gallery', score: -2 })
   })
 
-  it('保留固定時間，依票數及減少的等待時間計算插入分數', () => {
+  it('保留固定時間，插入後依途中等待及票數計分', () => {
     const fixed: DayItem = {
       id: 'appointment',
       kind: 'fixed',
@@ -75,7 +75,7 @@ describe('Greedy Insertion 單日智慧草稿', () => {
     expect(draft).toMatchObject({
       canApply: true,
       draft: { items: [museum.item, fixed] },
-      insertions: [{ id: 'museum', score: 23, travelChange: 0, waitChange: -30 }],
+      insertions: [{ id: 'museum', score: 17, travelChange: 0, waitChange: 30 }],
       evaluation: {
         totalTravel: 0,
         totalWait: 30,

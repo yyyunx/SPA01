@@ -155,7 +155,9 @@ export function GuestPlaces({
         browse={browse}
         picking={picking && Boolean(editing)}
         listLabel={editPlaceId ? '編輯表單' : undefined}
+        cancelPicking={() => { setPicking(false); browse.setView('list') }}
         draftLocation={editing ? draftLocation(editing.draft) : null}
+        editingId={editing?.id}
         choose={(point) => {
           if (!editing) return
           setEditing({
@@ -163,6 +165,7 @@ export function GuestPlaces({
             draft: movePlaceDraft(editing.draft, point),
           })
           setPicking(false)
+          browse.clearPreview()
           browse.setView('list')
         }}
       >
@@ -184,7 +187,12 @@ export function GuestPlaces({
               setPicking(true)
               browse.setView('map')
             }}
-            update={(draft) => setEditing({ ...editing, draft })}
+            picking={picking}
+            update={(draft) => {
+              if (draft.latitude !== editing.draft.latitude || draft.longitude !== editing.draft.longitude)
+                browse.clearPreview()
+              setEditing({ ...editing, draft })
+            }}
             save={() => void save()}
             cancel={closeEditor}
             extraFieldsChanged={Boolean(

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyMapsReference,
+  applyUnlocatedAddress,
   draftPlace,
   movePlaceDraft,
   placeValues,
@@ -17,6 +18,15 @@ const share = 'https://maps.app.goo.gl/example'
 const pinned = 'https://www.google.com/maps/place/蓮池潭/@22,120,14z/data=!3d22.67873!4d120.2969'
 
 describe('景點定位與行程資料', () => {
+  it('補地址可保留原分享連結，改用新地址則清除原有定位', () => {
+    const draft = draftPlace({ name: '收藏景點', mapsUrl: share })
+    const address = '高雄市左營區蓮潭路'
+    expect(placeValues(applyUnlocatedAddress(draft, address))).toMatchObject({ address, mapsUrl: share, location: null })
+    const located = { ...draft, address, latitude: String(location.lat), longitude: String(location.lng) }
+    const updated = placeValues(applyUnlocatedAddress(located, '高雄市前金區中正四路'))
+    expect(updated).toMatchObject({ location: null, address: '高雄市前金區中正四路' })
+    expect(updated).not.toHaveProperty('mapsUrl')
+  })
   it('保留原詳細連結並取出明示標記，忽略地圖視窗中心', () => {
     const place = placeValues(applyMapsReference(draftPlace(), pinned, '蓮池潭'))
     expect(place.location).toEqual(location)

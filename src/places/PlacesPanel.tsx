@@ -112,6 +112,7 @@ export default function PlacesPanel({
     setNotice('')
     setRemove(null)
     setPicking(false)
+    browse.clearPreview()
     browse.setView('list')
   }
 
@@ -123,6 +124,7 @@ export default function PlacesPanel({
     })
     setDuplicates([])
     setPicking(false)
+    browse.clearPreview()
     browse.setView('list')
   }
 
@@ -230,7 +232,8 @@ export default function PlacesPanel({
         </div>
       )}
       <PlaceBrowse places={filtered ?? []} destination={destination} browse={browse} picking={Boolean(editing) && picking}
-        draftLocation={editing ? draftLocation(editing.draft) : null} choose={selectPoint}>
+        draftLocation={editing ? draftLocation(editing.draft) : null} editingId={editing?.id} choose={selectPoint}
+        cancelPicking={() => { setPicking(false); browse.setView('list') }}>
           {error && (
             <p className="notice notice-error" role="alert">{error}</p>
           )}
@@ -245,9 +248,12 @@ export default function PlacesPanel({
               destination={destination}
               preview={(point) => { setPicking(false); browse.preview(point) }}
               pickOnMap={() => { setPicking(true); browse.setView('map') }}
+              picking={picking}
               save={() => void save()}
               update={(draft) => {
                 setEditing({ ...editing, draft })
+                if (draft.latitude !== editing.draft.latitude || draft.longitude !== editing.draft.longitude)
+                  browse.clearPreview()
                 setDuplicates([])
                 setError('')
               }}

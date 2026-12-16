@@ -47,7 +47,8 @@
 }
 .itinerary-view-content[data-has-stops='true'] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  grid-template-areas: 'map agenda';
   gap: 1rem;
   align-items: start;
 }
@@ -55,14 +56,45 @@
   display: none;
 }
 .itinerary-map {
-  border: 1px solid #dce8e4;
-  border-radius: 1rem;
+  grid-area: map;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   padding: 1rem;
-  background: #fff;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   min-width: 0;
+}
+.itinerary-view-content .itinerary-agenda {
+  grid-area: agenda;
+}
+.local-itinerary .itinerary-map {
+  grid-area: auto;
+  padding-block-start: 0.45rem;
+}
+.local-itinerary[data-show-map='false'] .itinerary-map {
+  padding-block-end: 0.45rem;
 }
 .itinerary-map h3 {
   margin: 0;
+}
+.itinerary-map-heading,
+.itinerary-map-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.itinerary-map-heading {
+  color: var(--teal-dark);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.itinerary-map-toggle {
+  width: 100%;
+  min-height: 44px;
+  text-align: start;
+}
+.itinerary-map-toggle svg:last-child {
+  margin-inline-start: auto;
 }
 .itinerary-map-legend {
   display: flex;
@@ -82,7 +114,13 @@
   margin-inline-end: 0.35rem;
 }
 .itinerary-map .places-map-canvas {
-  min-height: clamp(18rem, 50vh, 26rem);
+  min-height: clamp(17rem, 43vh, 25rem);
+}
+@media (min-width: 900px) {
+  .itinerary-map {
+    position: sticky;
+    top: 1rem;
+  }
 }
 .itinerary-map-stop {
   width: 2.7rem;
@@ -134,9 +172,9 @@
 .itinerary-controls,
 .itinerary-row,
 .itinerary-metrics {
-  border: 1px solid #dce8e4;
-  border-radius: 1rem;
-  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
   padding: 0.9rem 1rem;
   min-width: 0;
 }
@@ -148,6 +186,20 @@
 .itinerary-row-title h3,
 .itinerary-row-main p {
   margin: 0;
+}
+.timeline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block-start: 0.5rem;
+}
+.timeline-actions .button {
+  min-height: 44px;
+  padding-inline: 0.6rem;
+  gap: 0.35rem;
+  color: var(--teal-dark);
+  font-size: 0.82rem;
 }
 .itinerary-controls h3 {
   font-size: 1.12rem;
@@ -195,12 +247,13 @@
   display: grid;
   grid-template-columns: 4rem minmax(0, 1fr);
   gap: 0.7rem;
+  box-shadow: var(--shadow-card);
 }
 .itinerary-row-time {
   display: grid;
   align-content: start;
   line-height: 1.22;
-  color: #116450;
+  color: var(--teal-dark);
   font-size: 1.06rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -210,6 +263,21 @@
   font-size: 0.82rem;
   font-weight: 500;
   margin-top: 0.28rem;
+}
+.itinerary-row-time .itinerary-sequence {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  margin: 0 0 0.4rem;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  color: white;
+  font-weight: 750;
+}
+.itinerary-row-title .itinerary-visit-label {
+  background: var(--accent-soft);
+  color: var(--teal-dark);
 }
 .itinerary-row-main {
   min-width: 0;
@@ -248,7 +316,7 @@
 .itinerary-order-handle:active {
   cursor: grabbing;
 }
-.itinerary-row[data-order-target='true'] {
+[data-itinerary-order-list] > [data-order-target='true'] {
   outline: 3px solid #12766a;
   background: #e9f6f0;
 }
@@ -310,6 +378,7 @@
   }
   .itinerary-view-content[data-has-stops='true'] {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'agenda' 'map';
   }
   .itinerary-view-toggle {
     display: flex;
@@ -320,4 +389,43 @@
   .itinerary-views[data-view='map'] .itinerary-agenda {
     display: none;
   }
+}
+
+.travel-check {
+  margin-block: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.travel-check-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+}
+.travel-check-header > div {
+  flex: 1 1 12rem;
+}
+.travel-check h3 {
+  margin: 0;
+  font-weight: 800;
+}
+.travel-check-icon {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border-radius: var(--control-radius);
+  background: var(--accent-soft);
+  color: var(--teal-dark);
+}
+.travel-check-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.9rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
 }

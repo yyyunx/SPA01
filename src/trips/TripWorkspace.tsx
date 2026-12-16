@@ -1,3 +1,4 @@
+import { WorkspaceTabs } from '../app/WorkspaceTabs'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Plus, Route } from 'lucide-react'
@@ -274,7 +275,7 @@ function TripContent({
   return (
     <>
       <section
-        className={trip.coverUrl ? 'trip-banner trip-banner-with-cover' : 'trip-banner'}
+        className={trip.coverUrl ? 'workspace-hero trip-banner trip-banner-with-cover' : 'workspace-hero trip-banner'}
         aria-labelledby="trip-title"
       >
         <div className="workspace-header trip-banner-content">
@@ -416,34 +417,12 @@ function TripContent({
         </section>
       )}
       {!draft && (
-        <nav className="trip-actions trip-views" aria-label="旅程工作區">
-          <button
-            className="button button-outlined"
-            type="button"
-            aria-pressed={view === 'itinerary'}
-            onClick={() => setView('itinerary')}
-          >
-            每日行程
-          </button>
-          <button
-            className="button button-outlined"
-            type="button"
-            aria-pressed={view === 'places'}
-            onClick={() => setView('places')}
-          >
-            景點收藏
-          </button>
-          {member.role !== 'viewer' && (
-            <button
-              className="button button-outlined"
-              type="button"
-              aria-pressed={view === 'finance'}
-              onClick={() => setView('finance')}
-            >
-              旅費分帳
-            </button>
-          )}
-        </nav>
+        <WorkspaceTabs
+          label="旅程工作區"
+          views={member.role === 'viewer' ? ['itinerary', 'places'] : ['itinerary', 'places', 'finance']}
+          selected={view}
+          onSelect={setView}
+        />
       )}
       {draft ? (
         <TripForm

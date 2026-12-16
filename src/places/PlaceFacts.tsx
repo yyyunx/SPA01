@@ -14,17 +14,18 @@ export function PlaceCategoryLabel({ category }: { category: PlaceCategory }) {
   return <span className="place-category-label"><Icon size={15} aria-hidden="true" /> {placeCategories[category]}</span>
 }
 
-export function PlaceDirections({ place, destination }: {
+export function PlaceDirections({ place, destination, button = false }: {
   place: Parameters<typeof placeMapSearch>[0]
   destination: string
+  button?: boolean
 }) {
   const link = placeMapSearch(place, destination)
   if (link.kind === 'unconfirmed') return null
   return (
     <div className="place-links">
-      <a className="context-link" href={link.url} target="_blank" rel="noreferrer">
+      <a className={button ? 'button button-outlined' : 'context-link'} href={link.url} target="_blank" rel="noreferrer">
         <ExternalLink size={14} aria-hidden="true" />{' '}
-        {link.kind === 'search' || link.kind === 'address' ? '在 Google Maps 搜尋' : '在 Google Maps 查看'}
+        在 Google Maps 查看景點
       </a>
     </div>
   )

@@ -1,3 +1,4 @@
+import { WorkspaceTabs } from '../app/WorkspaceTabs'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useMatch } from 'react-router-dom'
 import { TripForm, emptyTripDraft } from '../trips/TripForm'
@@ -118,7 +119,7 @@ export default function GuestWorkspace() {
         />
       ) : (
         <section>
-          <header className="workspace-header">
+          <header className="workspace-header workspace-hero">
             <h1>{trip.settings.name}</h1>
             <p className="workspace-status">
               {trip.settings.destination}・{trip.days.length} 天・{trip.settings.timeZone}
@@ -143,24 +144,12 @@ export default function GuestWorkspace() {
               {error}
             </p>
           )}
-          <nav className="demo-tabs" aria-label="本機旅程工作區">
-            <button
-              type="button"
-              className="button button-outlined"
-              aria-pressed={view === 'places'}
-              onClick={() => setView('places')}
-            >
-              景點收藏
-            </button>
-            <button
-              type="button"
-              className="button button-outlined"
-              aria-pressed={view === 'itinerary'}
-              onClick={() => setView('itinerary')}
-            >
-              每日行程
-            </button>
-          </nav>
+          <WorkspaceTabs
+            label="本機旅程工作區"
+            views={['itinerary', 'places']}
+            selected={view}
+            onSelect={setView}
+          />
           {view === 'places' ? (
             <GuestPlaces trip={trip} busy={busy} commit={commit} />
           ) : (

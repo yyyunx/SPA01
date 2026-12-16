@@ -21,8 +21,8 @@ async function createTrip(page: Page, request: APIRequestContext) {
 
 async function addPlace(page: Page, name: string, latitude: string, longitude: string) {
   await page.getByRole('button', { name: '新增景點', exact: true }).click()
-  await page.getByLabel('搜尋景點名稱、地址或 Google Maps 連結', { exact: true }).fill(name)
-  await page.getByText('修正景點位置與資訊', { exact: true }).click()
+  await page.getByLabel('景點名稱', { exact: true }).fill(name)
+  await page.getByText('更多設定（選填）', { exact: true }).click()
   await page.getByText('手動輸入座標', { exact: true }).click()
   await page.getByLabel('緯度', { exact: true }).fill(latitude)
   await page.getByLabel('經度', { exact: true }).fill(longitude)
@@ -86,7 +86,7 @@ test('時間軸與編號地標雙向定位，切日僅顯示當日行程', async
     await expect(minutes).toBeFocused()
     const timelineBox = await timeline.boundingBox()
     const mapBox = await map.boundingBox()
-    expect(timelineBox && mapBox && mapBox.x > timelineBox.x).toBe(true)
+    expect(timelineBox && mapBox && mapBox.x < timelineBox.x).toBe(true)
     await page.getByRole('button', { name: '取消草稿', exact: true }).click()
   }
   await markers.getByRole('button', { name: '第 2 站 赤崁樓' }).click()

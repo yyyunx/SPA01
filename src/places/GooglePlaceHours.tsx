@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
 import { fetchGooglePlaceHours, googleHoursEnabled, googleOpeningForVisit, isGooglePlaceClosed, searchGooglePlaces } from './google-place-hours'
 import { googleMapsPlaceIdFor, googleMapsSearchUrl, placeMapSearch, placeSourceLink } from './place-links'
 import type { PlaceValues } from './place'
@@ -36,15 +35,13 @@ function Attribution({ providers }: { providers?: GoogleDetails['attributions'] 
   </small>
 }
 
-export function GoogleHoursEditor({ name, address, mapsUrl, sourceUrl, destination, setMapsUrl,
-  manualHours }: {
+export function GoogleHoursEditor({ name, address, mapsUrl, sourceUrl, destination, setMapsUrl }: {
   name: string
   address: string
   mapsUrl: string
   sourceUrl: string
   destination: string
   setMapsUrl: (value: string) => void
-  manualHours: ReactNode
 }) {
   const [selected, setSelected] = useState<{ id: string; query: string }>()
   const query = name.trim() ? [name.trim(), address.trim() || destination.trim()].filter(Boolean).join(', ') : ''
@@ -100,7 +97,7 @@ export function GoogleHoursEditor({ name, address, mapsUrl, sourceUrl, destinati
           ? <ul>{descriptions.map((description) => <li key={description}>{description}</li>)}</ul>
           : <p>已取得營業時間，可在行程查看停留時段提醒。</p>}
       </div>}
-      {!loading && !known && manualHours}
+      {id && !loading && !known && <p role="status">Google Maps 的營業時間目前無法確認。</p>}
     </section>
   )
 }

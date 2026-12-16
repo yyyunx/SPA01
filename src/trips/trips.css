@@ -39,6 +39,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
 }
 
 .trip-card {
@@ -207,9 +208,15 @@
 .trip-date-buttons {
   margin-bottom: 12px;
 }
+.trip-date-buttons .button {
+  border-radius: 999px;
+  min-height: 44px;
+  padding-inline: 0.8rem;
+  box-shadow: var(--shadow-card);
+}
 
 .trip-date-buttons .button[aria-pressed='true'] {
-  background: var(--teal);
+  background: var(--gradient-brand);
   border-color: var(--teal);
   color: white;
 }
@@ -259,7 +266,7 @@
   margin-top: 6px;
   padding: 9px 13px;
   border: 1px solid var(--control-border);
-  border-radius: 10px;
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--ink);
   font: inherit;

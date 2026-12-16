@@ -32,7 +32,7 @@ test('可用收藏編排並發布當日時間軸，另一工作階段會看到�
   const account = await createTripForItinerary(page, request, '手排行程驗收')
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
   await page.getByRole('button', { name: '新增景點', exact: true }).click()
-  await page.getByLabel('搜尋景點名稱、地址或 Google Maps 連結', { exact: true }).fill('早上集合點')
+  await page.getByLabel('景點名稱', { exact: true }).fill('早上集合點')
   await page.getByRole('button', { name: '儲存景點', exact: true }).click()
   await expect(
     page.getByRole('list', { name: '已收藏景點' }).getByText('早上集合點'),

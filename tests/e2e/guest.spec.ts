@@ -51,7 +51,7 @@ test('有未儲存的景點與行程時，取消離開保留目前編輯', async
     await expect(page).toHaveURL(/\/guest$/u)
   }
   await page.getByRole('button', { name: '新增景點', exact: true }).click()
-  const placeName = page.getByLabel('搜尋景點名稱、地址或 Google Maps 連結', { exact: true })
+  const placeName = page.getByLabel('景點名稱', { exact: true })
   await placeName.fill('尚未加入的展館')
   await stayOnPage()
   await expect(placeName).toHaveValue('尚未加入的展館')
@@ -84,15 +84,15 @@ test('無法辨識本機資料時明確告知並保留來源，不重設為空�
   )
 })
 
-test('自己的景點與偏好可產生公平方案，預覽不改寫日程，套用後重新整理保留', async ({ page }) => {
+test('自己的景點可排程並拖曳排序，儲存後重新整理保留', async ({ page }, info) => {
   await page.goto('/guest')
   await fillTripForm(page, '自己的排程')
   const add = page.getByRole('button', { name: '新增景點', exact: true })
   await expect(add).toBeVisible()
   for (const name of ['我選的展館', '我選的公園']) {
     await add.click()
-    await page.getByLabel('搜尋景點名稱、地址或 Google Maps 連結', { exact: true }).fill(name)
-    await page.getByText('修正景點位置與資訊', { exact: true }).click()
+    await page.getByLabel('景點名稱', { exact: true }).fill(name)
+    await page.getByText('更多設定（選填）', { exact: true }).click()
     await page.getByText('手動輸入座標', { exact: true }).click()
     await page.getByLabel('緯度', { exact: true }).fill('23')
     await page.getByLabel('經度', { exact: true }).fill('120')
@@ -108,6 +108,7 @@ test('自己的景點與偏好可產生公平方案，預覽不改寫日程，�
   await expect(page).toHaveURL(/\/guest\/places\/[^/]+\/edit$/u)
   await expect(page.getByRole('heading', { name: '編輯景點', level: 1 })).toBeFocused()
   await expect(places).toBeHidden()
+  await page.getByText('更多設定（選填）', { exact: true }).click()
   await page.getByRole('checkbox', { name: '記下本人偏好', exact: true }).check()
   await page.getByRole('button', { name: '儲存景點', exact: true }).click()
   await expect(page).toHaveURL(/\/guest$/u)
@@ -125,9 +126,35 @@ test('自己的景點與偏好可產生公平方案，預覽不改寫日程，�
   const timeline = page.getByRole('list', { name: '本機當日時間軸' })
   await expect(timeline.getByRole('heading', { name: '我選的展館', exact: true })).toBeVisible()
   await expect(timeline.getByRole('heading', { name: '我選的公園', exact: true })).toBeVisible()
+  const names = await timeline.getByRole('heading').allTextContents()
+  expect(names).toHaveLength(2)
+  await expect(timeline).not.toContainText('等待 0 分鐘')
+  await page.getByRole('button', { name: '編輯本機行程', exact: true }).click()
+  const handle = page.getByRole('button', { name: `拖曳排序${names[0]}`, exact: true })
+  await handle.scrollIntoViewIfNeeded()
+  const start = (await handle.boundingBox())!
+  const target = (await page.locator('[data-order-item]').nth(1).boundingBox())!
+  const x = start.x + start.width / 2
+  const y = start.y + start.height / 2
+  const endY = target.y + target.height / 2
+  if (info.project.use.hasTouch) {
+    const touch = await page.context().newCDPSession(page)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    await expect(page.locator('[data-order-item]').first()).toHaveAttribute('data-order-target', 'true')
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: endY }] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await touch.detach()
+  } else {
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, endY, { steps: 8 })
+    await page.mouse.up()
+  }
+  await expect(page.locator('[data-order-item]').first().getByText(names[1], { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '儲存本機行程', exact: true }).click()
   await page.reload()
   await page.getByRole('button', { name: '每日行程', exact: true }).click()
-  await expect(timeline.getByRole('heading', { name: '我選的展館', exact: true })).toBeVisible()
+  await expect(timeline.getByRole('heading')).toHaveText([names[1], names[0]])
 })
 
 test('從首頁建立空白自訂旅程，重新整理保留，虛構示範重設不影響自己的資料', async ({ page }) => {

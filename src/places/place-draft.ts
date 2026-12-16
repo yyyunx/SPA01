@@ -97,6 +97,16 @@ export function placeValues(draft: PlaceDraft): PlaceValues {
 
 const positionTolerance = 75
 
+export function applyUnlocatedAddress(draft: PlaceDraft, address: string): PlaceDraft {
+  const location = draftLocation(draft)
+  if (normalizePlaceName(address) === normalizePlaceName(draft.address) || (!location && !draft.address))
+    return { ...draft, address: address.trim() }
+  return {
+    ...movePlaceDraft(draft, null), address: address.trim(), locationReview: undefined,
+    mapsUrl: '', sourceUrl: classifyMapsLink(draft.sourceUrl) ? '' : draft.sourceUrl,
+  }
+}
+
 export function movePlaceDraft(draft: PlaceDraft, point: PlaceLocation | null): PlaceDraft {
   const previous = draftLocation(draft)
   const moved = point && (!previous || distanceMeters(previous, point) > positionTolerance)

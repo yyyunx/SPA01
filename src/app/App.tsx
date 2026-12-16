@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { ArrowRight, Compass, MapPinned } from 'lucide-react'
-import { Link, Outlet, Route as PageRoute, Routes, useLocation } from 'react-router-dom'
+import { ArrowRight, Compass, MapPinned, Route, UserRound } from 'lucide-react'
+import { Link, NavLink, Outlet, Route as PageRoute, Routes, useLocation } from 'react-router-dom'
 import { accountPages } from '../account/account-routes'
 import { PwaInstall, PwaStatus } from '../pwa/TripSyncPwa'
 import { useOnlineStatus } from '../pwa/use-online-status'
@@ -30,6 +30,14 @@ function Shell() {
             TripSync
           </Link>
           <nav aria-label="主要導覽">
+            <NavLink className="header-link header-workspace-link" to="/demo">
+              <Route size={17} aria-hidden="true" />
+              示範旅程
+            </NavLink>
+            <NavLink className="header-link header-workspace-link" to="/guest" end>
+              <UserRound size={17} aria-hidden="true" />
+              訪客模式
+            </NavLink>
             <Suspense
               fallback={
                 <span className="header-link" role="status">

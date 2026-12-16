@@ -32,13 +32,16 @@ export function ItineraryOrderHandle({
 }) {
   const drag = useRef<Drag | null>(null)
   const frame = useRef<number | null>(null)
+  const hold = useRef<number | null>(null)
   const button = useRef<HTMLButtonElement | null>(null)
 
   const reset = useCallback(() => {
     const current = drag.current
     drag.current = null
     if (frame.current !== null) cancelAnimationFrame(frame.current)
+    if (hold.current !== null) window.clearTimeout(hold.current)
     frame.current = null
+    hold.current = null
     current?.list?.removeEventListener('dragstart', preventNativeDrag, true)
     if (current && button.current?.hasPointerCapture(current.id))
       button.current.releasePointerCapture(current.id)
@@ -63,7 +66,7 @@ export function ItineraryOrderHandle({
     if (!current?.active) return
     const row = document.elementFromPoint(current.x, current.y)?.closest('[data-order-item]')
     const id =
-      row?.closest('.itinerary-timeline') === current.list
+      row?.closest('[data-itinerary-order-list]') === current.list
         ? (row?.getAttribute('data-order-item') ?? null)
         : null
     if (id !== current.target) {
@@ -82,7 +85,7 @@ export function ItineraryOrderHandle({
   }
   function start(event: PointerEvent<HTMLButtonElement>) {
     if (disabled || !event.isPrimary || event.button !== 0) return
-    const list = event.currentTarget.closest('.itinerary-timeline')
+    const list = event.currentTarget.closest('[data-itinerary-order-list]')
     // 捲動後游標可能經過連結。排序期間由指標手勢處理，避免原生拖曳取消排序。
     list?.addEventListener('dragstart', preventNativeDrag, true)
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -96,6 +99,15 @@ export function ItineraryOrderHandle({
       target: null,
       list,
     }
+    if (event.pointerType === 'touch') {
+      hold.current = window.setTimeout(() => {
+        hold.current = null
+        if (!drag.current) return
+        drag.current.active = true
+        frame.current = requestAnimationFrame(scroll)
+        locate()
+      }, 320)
+    }
   }
   function move(event: PointerEvent<HTMLButtonElement>) {
     const current = drag.current
@@ -106,6 +118,10 @@ export function ItineraryOrderHandle({
       !current.active &&
       Math.hypot(current.x - current.startX, current.y - current.startY) >= 6
     ) {
+      if (hold.current !== null) {
+        reset()
+        return
+      }
       current.active = true
       frame.current = requestAnimationFrame(scroll)
     }
@@ -134,6 +150,7 @@ export function ItineraryOrderHandle({
       onPointerUp={finish}
       onPointerCancel={reset}
       onLostPointerCapture={reset}
+      onContextMenu={(event) => event.preventDefault()}
       onKeyDown={(event) => {
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
           event.preventDefault()

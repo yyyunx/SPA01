@@ -23,7 +23,7 @@ test('智慧草稿獨立預覽，旅伴改票後拒絕套用，重新產生才�
   })
   await page.getByRole('button', { name: '景點收藏', exact: true }).click()
   await page.getByRole('button', { name: '新增景點', exact: true }).click()
-  await page.getByLabel('搜尋景點名稱、地址或 Google Maps 連結', { exact: true }).fill('文學展館')
+  await page.getByLabel('景點名稱', { exact: true }).fill('文學展館')
   await page.getByRole('button', { name: '儲存景點', exact: true }).click()
   await expect(page.getByRole('list', { name: '已收藏景點' }).getByText('文學展館')).toBeVisible()
   await page.getByRole('button', { name: '每日行程', exact: true }).click()

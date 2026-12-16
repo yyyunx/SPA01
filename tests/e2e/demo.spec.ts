@@ -49,7 +49,7 @@ test('首頁一鍵進入清楚標示的本機虛構示範，可投票且重新�
     .filter({ has: page.getByRole('heading', { name: '高雄燈塔(旗津旗后燈塔)', exact: true }) })
   const lighthouseSearch = new URL('https://www.google.com/maps/search/?api=1')
   lighthouseSearch.searchParams.set('query', '高雄燈塔(旗津旗后燈塔),高雄市旗津區旗下巷34號')
-  await expect(lighthouse.getByRole('link', { name: '在 Google Maps 搜尋' })).toHaveAttribute(
+  await expect(lighthouse.getByRole('link', { name: '在 Google Maps 查看景點' })).toHaveAttribute(
     'href',
     lighthouseSearch.href,
   )
@@ -304,7 +304,13 @@ test('示範重設須確認，舊分頁的排程不能覆寫重設後的新樣�
 test('底圖故障保留位置清單，離線仍可在本機排程及記帳', async ({ page, context }) => {
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   await page.goto('/demo')
-  await page.getByRole('button', { name: '查看行程地圖', exact: true }).click()
+  const collapsedMap = page.getByRole('button', { name: '查看行程地圖', exact: true })
+  await expect(page.getByRole('region', { name: '當日行程地圖' })).toBeVisible()
+  if (await collapsedMap.isVisible()) await collapsedMap.click()
+  await expect(page.getByRole('button', { name: '收合行程地圖', exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
   await expect(page.getByRole('list', { name: '當日位置清單' })).toBeVisible()
   await context.setOffline(true)
   try {

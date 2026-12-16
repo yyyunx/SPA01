@@ -233,7 +233,7 @@ function evaluateItems(
     }
     const ends = starts + item.minutes
     if (ends > draft.end) issues.push({ code: 'day-overflow', itemId: item.id, hard: true })
-    const waitMinutes = Math.max(0, starts - arrives)
+    const waitMinutes = previousPoint ? Math.max(0, starts - arrives) : 0
     rows.push({
       ...item,
       itemId: item.id,

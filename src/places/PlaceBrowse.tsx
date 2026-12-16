@@ -55,8 +55,10 @@ export function PlaceBrowse({
   browse,
   children,
   choose,
+  cancelPicking,
   picking = false,
   draftLocation,
+  editingId,
   fallbackCenter,
   listLabel = '景點清單',
 }: {
@@ -65,13 +67,15 @@ export function PlaceBrowse({
   browse: ReturnType<typeof usePlaceBrowse>
   children: ReactNode
   choose?: (location: PlaceLocation) => void
+  cancelPicking?: () => void
   picking?: boolean
   draftLocation?: PlaceLocation | null
+  editingId?: string
   fallbackCenter?: PlaceLocation
   listLabel?: string
 }) {
   const isNarrow = useSyncExternalStore(listenLayout, isCompact)
-  const pins = places.map(({ id, name, location }, index) => ({
+  const pins = places.filter(({ id }) => id !== editingId).map(({ id, name, location }, index) => ({
     id,
     location,
     label: name,
@@ -79,7 +83,7 @@ export function PlaceBrowse({
   }))
   const [stops, setStops] = useState(pins)
   if (!sameScheduleValue(stops, pins)) setStops(pins)
-  const selected = places.find(({ id }) => id === browse.selection?.id)
+  const selected = places.find(({ id }) => id !== editingId && id === browse.selection?.id)
   const showMap = !isNarrow || browse.view === 'map'
   return (
     <>
@@ -88,7 +92,7 @@ export function PlaceBrowse({
           className="button button-outlined"
           type="button"
           aria-pressed={browse.view === 'list'}
-          onClick={() => browse.setView('list')}
+          onClick={() => picking && cancelPicking ? cancelPicking() : browse.setView('list')}
         >
           <List size={16} aria-hidden="true" /> {listLabel}
         </button>
@@ -105,11 +109,14 @@ export function PlaceBrowse({
         <div className="places-sidebar">{children}</div>
         {showMap && (
           <section className="places-main" aria-label="景點地圖與詳情">
-            {picking && <p role="status">點選地圖上的位置以帶入座標，確認後再儲存。</p>}
+            {picking && <div className="place-card-actions">
+              <p role="status">點選地圖上的位置，回到表單確認。</p>
+              {cancelPicking && <button className="button button-outlined" type="button" onClick={cancelPicking}>返回表單</button>}
+            </div>}
             {!picking && browse.point && <p className="place-muted">景點位置預覽</p>}
             <Suspense fallback={<p role="status">正在開啟地圖…</p>}>
               <PlacesMap
-                location={picking ? draftLocation : browse.point}
+                location={picking ? draftLocation : browse.point ?? draftLocation}
                 fallbackCenter={fallbackCenter}
                 choose={picking ? choose : undefined}
                 route={{
@@ -123,7 +130,7 @@ export function PlaceBrowse({
                 }}
               />
             </Suspense>
-            {selected && (
+            {selected && !picking && (
               <article className="demo-place-card place-map-detail" aria-label="地圖景點詳情">
                 <p className="demo-place-category">
                   <PlaceCategoryLabel category={selected.category} />

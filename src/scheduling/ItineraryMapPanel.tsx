@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronUp, MapPin } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { PlacesMapProps } from '../places/PlacesMap'
 import type { PlaceRouteSelection, PlaceRouteStop } from '../places/place-route'
@@ -76,7 +77,8 @@ export function ItineraryMapPanel({
   select,
   load,
   destination,
-}: MapProps & { load: boolean; destination: string }) {
+  onToggle,
+}: MapProps & { load: boolean; destination: string; onToggle?: () => void }) {
   const [mappedStops, setMappedStops] = useState(stops)
   if (!sameScheduleValue(stops, mappedStops)) setMappedStops(stops)
   const mappable = stops.some((stop) => stop.location)
@@ -86,37 +88,53 @@ export function ItineraryMapPanel({
   )
   return (
     <section className="itinerary-map" aria-label="當日行程地圖" id="itinerary-map">
-      <h3>當日行程地圖</h3>
-      {mappable ? (
-        <>
-          <p className="itinerary-map-legend">
-            <strong>順序示意</strong> · 直線連接相鄰站點
-          </p>
-          {load && (
-            <Suspense
-              fallback={
-                <p className="notice" role="status">
-                  正在載入地圖…
-                </p>
-              }
-            >
-              <PlacesMap route={{ stops: mappedStops, selection, select, fallback }} />
-            </Suspense>
-          )}
-        </>
-      ) : (
-        <>
-          <p className="itinerary-map-legend">當日項目的位置待補。</p>
-          {fallback(false)}
-        </>
-      )}
-      {selected && (
-        <div className="place-map-detail" aria-label="行程景點詳情">
-          <strong>{selected.place.name}</strong>
-          {selected.place.address && <p>{selected.place.address}</p>}
-          <PlaceDirections place={selected.place} destination={destination} />
-        </div>
-      )}
+      <h3 className="itinerary-map-heading">
+        {onToggle ? (
+          <button
+            className="itinerary-map-toggle"
+            type="button"
+            aria-expanded={load}
+            aria-controls="itinerary-map-content"
+            onClick={onToggle}
+          >
+            <MapPin size={20} aria-hidden="true" />
+            {load ? '收合行程地圖' : '查看行程地圖'}
+            {load ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
+          </button>
+        ) : <><MapPin size={20} aria-hidden="true" />當日行程地圖</>}
+      </h3>
+      <div id="itinerary-map-content" hidden={Boolean(onToggle) && !load}>
+        {mappable ? (
+          <>
+            <p className="itinerary-map-legend">
+              <strong>順序示意</strong> · 直線連接相鄰站點
+            </p>
+            {load && (
+              <Suspense
+                fallback={
+                  <p className="notice" role="status">
+                    正在載入地圖…
+                  </p>
+                }
+              >
+                <PlacesMap route={{ stops: mappedStops, selection, select, fallback }} />
+              </Suspense>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="itinerary-map-legend">當日項目的位置待補。</p>
+            {fallback(false)}
+          </>
+        )}
+        {selected && (
+          <div className="place-map-detail" aria-label="行程景點詳情">
+            <strong>{selected.place.name}</strong>
+            {selected.place.address && <p>{selected.place.address}</p>}
+            <PlaceDirections place={selected.place} destination={destination} />
+          </div>
+        )}
+      </div>
     </section>
   )
 }

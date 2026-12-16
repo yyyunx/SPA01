@@ -23,7 +23,7 @@
   padding: clamp(1.1rem, 4vw, 1.8rem);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #eaf4ee;
+  background: var(--surface-soft);
 }
 .finance-summary p {
   margin: 0.2rem 0;
@@ -86,6 +86,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .expense-card h4 {
   font-size: 1.2rem;
@@ -127,8 +128,8 @@
   align-items: center;
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
-  background: #edf5f0;
-  border-radius: 0.5rem;
+  background: var(--surface-soft);
+  border-radius: var(--control-radius);
 }
 .expense-checkbox input {
   width: 1.1rem;
