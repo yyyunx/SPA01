@@ -68,46 +68,6 @@
   font-weight: 750;
   margin: 0.5rem 0;
 }
-.demo-place-grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 1rem;
-  padding: 0;
-}
-.demo-place-card {
-  display: grid;
-  gap: 0.65rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  padding: 1.4rem;
-}
-.demo-place-card h3 {
-  font-size: 1.35rem;
-  font-weight: 800;
-  margin: 0;
-}
-.demo-place-card p {
-  margin: 0;
-  color: #506467;
-  font-size: 0.9rem;
-}
-.demo-place-category {
-  color: #0e6458 !important;
-}
-.demo-place-card a {
-  font-size: 0.85rem;
-  justify-self: start;
-  padding-block: 0.4rem;
-}
-.demo-place-card > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
 .demo-section-heading {
   display: flex;
   flex-wrap: wrap;

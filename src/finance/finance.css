@@ -67,7 +67,8 @@
   gap: 1rem;
   flex-wrap: wrap;
 }
-.expense-heading h3 {
+.expense-heading h3,
+.finance-dashboard h3 {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -162,13 +163,6 @@
   border-top: 1px solid var(--line);
   padding-block: 1.5rem;
   margin-top: 0.5rem;
-}
-.finance-dashboard h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1.4rem;
-  margin: 0;
 }
 .finance-dashboard h4 {
   font-size: 1.1rem;

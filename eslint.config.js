@@ -13,6 +13,8 @@ export default [
       'node_modules/**',
       'playwright-report/**',
       'test-results/**',
+      'test-results-cross/**',
+      'coverage/**',
     ],
   },
   js.configs.recommended,

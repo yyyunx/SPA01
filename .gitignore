@@ -11,3 +11,14 @@ firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*
 npm-debug.log*
+test-results-cross/
+coverage/
+debug.log
+*.tsbuildinfo
+*.pem
+*.p12
+*firebase-adminsdk*.json
+service-account*.json
+serviceAccount*.json
+.idea/
+.vscode/

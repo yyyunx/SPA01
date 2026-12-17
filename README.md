@@ -56,12 +56,24 @@ Firebase 帳號管理、私人旅程、角色邀請與即時協作、收藏投�
 
 私人旅程的擁有者與編輯者可在「景點收藏 → 批次匯入」貼上多行名稱、UTF-8 CSV 或每行一個 Google Maps 連結。每批最多 20 列／128 KiB；先修正錯列、略過不需要的內容，核對同名景點後再送出。每趟仍最多 60 個收藏，與單筆新增共用容量。Maps 只解析完整搜尋連結明示的文字或座標；短連結及未知格式手動補填，不會展開或爬取。未知座標及營業時間保留待確認。部分失敗可重試，同列已匯入就不再新增，之後編輯或刪除的正式收藏也不會被舊批次覆寫。重新整理可恢復此帳號與旅程的分頁預覽；關閉分頁可能遺失，清除預覽不刪除收藏。
 
-## 架構
+### 帳務與預算
 
 在「旅費分帳」登記實際還款，收款人確認後才沖抵；可拒絕、撤回，擁有者可附原因作廢待確認紀錄。已確認款項以另一方同意的反向紀錄更正，保留原始歷史。超額還款可能產生反向餘額，不會改動原始消費或個人預算使用額，也不會發動真實付款。
 
 
 具帳務權限的旅伴可設定自己的個人預算；只有本人能讀寫，其他成員含擁有者無權存取。使用額以本人應分攤的原始消費計算，與代墊及還款分開，支援剩餘、超支、零預算與清除上限。個人預算不改動旅程總預算，旅程更換幣別時也不自動換算。
+
+## 架構
+
+| 路徑 | 職責 |
+| --- | --- |
+| `src/main.tsx`、`src/app` | React 入口、路由、共用導覽與設計變數 |
+| `src/account`、`src/trips`、`src/lib` | 登入、私人旅程、角色與邀請、Firebase 連線及共用工具 |
+| `src/demo`、`src/guest` | 示範初始化與重設、訪客草稿與確認匯入 |
+| `src/places` | 收藏、批次匯入、地圖、搜尋與連結驗證 |
+| `src/scheduling`、`src/finance` | 每日編輯、排程、救援、交通天氣、分帳及還款 |
+| `src/pwa`、`public` | 離線策略、圖示、公開景點目錄 |
+| `firestore.rules`、`tests`、`scripts`、`docs` | 資料授權、單元／規則／瀏覽器測試、建置發布工具、規格與驗收紀錄 |
 
 React 工作區共用純 TypeScript 的限制驗證、排程／公平性／救援及整數分帳模組。私人資料透過 Firebase Auth 與 Firestore 交易及 Rules；虛構示範透過獨立 IndexedDB 交易，自訂訪客透過分頁 sessionStorage，核對各自版本與識別。MapLibre／OpenFreeMap 底圖失效時保留位置清單及本機操作。前端不持有伺服器私鑰，不使用付費後端服務。
 
@@ -98,10 +110,11 @@ Emulator 測試需 Java 21。示範可單獨用 `npx playwright test tests/e2e/d
 
 目前根目錄沒有專案 LICENSE，`package.json` 的既有授權欄位為 `ISC`。本次交付保留原有設定與工具的獨立授權檔，專案授權條款待權利人確認。
 
-## 部署邊界
+## Firebase 部署與限制
+
+驗收後使用正式環境設定執行 `npm run build`、`npm run release:check`。登入 Firebase CLI 並核對目標後，僅更新網站用 `npx firebase deploy --only hosting --project spa01-4f7cbdfb02`。若同時修改 Rules，先比對線上版本、保存可回復的來源與版本 ID，通過 Emulator 合法協作及拒絕測試後才將範圍改成 `--only "firestore:rules,hosting"`。需要回復時在 Hosting 發布記錄回復前版，並從獨立目錄重新發布已核對的上一份 Rules。兩者須分別確認。
+
 
 `firebase.json` 將 `dist` 設為 Hosting 靜態目錄，所有路徑回到 `index.html`，支援 SPA 直接開啟。正式部署前檢查 Production Build、Auth／Firestore Rules、環境設定、成員授權、憑證與回歸結果。Hosting Emulator 可在本機檢查這份設定；本機驗收及 Build 不代表已正式發布。
 
-正式專案及 Hosting site 均為 `spa01-4f7cbdfb02`，已在使用者授權後發布；維持 Spark，不連結帳單。QA 專案 `tripsync-qa-20261202` 保留，帳號與資料不遷移到正式環境。已驗證 Rules 與索引同步發布，正式 API Smoke 的登入、私人旅程、帳務、匿名拒絕與發布資產檢查通過。
-
-依 2026-12-03 最新決定，產品聚焦純網頁，移除外部分享、檔案匯出及第三方登入。原相容性 Issue #35 因範圍取消結案，未驗證項目未標通過。舊驗收與原始繳交紀錄保留於 docs/validation 及 docs/spec/history。發布前執行 `npm run release:check`，不變更計費。
+正式專案及 Hosting site 均為 `spa01-4f7cbdfb02`，已在使用者授權後發布；維持 Spark，不連結帳單。QA 專案 `tripsync-qa-20261202` 保留，帳號與資料不遷移到正式環境。本機測試與正式站的資料及權限分開驗證。歷史紀錄保留於 docs/validation 及 docs/spec/history。

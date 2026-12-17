@@ -1,23 +1,11 @@
 import { createExpenseRecord } from '../finance/expense'
-import { evaluateDay } from '../scheduling/manual-day'
-import { itineraryFitsTimeZone } from '../scheduling/itinerary-timezone'
+import { readLocalDay, isLocalInteger as integer, isLocalText as text } from '../scheduling/local-day-format'
 import { createDemoTrip, demoDates, demoPlaceCatalog } from './demo-trip'
 import type { DemoTrip } from './demo-trip'
 import { summarizeExpenses } from '../finance/settlement'
 import { placeCategories, weekdayKeys } from '../places/place'
 import { draftPlace, placeValues } from '../places/place-draft'
 
-const text = (value: unknown, maximum = 100): value is string =>
-  typeof value === 'string' &&
-  value.trim().length > 0 &&
-  value.length <= maximum &&
-  !/\p{Cc}/u.test(value)
-const integer = (
-  value: unknown,
-  minimum: number,
-  maximum = Number.MAX_SAFE_INTEGER,
-): value is number =>
-  typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum && value <= maximum
 const location = (value: unknown) =>
   value === null ||
   (typeof value === 'object' &&
@@ -30,14 +18,6 @@ const location = (value: unknown) =>
     Number.isFinite(value.lng) &&
     Math.abs(value.lat) <= 90 &&
     Math.abs(value.lng) <= 180)
-const point = (value: unknown) =>
-  value === null ||
-  (typeof value === 'object' &&
-    value !== null &&
-    'name' in value &&
-    text(value.name) &&
-    'location' in value &&
-    location(value.location))
 
 export function decodeDemoTrip(value: unknown): DemoTrip {
   try {
@@ -95,70 +75,20 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
       votes.add(key)
     }
     const itemIds = new Set<string>()
-    for (const [index, day] of trip.days.entries()) {
-      if (
-        !day ||
-        !integer(day.start, 0, 1440) ||
-        !integer(day.end, 0, 1440) ||
-        day.start >= day.end ||
-        !['walking', 'driving'].includes(day.mode) ||
-        !point(day.origin) ||
-        !point(day.destination) ||
-        !Array.isArray(day.items) ||
-        !Array.isArray(day.overrides)
-      )
-        throw new Error()
+    for (const [index, raw] of trip.days.entries()) {
+      const day = readLocalDay(raw, demoDates[index], 'Asia/Taipei')
       for (const item of day.items) {
         if (
-          !item ||
-          !text(item.id, 128) ||
           itemIds.has(item.id) ||
-          !text(item.name) ||
-          !location(item.location) ||
-          !['visit', 'fixed'].includes(item.kind) ||
-          !integer(item.minutes, 1, 1440) ||
-          (item.start !== null && !integer(item.start, 0, 1440)) ||
           (item.placeId !== null && !places.has(item.placeId)) ||
-          (item.kind === 'visit' && item.placeId === null) ||
-          (item.completed !== undefined && typeof item.completed !== 'boolean') ||
-          (item.routeRevision !== undefined && !integer(item.routeRevision, 0)) ||
-          (item.opening !== null &&
-            (!Array.isArray(item.opening) ||
-              item.opening.some(
-                (period) =>
-                  !Array.isArray(period) ||
-                  period.length !== 2 ||
-                  !integer(period[0], 0, 1440) ||
-                  !integer(period[1], 0, 1440) ||
-                  period[0] >= period[1],
-              )))
+          (item.kind === 'visit' && item.placeId === null)
         )
           throw new Error()
         itemIds.add(item.id)
       }
-      for (const leg of day.overrides)
-        if (
-          !leg ||
-          !text(leg.from, 128) ||
-          !text(leg.to, 128) ||
-          !integer(leg.minutes, 0, 1440) ||
-          (leg.fromRouteRevision !== undefined && !integer(leg.fromRouteRevision, 0)) ||
-          (leg.toRouteRevision !== undefined && !integer(leg.toRouteRevision, 0))
-        )
-          throw new Error()
-      if (
-        !evaluateDay(day).canSave ||
-        !itineraryFitsTimeZone(demoDates[index], day, 'Asia/Taipei')
-      )
-        throw new Error()
       if (day.resume)
         for (const anchor of [day.resume, ...(day.resume.previous ?? [])])
-          if (
-            !integer(anchor.at, day.start, day.end) ||
-            !point(anchor.point) ||
-            (anchor.afterId !== null && !day.items.some((i) => i.id === anchor.afterId))
-          )
-            throw new Error()
+          if (!integer(anchor.at, day.start, day.end)) throw new Error()
     }
     const expenseIds = new Set<string>()
     for (const expense of trip.expenses) {

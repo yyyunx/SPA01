@@ -5,3 +5,5 @@ test-results/
 package-lock.json
 .agents/
 .codex/
+test-results-cross/
+coverage/
