@@ -1,7 +1,8 @@
 import { googleMapsPlaceIdFor } from '../places/place-links'
-import { fetchGooglePlaceLocation } from '../places/google-place-hours'
-import { distanceMeters } from '../places/place'
+import { fetchGooglePlaceLocation, googleHoursEnabled } from '../places/google-place-hours'
 import type { PlaceLocation } from '../places/place'
+import { forecastDate, hourMs, lookupOpenMeteo, weatherArea } from './county-weather'
+import type { CountyForecast, Forecast, StopForecast } from './county-weather'
 import { calendarInstant } from './itinerary-timezone'
 import { destinationId, evaluateDay, originId, resolveTravel } from './manual-day'
 import type { DayDraft, DayItem, ItineraryPoint, ScheduleRow, TravelLeg } from './manual-day'
@@ -9,12 +10,8 @@ import type { LocalSchedulePlace } from './schedule-preview'
 
 type Waypoint = PlaceLocation | { placeId: string }
 type RouteStop = { id: string; waypoint: Waypoint; departure: number }
-export type StopForecast = { percent: number | null; temperature: number | null; description?: string; condition?: string }
-type Forecast = StopForecast & { start: number; end: number }
-
 export type RainPreview = { itemId: string; now: number; until: number; location: PlaceLocation | null }
-export type WeatherStop = { row: ScheduleRow; unavailable?: string; hour?: StopForecast; outdoor?: boolean; rain?: RainPreview }
-export const hourMs = 3600000
+export type WeatherStop = { row: ScheduleRow; county?: string; unavailable?: string; hour?: StopForecast; outdoor?: boolean; rain?: RainPreview }
 export const rainThreshold = 50
 const endpoint = '/__tripsync/maps-demo'
 export type TravelPreview = Awaited<ReturnType<typeof previewGoogleTravel>>
@@ -36,7 +33,8 @@ function stopLocation(point: ItineraryPoint, place?: LocalSchedulePlace) {
 export function travelInputKey(draft: DayDraft, places: readonly LocalSchedulePlace[]) {
   const ids = new Set(draft.items.map(({ placeId }) => placeId))
   return JSON.stringify([draft, places.filter(({ id }) => ids.has(id))
-    .map(({ id, category, location, mapsUrl, sourceUrl }) => [id, category, location, mapsUrl, sourceUrl])])
+    .map(({ id, category, address, location, mapsUrl, sourceUrl }) =>
+      [id, category, address, location, mapsUrl, sourceUrl])])
 }
 
 async function readGoogle<T>(path: string, signal: AbortSignal, body?: object): Promise<T> {
@@ -146,14 +144,17 @@ async function lookupWeather(location: PlaceLocation, signal: AbortSignal) {
 export async function previewGoogleTravel(draft: DayDraft, places: readonly LocalSchedulePlace[], day: number,
   timeZone: string, signal: AbortSignal, now = Date.now()) {
   const byId = new Map(places.map((place) => [place.id, place]))
-  const { routeLegs, failures } = await lookupRoutes(draft, byId, day, timeZone, signal)
+  const { routeLegs, failures } = googleHoursEnabled ? await lookupRoutes(draft, byId, day, timeZone, signal) : {
+    routeLegs: new Map<string, TravelLeg>(),
+    failures: draft.items.length > 1 || draft.origin || draft.destination
+      ? ['此網站未啟用 Google 路線查詢，交通時間沿用行程估算。'] : [],
+  }
   const evaluation = evaluateDay(draft, (from, to, fromId, toId) => {
     const original = resolveTravel(from, to, draft.mode, draft.overrides, fromId, toId)
     return original.source === 'override' ? original : routeLegs.get(segmentKey(fromId, toId)) ?? original
   })
-  const forecastStart = Math.floor(now / hourMs) * hourMs
-  const forecastEnd = forecastStart + 24 * hourMs
-  const pending: { location: PlaceLocation; forecast: Promise<Forecast[]> }[] = []
+  const today = Math.floor(Date.parse(new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' }).format(now)) / (24 * hourMs))
+  const pending = new Map<string, Promise<CountyForecast>>()
   const base = new Map(evaluateDay(draft).rows.map((row) => [row.id, row.starts]))
   const dayStart = calendarInstant(day, draft.start, timeZone)
   const anchor = Math.max(draft.resume?.at ?? draft.start,
@@ -165,22 +166,23 @@ export async function previewGoogleTravel(draft: DayDraft, places: readonly Loca
     const instant = calendarInstant(day, arrival, timeZone)
     const savedLocation = stopLocation(row, place)
     const placeId = confirmedPlaceId(place)
-    if (!savedLocation && !placeId) return { row, unavailable: '缺少有效位置' }
     if (instant === null) return { row, unavailable: '抵達時間無法對應當地時區' }
-    if (instant < forecastStart || instant >= forecastEnd)
-      return { row, unavailable: instant < forecastStart ? '抵達時段已過，無法取得預報' : '超出這次查詢的 24 小時預報範圍' }
     try {
-      const location = savedLocation ?? (placeId ? await fetchGooglePlaceLocation(placeId) : null)
+      const addressArea = !savedLocation && weatherArea(null, place?.address)
+      const resolved = savedLocation ?? (!addressArea && placeId && googleHoursEnabled ? await fetchGooglePlaceLocation(placeId) : null)
       signal.throwIfAborted()
-      if (!validTravelLocation(location)) return { row, unavailable: '缺少有效位置' }
-      let nearby = pending.find((entry) => distanceMeters(entry.location, location) <= 500)
-      if (!nearby) {
-        nearby = { location, forecast: lookupWeather(location, signal) }
-        pending.push(nearby)
+      const area = addressArea || weatherArea(validTravelLocation(resolved) ? resolved : null, place?.address)
+      if (!area) return { row, unavailable: '缺少有效座標或可辨識的縣市地址' }
+      const forecastDay = day + Math.floor(arrival / 1440)
+      const key = JSON.stringify([area.key, forecastDay, timeZone])
+      let forecast = pending.get(key)
+      if (!forecast) {
+        forecast = countyForecast(area, forecastDay, today, timeZone, now, signal, key)
+        pending.set(key, forecast)
       }
-      const hours = await nearby.forecast
+      const { name: county, hours, unavailable } = await forecast
       const index = hours.findIndex((hour) => hour.start <= instant && hour.end > instant)
-      if (index < 0) return { row, unavailable: '此時段沒有預報' }
+      if (index < 0) return { row, county, unavailable: unavailable ?? '此抵達時段沒有逐時預報' }
       const hour = hours[index]
       let end = hour.end
       for (const next of hours.slice(index + 1)) {
@@ -193,11 +195,52 @@ export async function previewGoogleTravel(draft: DayDraft, places: readonly Loca
         until > Math.max(anchor, row.starts)
         ? { itemId: row.id, now: anchor, until, location: draft.resume?.point.location ?? draft.origin?.location ?? null }
         : undefined
-      return { row, hour, rain, outdoor }
+      return { row, county, hour, rain, outdoor }
     } catch (error: unknown) {
       signal.throwIfAborted()
       return { row, unavailable: error instanceof Error ? error.message : '天氣查詢暫時無法使用' }
     }
   }))
-  return { evaluation, failures: [...new Set(failures)], weather }
+  return { evaluation, failures: [...new Set(failures)], weather, counties: await Promise.all(pending.values()) }
+}
+
+const forecastCache = new Map<string, { expires: number; value: CountyForecast }>()
+
+async function countyForecast(area: NonNullable<ReturnType<typeof weatherArea>>, day: number,
+  today: number, timeZone: string, now: number, signal: AbortSignal, key: string): Promise<CountyForecast> {
+  const empty = { date: forecastDate(day), name: area.name, hours: [] }
+  if (day < today) return { ...empty, unavailable: '旅遊日期已過，無法查詢預報。' }
+  if (day > today + 15) return { ...empty, unavailable: '旅遊日期超出預報範圍，目前尚未提供預報。' }
+  const cached = forecastCache.get(key)
+  if (cached && cached.expires > now) return cached.value
+  const dayStart = calendarInstant(day, 0, timeZone)
+  const dayEnd = calendarInstant(day + 1, 0, timeZone)
+  const googleEnd = Math.floor(now / hourMs) * hourMs + 24 * hourMs
+  let googleFailure = ''
+  if (googleHoursEnabled && dayStart !== null && dayEnd !== null && dayEnd <= googleEnd) {
+    try {
+      const hours = (await lookupWeather(area.location, signal))
+        .filter((hour) => hour.start >= dayStart && hour.start < dayEnd)
+      if (hours.length) return cache({ ...empty, hours, source: 'Google 天氣' })
+      googleFailure = 'Google 天氣未提供此日期的逐時預報。'
+    } catch (error) {
+      signal.throwIfAborted()
+      googleFailure = error instanceof Error ? error.message : '無法連線到 Google 天氣。'
+    }
+  }
+  try {
+    const hours = await lookupOpenMeteo(area.location, day, timeZone, signal)
+    return hours.length ? cache({ ...empty, hours, source: 'Open-Meteo' })
+      : { ...empty, unavailable: '目前尚未提供此日期的逐時預報。' }
+  } catch (error) {
+    signal.throwIfAborted()
+    const message = error instanceof Error ? error.message : '天氣服務暫時無法查詢。'
+    return { ...empty, unavailable: [googleFailure, message].filter(Boolean).join(' ') }
+  }
+
+  function cache(value: CountyForecast) {
+    if (forecastCache.size >= 100) forecastCache.delete(forecastCache.keys().next().value!)
+    forecastCache.set(key, { value, expires: now + 15 * 60_000 })
+    return value
+  }
 }

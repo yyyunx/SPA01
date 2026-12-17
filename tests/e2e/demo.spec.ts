@@ -380,6 +380,26 @@ test('示範支出使用相同整數分帳，儲存前不計入摘要，重新�
   )
 })
 
+test('另一個分頁更新示範時，行程救援會載入最新版', async ({ page, context }) => {
+  await context.route('https://tiles.openfreemap.org/**', (route) => route.abort())
+  await page.goto('/demo')
+  await expect(page.getByRole('button', { name: '行程救援', exact: true })).toBeVisible()
+
+  const second = await context.newPage()
+  await second.goto('/demo')
+  await second.getByRole('button', { name: '景點收藏', exact: true }).click()
+  const vote = second.getByRole('button', { name: '投一票', exact: true }).first()
+  await vote.click()
+  await expect(second.getByText('已儲存於此瀏覽器。', { exact: true })).toBeVisible()
+
+  await page.bringToFront()
+  await page.getByRole('button', { name: '行程救援', exact: true }).click()
+  const rescue = page.getByRole('region', { name: '行程救援', exact: true })
+  await expect(rescue.getByRole('radio')).toHaveCount(6)
+  await expect(rescue.getByRole('alert')).toHaveCount(0)
+  await expect(rescue.getByRole('button', { name: '重新規劃行程', exact: true })).toBeEnabled()
+})
+
 test('示範重設須確認，舊分頁的排程不能覆寫重設後的新樣本', async ({ page, context }) => {
   await page.goto('/demo')
   await page.getByRole('button', { name: '智慧排程', exact: true }).click()

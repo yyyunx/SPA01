@@ -97,7 +97,7 @@ export function RescueWorkspace({
   const resultHeading = useRef<HTMLHeadingElement | null>(null)
   const [inputs, setInputs] = useState<RescueInputs | null>(null)
   const [retry, setRetry] = useState(0)
-  const [failed, setFailed] = useState(false)
+  const [readError, setReadError] = useState('')
   const [error, setError] = useState('')
   const [kind, setKind] = useState<RescueEvent['kind']>(initialRain ? 'rain' : 'delay')
   const [now, setNow] = useState('')
@@ -156,10 +156,10 @@ export function RescueWorkspace({
             setRainUntil(formatMinute(Math.min(Math.max(start + 1, initialTime.rainUntil), end)))
           initialized.current = true
         }
-        setFailed(false)
+        setReadError('')
       },
-      () => {
-        if (current) setFailed(true)
+      (reason: unknown) => {
+        if (current) setReadError(reason instanceof Error ? reason.message : '無法讀取目前行程。')
       },
     )
     return () => {
@@ -263,7 +263,7 @@ export function RescueWorkspace({
     setOperationId(null)
     setAffected(new Set())
     setError('')
-    setFailed(false)
+    setReadError('')
     setRetry((value) => value + 1)
   }
 
@@ -365,10 +365,10 @@ export function RescueWorkspace({
         <button className="text-button" type="button" disabled={busy} onClick={dismiss}>關閉救援</button>
       </div>
 
-      {!inputs && !failed && <p role="status">正在讀取目前行程…</p>}
-      {(failed || stale || error) && (
+      {!inputs && !readError && <p role="status">正在讀取目前行程…</p>}
+      {(readError || stale || error) && (
         <div className="notice notice-error">
-          <p role="alert">{failed ? '無法讀取目前行程。' : stale ? scope + '行程有新版，請重新讀取。' : error}</p>
+          <p role="alert">{readError || (stale ? scope + '行程有新版，請重新讀取。' : error)}</p>
           <button className="text-button" type="button" disabled={!connected || busy} onClick={reload}>
             重新讀取救援輸入
           </button>

@@ -14,12 +14,14 @@ export function DemoRescue({
   trip,
   index,
   commit,
+  refreshTrip,
   dismiss,
   rain,
 }: {
   trip: DemoTrip
   index: number
   commit: (trip: DemoTrip, revision?: number) => Promise<boolean>
+  refreshTrip: (expected: DemoTrip, latest: DemoTrip) => void
   dismiss: () => void
   rain?: RainPreview
 }) {
@@ -32,8 +34,10 @@ export function DemoRescue({
     () => ({
       read: async () => {
         const current = await openDemoTrip()
-        if (current.instanceId !== trip.instanceId || current.revision !== trip.revision)
-          throw new Error('示範已有新版，請重新讀取。')
+        if (current.instanceId !== trip.instanceId || current.revision !== trip.revision) {
+          pending.current = null
+          refreshTrip(trip, current)
+        }
         const input = demoScheduleInput(current, index)
         return {
           original: input.original,
@@ -77,7 +81,7 @@ export function DemoRescue({
         pending.current = null
       },
     }),
-    [trip, index, commit],
+    [trip, index, commit, refreshTrip],
   )
   return (
     <RescueWorkspace

@@ -4,7 +4,7 @@ test('公開高雄示範不使用 Google API 即可查看路線、打烊提醒�
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
   const google: string[] = []
   page.on('request', (request) => {
-    if (/\/__tripsync\/maps-demo\/|maps\.googleapis\.com|places\.googleapis\.com/u.test(request.url()))
+    if (/\/__tripsync\/maps-demo\/|maps\.googleapis\.com|places\.googleapis\.com|api\.open-meteo\.com/u.test(request.url()))
       google.push(new URL(request.url()).host)
   })
   await page.goto('/demo')
@@ -14,7 +14,11 @@ test('公開高雄示範不使用 Google API 即可查看路線、打烊提醒�
   const panel = page.getByRole('region', { name: '路線與天氣示範' })
   await expect(panel).toContainText('模擬車程、營業時間與降雨資料')
   await expect(panel).toContainText('實際路線 未取得')
+  await expect(panel).toContainText('當日天氣')
+  await expect(panel).toContainText('高雄市')
   await expect(panel.getByRole('table')).toBeHidden()
+  await panel.getByText('查看逐時天氣', { exact: true }).click()
+  await expect(panel.getByRole('region', { name: '高雄市逐時天氣' })).toContainText('2026-12-05 · 模擬資料')
   await panel.getByText('詳細路段試算', { exact: true }).click()
   await expect(panel.getByRole('table')).toContainText('直線')
   await panel.getByText('查看行程提醒', { exact: false }).click()
@@ -64,6 +68,7 @@ test('本機行程可批次試算路段、核對逐時天氣並帶入雨天救�
       weatherCondition: { type: 'RAIN', description: { text: '陣雨' } },
     }] } })
   })
+  await page.route('https://api.open-meteo.com/**', (route) => route.fulfill({ status: 503, json: {} }))
 
   await page.goto('/guest')
   await page.evaluate(async () => {
@@ -119,6 +124,7 @@ test('本機行程可批次試算路段、核對逐時天氣並帶入雨天救�
   await expect(page.getByRole('checkbox', { name: '湖畔公園' })).toBeChecked()
   await page.getByRole('button', { name: '關閉救援', exact: true }).click()
   rejectRequests = true
+  await page.clock.setFixedTime(new Date('2026-12-15T00:32:00Z'))
   await routePanel.getByRole('button', { name: '重新檢查', exact: true }).click()
   await expect(routePanel.getByRole('alert')).toHaveText('檢查失敗')
   await expect(routePanel).toContainText('實際路線 未取得')

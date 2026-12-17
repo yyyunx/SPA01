@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ArrowDown, CloudRain, CloudSun, MapPin, Route, Snowflake, Sun, Timer } from 'lucide-react'
 import { googleHoursEnabled } from '../places/google-place-hours'
+import { countyBoundarySource } from './county-weather'
+import type { StopForecast } from './county-weather'
 import { previewGoogleTravel, rainThreshold } from './google-travel-preview'
 import type { RainPreview, TravelPreview, WeatherStop } from './google-travel-preview'
 import { formatMinute } from './ItineraryEditor'
@@ -33,16 +35,13 @@ export function TimelineWeather({ stop, simulated = false, onRain }: {
   onRain?: (rain: RainPreview) => void
 }) {
   if (!stop) return null
-  const { row, hour, unavailable, outdoor, rain } = stop
-  const condition = hour?.condition ?? ''
+  const { row, county, hour, unavailable, outdoor, rain } = stop
   const rainy = hour?.percent != null && hour.percent >= rainThreshold
-  const Icon = /SNOW|SLEET/u.test(condition) ? Snowflake : rainy || /RAIN|THUNDER/u.test(condition)
-    ? CloudRain : condition === 'CLEAR' ? Sun : CloudSun
   return (
     <aside className="timeline-weather" aria-label="該站天氣">
       <p className="timeline-weather-time">
-        <Icon size={16} aria-hidden="true" />
-        {formatMinute(row.arrives)} 抵達{simulated && ' · 模擬'}
+        {hour && <WeatherIcon hour={hour} />}
+        {county ? county + ' · ' : ''}{formatMinute(row.arrives)}{simulated && ' · 模擬'}
       </p>
       {hour ? (
         <>
@@ -51,7 +50,7 @@ export function TimelineWeather({ stop, simulated = false, onRain }: {
             {hour.percent === null ? '降雨機率未取得' : '降雨 ' + hour.percent + '%'}
           </p>
           {hour.description && <p>{hour.description}</p>}
-          {rainy && <p className="timeline-weather-risk">{outdoor ? '戶外活動可能受雨勢影響' : '前往時留意降雨'}</p>}
+          {rainy && <p className="timeline-weather-risk">{outdoor ? '戶外活動可能受雨勢影響，建議備雨具' : '前往時留意降雨，建議備雨具'}</p>}
           {rain && onRain && (
             <button className="text-button" type="button"
               aria-label={`用${row.name}的預報規劃雨天備案`} onClick={() => onRain(rain)}>
@@ -62,6 +61,14 @@ export function TimelineWeather({ stop, simulated = false, onRain }: {
       ) : <p>{unavailable}</p>}
     </aside>
   )
+}
+
+function WeatherIcon({ hour }: { hour: StopForecast }) {
+  const condition = hour.condition ?? ''
+  const rainy = hour.percent != null && hour.percent >= rainThreshold
+  const Icon = /SNOW|SLEET/u.test(condition) ? Snowflake : rainy || /RAIN|THUNDER/u.test(condition)
+    ? CloudRain : condition === 'CLEAR' ? Sun : CloudSun
+  return <Icon size={16} aria-hidden="true" />
 }
 
 export function GoogleTravelPanel({ draft, places, day, timeZone, result, stale, onResult, scenario }: {
@@ -79,7 +86,7 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, result, stale,
   const [error, setError] = useState('')
   useEffect(() => () => request.current?.abort(), [])
 
-  if ((!googleHoursEnabled && !scenario) || draft.items.length === 0) return null
+  if (draft.items.length === 0) return null
 
   async function preview() {
     const signal = new AbortController()
@@ -119,28 +126,31 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, result, stale,
       : '未取得'
   }
   const weather = result?.weather ?? []
+  const counties = result?.counties ?? []
   const forecasts = weather.filter(({ hour }) => hour)
   const rainy = forecasts.filter(({ hour }) => hour?.percent != null && hour.percent >= rainThreshold)
-  const noPrecipitation = forecasts.filter(({ hour }) => hour?.percent == null).length
   const conflicts = evaluation?.issues.filter(({ code }) => code !== 'hours-unknown') ?? []
   const unknownHours = evaluation?.issues.filter(({ code }) => code === 'hours-unknown').length ?? 0
   const names = new Map(draft.items.map(({ id, name }) => [id, name]))
   names.set(originId, draft.origin?.name ?? '當日起點')
   names.set(destinationId, draft.destination?.name ?? '當日終點')
 
-  const failed = Boolean(error || result?.failures.length && !actual.length && !forecasts.length)
+  const weatherFailed = counties.some(({ unavailable }) => unavailable && /連線|逾時|額度|暫時|未授權/u.test(unavailable))
+  const failed = Boolean(error || (googleHoursEnabled && result?.failures.length || weatherFailed) && !actual.length && !forecasts.length)
   const partial = Boolean(result?.failures.length || weather.some(({ unavailable }) => unavailable))
   const state = busy ? 'checking' : failed ? 'failed' : result ? 'complete' : 'idle'
   const stateLabel = busy ? '檢查中' : failed ? '檢查失敗' : result
     ? partial ? '檢查完成・部分資料未取得' : '檢查完成'
     : stale ? '行程已更新，請重新檢查' : '尚未檢查'
+  const title = scenario ? '路線與天氣示範' : googleHoursEnabled ? 'Google 路線與天氣' : '路線與天氣檢查'
+  const timeLabel = new Intl.DateTimeFormat('zh-TW', { timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' })
 
   return (
-    <section className="travel-check" aria-label={scenario ? '路線與天氣示範' : 'Google 路線與天氣'}>
+    <section className="travel-check" aria-label={title}>
       <div className="travel-check-header">
         <span className="travel-check-icon"><Route size={24} aria-hidden="true" /></span>
         <div>
-          <h3>{scenario ? '路線與天氣示範' : 'Google 路線與天氣'}</h3>
+          <h3>{title}</h3>
           <p className="travel-check-status" data-state={state} role={failed ? 'alert' : 'status'}>
             {stateLabel}{scenario ? ' · 模擬車程、營業時間與降雨資料' : ''}
           </p>
@@ -167,11 +177,18 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, result, stale,
             {scenario && <small className="travel-source-note">示範模式未查詢導航路線</small>}
           </div>
           <div>
-            <dt><CloudSun size={16} aria-hidden="true" /> 景點天氣</dt>
-            <dd>{!forecasts.length ? '未取得預報' : rainy.length ? rainy.length + ' 站降雨機率偏高'
-              : noPrecipitation === forecasts.length ? '已查景點缺少降雨資料' : '有降雨資料的景點風險較低'}</dd>
-            {weather.length > 0 && <small>已查 {forecasts.length}／{weather.length} 站</small>}
-            {forecasts.length !== weather.length && <small className="travel-source-note">可在時間軸查看各站原因</small>}
+            <dt><CloudSun size={16} aria-hidden="true" /> 當日天氣</dt>
+            {counties.length ? counties.map(({ name, date, hours, unavailable }) => {
+              const hour = hours.find((entry) => weather.some((stop) => stop.county === name && stop.hour === entry)) ?? hours[0]
+              return <dd className="county-weather-summary" key={name + date}>
+                {hour && <WeatherIcon hour={hour} />}
+                <span>{name}{hour?.temperature != null && ' ' + Math.round(hour.temperature) + '°C'}
+                  {hour?.percent != null && ' · 降雨 ' + hour.percent + '%'}</span>
+                {unavailable && <small>{unavailable}</small>}
+              </dd>
+            }) : <dd>無法辨識景點所在地</dd>}
+            {rainy.length > 0 && <small>{rainy.length} 站降雨機率偏高</small>}
+            {weather.length > 0 && <small>已取得 {forecasts.length}／{weather.length} 站抵達時段的預報</small>}
           </div>
           <div>
             <dt><AlertTriangle size={16} aria-hidden="true" /> 行程提醒</dt>
@@ -180,7 +197,29 @@ export function GoogleTravelPanel({ draft, places, day, timeZone, result, stale,
           </div>
         </dl>
 
-        {!scenario && forecasts.length > 0 && <small className="place-muted">時間軸的預報來源為 Google 天氣資料</small>}
+        {counties.some(({ source }) => source === 'Open-Meteo') && (
+          <small className="place-muted">區域預報來源 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></small>
+        )}
+        {counties.some(({ hours }) => hours.length > 0) && (
+          <details className="travel-check-details">
+            <summary>查看逐時天氣</summary>
+            {counties.filter(({ hours }) => hours.length > 0).map(({ name, date, hours, source }) => (
+              <section className="county-weather-hours" key={name + date} aria-label={name + '逐時天氣'}>
+                <h4>{name} · {date} · {source}</h4>
+                <ul tabIndex={0} aria-label={name + '逐時預報清單'}>
+                  {hours.map((hour) => (
+                    <li key={hour.start}>
+                      <time dateTime={new Date(hour.start).toISOString()}>{timeLabel.format(hour.start)}</time>
+                      <span title={hour.description}><WeatherIcon hour={hour} />{hour.temperature == null ? '—' : Math.round(hour.temperature) + '°C'}</span>
+                      <small>{hour.percent == null ? '降雨機率未知' : '降雨 ' + hour.percent + '%'}</small>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <small className="place-muted">縣市界線資料由<a href={countyBoundarySource} target="_blank" rel="noreferrer">內政部國土測繪中心</a>提供。</small>
+          </details>
+        )}
 
         {legs.length > 0 && (
           <details className="travel-check-details">

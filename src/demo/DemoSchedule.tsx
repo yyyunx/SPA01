@@ -15,11 +15,13 @@ export function DemoSchedule({
   member,
   busy,
   commit,
+  refreshRescueTrip,
 }: {
   trip: DemoTrip
   member: string
   busy: boolean
   commit: (value: DemoTrip, expectedRevision?: number) => Promise<boolean>
+  refreshRescueTrip: (expected: DemoTrip, latest: DemoTrip) => void
 }) {
   return (
     <LocalSchedule
@@ -34,7 +36,7 @@ export function DemoSchedule({
       destination="高雄"
       previewScenario={(draft, day) => demoTravelScenario(draft, trip.places, day)}
       rescue={(index, dismiss, rain) => (
-        <DemoRescue trip={trip} index={index} commit={commit} dismiss={dismiss} rain={rain} />
+        <DemoRescue trip={trip} index={index} commit={commit} refreshTrip={refreshRescueTrip} dismiss={dismiss} rain={rain} />
       )}
       persistDay={async (index, draft, revision) => {
         const days: DemoTrip['days'] = [...trip.days]

@@ -1,5 +1,5 @@
 import { WorkspaceTabs } from '../app/WorkspaceTabs'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { openDemoTrip, readTainanDemoBackups, resetDemoTrip, saveDemoTrip } from './demo-store'
 import { DemoPlaces } from './DemoPlaces'
@@ -51,6 +51,14 @@ export default function DemoWorkspace() {
       current = false
     }
   }, [attempt])
+
+  const refreshRescueTrip = useCallback((expected: DemoTrip, latest: DemoTrip) => {
+    setTrip((current) =>
+      current?.instanceId === expected.instanceId && current.revision === expected.revision
+        ? latest
+        : current,
+    )
+  }, [])
 
   function downloadLegacy() {
     const href = URL.createObjectURL(
@@ -223,6 +231,7 @@ export default function DemoWorkspace() {
               member={member}
               busy={busy || confirmReset}
               commit={commit}
+              refreshRescueTrip={refreshRescueTrip}
             />
           )}
           {view === 'places' && (

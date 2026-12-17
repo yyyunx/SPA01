@@ -650,6 +650,40 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+.travel-check-summary .county-weather-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.35rem;
+}
+.county-weather-summary small {
+  flex-basis: 100%;
+}
+.county-weather-hours h4 {
+  margin-block: 0.7rem 0.35rem;
+}
+.county-weather-hours ul {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  margin: 0 0 0.65rem;
+  padding: 0.15rem 0 0.35rem;
+  list-style: none;
+}
+.county-weather-hours li {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.3rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.county-weather-hours li span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
 .travel-check-summary small,
 .travel-check-table small,
 .timeline-travel-leg small {
