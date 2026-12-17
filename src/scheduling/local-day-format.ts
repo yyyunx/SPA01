@@ -1,3 +1,4 @@
+import { isPlaceLocation } from '../places/place'
 import { itineraryFitsTimeZone } from './itinerary-timezone'
 import { evaluateDay, originId, destinationId } from './manual-day'
 import type { DayDraft, ItineraryPoint, ResumeAnchor } from './manual-day'
@@ -26,16 +27,7 @@ function readPoint(value: unknown): ItineraryPoint | null {
     throw new Error()
   let location: ItineraryPoint['location'] = null
   if (value.location !== null) {
-    if (
-      !isRecord(value.location) ||
-      typeof value.location.lat !== 'number' ||
-      typeof value.location.lng !== 'number' ||
-      !Number.isFinite(value.location.lat) ||
-      !Number.isFinite(value.location.lng) ||
-      Math.abs(value.location.lat) > 90 ||
-      Math.abs(value.location.lng) > 180
-    )
-      throw new Error()
+    if (!isPlaceLocation(value.location)) throw new Error()
     location = { lat: value.location.lat, lng: value.location.lng }
   }
   return {

@@ -47,7 +47,10 @@ export default function FinancePanel({
       observeFinanceSettings(
         db,
         tripId,
-        (settings, fresh) => setReading({ status: 'ready', settings, fresh }),
+        (settings, fresh) => setReading((previous) =>
+          fresh ? { status: 'ready', settings, fresh } :
+            previous.status === 'ready' ? { ...previous, fresh } : previous,
+        ),
         () => setReading({ status: 'error' }),
       ),
     [db, tripId, retry],

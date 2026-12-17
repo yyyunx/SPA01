@@ -54,12 +54,9 @@ export function observeFinanceSettings(
     doc(db, 'trips', tripId, 'finance', 'settings'),
     { includeMetadataChanges: true },
     (snapshot) => {
-      if (snapshot.metadata.hasPendingWrites) return
+      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return read(null, false)
       try {
-        read(
-          snapshot.exists() ? decodeSettings(snapshot.data()) : null,
-          !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites,
-        )
+        read(snapshot.exists() ? decodeSettings(snapshot.data()) : null, true)
       } catch {
         fail()
       }

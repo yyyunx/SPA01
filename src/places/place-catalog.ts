@@ -1,4 +1,5 @@
-import { normalizePlaceName, placeCategories } from './place'
+import { placeSourceLink } from './place-links'
+import { isPlaceLocation, normalizePlaceName, placeCategories } from './place'
 import type { PlaceCategory, PlaceLocation } from './place'
 
 type CatalogRow = [string, string, string, string, number, number, PlaceCategory, string]
@@ -21,7 +22,11 @@ function catalogRows() {
     if (!response.ok) throw new Error('景點資料暫時無法載入。')
     const data = await response.json()
     if (!Array.isArray(data.rows)) throw new Error('景點資料格式有誤。')
-    return data.rows as CatalogRow[]
+    return (data.rows as unknown[]).filter((row): row is CatalogRow =>
+      Array.isArray(row) && row.length === 8 &&
+      [0, 1, 2, 3, 6, 7].every((index) => typeof row[index] === 'string') &&
+      isPlaceLocation({ lat: row[4], lng: row[5] }),
+    )
   }).catch((error: unknown) => {
     catalog = undefined
     throw error
@@ -32,6 +37,7 @@ function catalogRows() {
 const normalize = (text: string) => normalizePlaceName(text).replaceAll('台', '臺')
 
 export async function findPlaceCandidates(input: string, destination: string, addressOnly = false): Promise<PlaceCandidate[]> {
+  if (input.length > 1024) return []
   const query = normalize(input)
   if (!query) return []
   const area = normalize(destination)
@@ -58,7 +64,7 @@ export async function findPlaceCandidates(input: string, destination: string, ad
       seen.add(key)
       return [{
         id, name: title, city, address, location: { lat, lng },
-        category: Object.hasOwn(placeCategories, category) ? category : 'other', sourceUrl,
+        category: Object.hasOwn(placeCategories, category) ? category : 'other', sourceUrl: placeSourceLink(sourceUrl),
       }]
     })
     .slice(0, 12)

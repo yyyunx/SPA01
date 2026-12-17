@@ -146,3 +146,41 @@ test('匯入已提交但回應遺失，暫停後重試只恢復同一列，不�
     2,
   )
 })
+
+test('私人匯入只顯示純文字，跨分頁登出及換帳號清除預覽並保留訪客資料', async ({
+  page, request, context,
+}) => {
+  await openImport(page, request)
+  const url = page.url()
+  const label = '<img src=x onerror="document.title=123">高雄 & 海景'
+  await page.getByLabel('匯入內容').fill(label)
+  await page.getByRole('button', { name: '預覽匯入', exact: true }).click()
+  await page.getByRole('button', { name: '確認匯入 1 個景點' }).click()
+  const list = page.getByRole('list', { name: '已收藏景點' })
+  await expect(list).toContainText(label)
+  await expect(list.locator('img[src=x]')).toHaveCount(0)
+  const hasPreview = () => page.evaluate(() =>
+    Object.keys(sessionStorage).some((key) => key.startsWith('tripsync-place-import-v1:')))
+  expect(await hasPreview()).toBe(true)
+  await page.evaluate(() => sessionStorage.setItem('tripsync-custom-guest-v1', '保留訪客草稿'))
+  const previousDb = await page.evaluateHandle(async () => {
+    const path = '/src/lib/firestore.ts'
+    return (await import(/* @vite-ignore */ path)).getTripFirestore()
+  })
+  const profile = await context.newPage()
+  await profile.goto('/profile')
+  await profile.getByRole('button', { name: '登出' }).click()
+  await expect(page.getByRole('heading', { name: '登入 TripSync' })).toBeVisible()
+  expect(await hasPreview()).toBe(false)
+  expect(await page.evaluate(() => sessionStorage.getItem('tripsync-custom-guest-v1'))).toBe('保留訪客草稿')
+  await loginAs(page, await createAccount(request))
+  await expect(page.getByText('旅程存取已結束')).toBeVisible()
+  expect(await page.evaluate(async (old) => {
+    const path = '/src/lib/firestore.ts'
+    return old !== (await import(/* @vite-ignore */ path)).getTripFirestore()
+  }, previousDb)).toBe(true)
+  await page.goto(url)
+  await expect(page.getByText('旅程存取已結束')).toBeVisible()
+  await expect(page.getByText('批次匯入驗收')).toHaveCount(0)
+  await expect(page.getByText(label)).toHaveCount(0)
+})

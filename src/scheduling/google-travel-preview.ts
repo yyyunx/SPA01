@@ -103,7 +103,10 @@ async function lookupRoutes(draft: DayDraft, places: Map<string, LocalSchedulePl
           return
         }
         const seconds = Number(leg.duration!.slice(0, -1))
-        if (!Number.isFinite(seconds)) return
+        if (!Number.isFinite(seconds) || seconds > 86400) {
+          failures.push('部分 Google 路段的交通時間超出當日範圍。')
+          return
+        }
         const meters = leg.distanceMeters
         routeLegs.set(segmentKey(stops[index].id, stops[index + 1].id), {
           source: 'google', minutes: Math.ceil(seconds / 60),

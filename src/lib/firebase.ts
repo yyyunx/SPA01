@@ -1,3 +1,4 @@
+import { clearOtherImports } from '../places/import-session'
 import { initializeApp } from 'firebase/app'
 import {
   browserLocalPersistence,
@@ -5,6 +6,7 @@ import {
   connectAuthEmulator,
   indexedDBLocalPersistence,
   initializeAuth,
+  onAuthStateChanged,
 } from 'firebase/auth'
 
 function initializeServices() {
@@ -29,6 +31,7 @@ function initializeServices() {
   if (emulated) {
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   }
+  onAuthStateChanged(auth, (user) => clearOtherImports(user?.uid))
   return { app, auth, emulated }
 }
 

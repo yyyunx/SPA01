@@ -1,4 +1,4 @@
-import { cp, lstat, mkdir, mkdtemp, realpath, rename, rm } from 'node:fs/promises'
+import { cp, lstat, mkdir, mkdtemp, readdir, realpath, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
@@ -37,7 +37,14 @@ async function publishDirectory(from) {
   // 建立本次獨佔的輸出目錄後再複製，失敗時可恢復前一份建置。
   await mkdir(output)
   try {
-    await cp(from, output, { recursive: true, force: false, errorOnExist: true })
+    // Node 24 會把已建立的空目錄也視為衝突，逐項複製以保留禁止覆寫的檢查。
+    for (const entry of await readdir(from)) {
+      await cp(join(from, entry), join(output, entry), {
+        recursive: true,
+        force: false,
+        errorOnExist: true,
+      })
+    }
   } catch (error) {
     if ((await realpath(output)) === output) {
       await rm(output, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })

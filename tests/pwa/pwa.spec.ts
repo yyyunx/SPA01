@@ -60,13 +60,14 @@ test('首次線上載入後可離線重開 Demo、Guest 與本機景點索引，
   await page.getByRole('button', { name: '關閉示範草稿' }).click()
   await page.getByRole('button', { name: '12月5日', exact: true }).click()
   await page.getByRole('button', { name: '行程救援', exact: true }).click()
-  await page.getByRole('combobox', { name: '發生事件' }).selectOption('rain')
+  const rescue = page.getByRole('region', { name: '行程救援', exact: true })
+  await rescue.getByRole('radio', { name: '突然下雨', exact: true }).check()
   await page
     .getByRole('group', { name: '受影響景點' })
     .getByRole('checkbox', { name: '西子灣風景區' })
     .check()
-  await page.getByRole('button', { name: '預覽救援草稿', exact: true }).click()
-  await page.getByRole('button', { name: '確認套用救援', exact: true }).click()
+  await page.getByRole('button', { name: '重新規劃行程', exact: true }).click()
+  await page.getByRole('button', { name: '套用新行程', exact: true }).click()
   await expect(page.getByRole('list', { name: '示範當日時間軸' })).toContainText('西子灣午餐')
 
   await page.goto('/guest')

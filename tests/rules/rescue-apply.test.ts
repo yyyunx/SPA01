@@ -100,6 +100,23 @@ describe('持久草稿與救援原子套用', () => {
     30000,
   )
 
+  it('已授權的編輯請求也不得偽造救援座標、當前時間或事件時間', async () => {
+    const { owner, id, uid, day, preview } = await fixture()
+    await preview()
+    const ref = doc(owner, 'trips', id, 'rescueDrafts', uid, 'days', String(day))
+    for (const patch of [
+      { 'context.location': { lat: 91, lng: 120 } },
+      { 'context.location': { lat: 23, lng: -181 } },
+      { 'context.now': -1 },
+      { 'event.until': 1441 },
+      { 'event.until': 540 },
+    ]) {
+      await expect(updateDoc(ref, { ...patch, createdAt: serverTimestamp() }))
+        .rejects.toMatchObject({ code: 'permission-denied' })
+    }
+    await updateDoc(ref, { 'event.until': 700, createdAt: serverTimestamp() })
+  })
+
   it('提前結束後可再次救援，保留兩次錨點及已過的原始時刻', async () => {
     const { owner, id, uid, day, record, context } = await fixture()
     await savePlace(owner, id, uid, 'new', {

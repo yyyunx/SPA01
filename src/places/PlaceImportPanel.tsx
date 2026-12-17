@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
+import { getFirebaseServices } from '../lib/firebase'
+import { importKey } from './import-session'
 import { getTripFirestore } from '../lib/firestore'
 import { decodePlaceImportFile, inspectPlaceImportRow, parsePlaceImport } from './place-import'
 import type { PlaceImportFields, PlaceImportRow } from './place-import'
@@ -117,7 +119,7 @@ export default function PlaceImportPanel({
   canWrite: boolean
   close: () => void
 }) {
-  const key = `tripsync-place-import-v1:${uid}:${tripId}`
+  const key = importKey(uid, tripId)
   const [initial] = useState(() => restore(key))
   const [draft, setDraft] = useState(initial.draft)
   const [format, setFormat] = useState<'lines' | 'csv' | 'maps'>('lines')
@@ -141,6 +143,7 @@ export default function PlaceImportPanel({
   }, [canWrite])
 
   function persist(next: Draft): boolean {
+    if (!mounted.current || getFirebaseServices().auth.currentUser?.uid !== uid) return false
     try {
       sessionStorage.setItem(key, JSON.stringify(next))
       if (mounted.current) setDraft(next)
@@ -221,7 +224,7 @@ export default function PlaceImportPanel({
     let working = draft
     for (let index = 0; index < working.rows.length; index++) {
       const row = working.rows[index]
-      if (stop.current) break
+      if (stop.current || getFirebaseServices().auth.currentUser?.uid !== uid) break
       if (row.skip || row.status === 'saved' || row.status === 'already-imported') continue
       const value = inspected[index].value
       if (!value) continue
@@ -300,7 +303,7 @@ export default function PlaceImportPanel({
       </div>
       <p>貼上自己的景點清單，先預覽再儲存。每批最多 20 筆，旅程最多 60 個收藏。</p>
       <p className="place-import-hint">
-        不會查詢外部網站或自動補造位置、營業時間。預覽以目前帳號保存在本分頁，關閉分頁可能遺失。重試以伺服器收據核對；已匯入後的編輯或刪除不會被覆寫。
+        不會查詢外部網站或自動補造位置、營業時間。預覽只保存在本分頁，登出或切換帳號會清除，關閉分頁可能遺失。重試以伺服器收據核對；已匯入後的編輯或刪除不會被覆寫。
       </p>
       {error && (
         <p className="notice notice-error" role="alert">
@@ -449,7 +452,13 @@ export default function PlaceImportPanel({
                                     : undefined
                               }
                               maxLength={
-                                field === 'name' ? 100 : field === 'sourceUrl' ? 1024 : 40
+                                field === 'name'
+                                  ? 100
+                                  : field === 'address'
+                                    ? 240
+                                    : field === 'sourceUrl' || field === 'mapsUrl'
+                                      ? 1024
+                                      : 40
                               }
                               onChange={(event) =>
                                 update(index, {

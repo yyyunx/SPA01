@@ -39,6 +39,12 @@ export interface PlaceValues {
   hours: Record<Weekday, OpeningDay>
 }
 
+export function isPlaceLocation(value: unknown): value is PlaceLocation {
+  return !!value && typeof value === 'object' &&
+    'lat' in value && typeof value.lat === 'number' && Math.abs(value.lat) <= 90 &&
+    'lng' in value && typeof value.lng === 'number' && Math.abs(value.lng) <= 180
+}
+
 const decimal = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/u
 
 export function parsePlaceCoordinates(latText: string, lngText: string): PlaceLocation | null {
@@ -49,7 +55,7 @@ export function parsePlaceCoordinates(latText: string, lngText: string): PlaceLo
     throw new Error('請輸入有效的緯度及經度。')
   const lat = Number(latitude)
   const lng = Number(longitude)
-  if (Math.abs(lat) > 90 || Math.abs(lng) > 180)
+  if (!isPlaceLocation({ lat, lng }))
     throw new Error('座標範圍須為緯度 −90 至 90、經度 −180 至 180。')
   return { lat, lng }
 }

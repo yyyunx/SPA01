@@ -26,6 +26,8 @@ for (const file of await readdir('dist', { recursive: true })) {
   const contents = await readFile('dist/' + file, 'utf8')
   if (/BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|"private_key"\s*:/u.test(contents))
     throw new Error('建置產物疑似含私鑰。')
+  const demoKey = env.VITE_GOOGLE_MAPS_DEMO_KEY?.trim()
+  if (demoKey && contents.includes(demoKey)) throw new Error('正式產物含本機地圖測試金鑰。')
   if (contents.includes('demo-tripsync')) throw new Error('正式產物含測試專案識別。')
 }
 const rulesHash = createHash('sha256')

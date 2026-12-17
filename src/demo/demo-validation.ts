@@ -3,21 +3,8 @@ import { readLocalDay, isLocalInteger as integer, isLocalText as text } from '..
 import { createDemoTrip, demoDates, demoPlaceCatalog } from './demo-trip'
 import type { DemoTrip } from './demo-trip'
 import { summarizeExpenses } from '../finance/settlement'
-import { placeCategories, weekdayKeys } from '../places/place'
+import { isPlaceLocation, placeCategories, weekdayKeys } from '../places/place'
 import { draftPlace, placeValues } from '../places/place-draft'
-
-const location = (value: unknown) =>
-  value === null ||
-  (typeof value === 'object' &&
-    value !== null &&
-    'lat' in value &&
-    'lng' in value &&
-    typeof value.lat === 'number' &&
-    typeof value.lng === 'number' &&
-    Number.isFinite(value.lat) &&
-    Number.isFinite(value.lng) &&
-    Math.abs(value.lat) <= 90 &&
-    Math.abs(value.lng) <= 180)
 
 export function decodeDemoTrip(value: unknown): DemoTrip {
   try {
@@ -54,7 +41,7 @@ export function decodeDemoTrip(value: unknown): DemoTrip {
         places.has(place.id) ||
         !text(place.name) ||
         !Object.hasOwn(placeCategories, place.category) ||
-        !location(place.location) ||
+        (place.location !== null && !isPlaceLocation(place.location)) ||
         !integer(place.stayMinutes, 1, 1440) ||
         typeof place.mustVisit !== 'boolean' ||
         typeof place.sourceUrl !== 'string' ||

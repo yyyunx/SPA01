@@ -10,7 +10,7 @@ const coordinateQuery = new RegExp(`^\\s*(${decimal})\\s*,\\s*(${decimal})\\s*$`
 const placePin = new RegExp(`!3d(${decimal})!4d(${decimal})(?=!|$)`, 'iu')
 
 export function placeSourceLink(value?: string) {
-  if (!value || value.length > 1024 || !URL.canParse(value)) return ''
+  if (typeof value !== 'string' || /\p{Cc}/u.test(value) || value.length > 1024 || !URL.canParse(value)) return ''
   const url = new URL(value)
   return /^https?:$/u.test(url.protocol) && !url.username && !url.password &&
     url.href.length <= 1024 ? url.href : ''

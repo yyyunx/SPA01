@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   doc,
+  getDocFromServer,
+  deleteDoc,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -51,6 +53,25 @@ async function accountingFixture() {
 }
 
 describe('私人旅程的財務設定及支出', () => {
+  it('匿名和非成員無法讀取、修改或刪除私人旅程及附屬文件', async () => {
+    const { id, uid, expenseId, owner } = await accountingFixture()
+    for (const db of [asUser(), asUser(crypto.randomUUID())]) {
+      const root = doc(db, 'trips', id)
+      for (const ref of [
+        root, doc(root, 'tripMembers', uid), doc(root, 'places', 'park'),
+        doc(root, 'days', '20791'), doc(root, 'expenses', expenseId),
+        doc(root, 'finance', 'settings'), doc(root, 'votes', 'vote'),
+        doc(root, 'personalBudgets', uid), doc(root, 'rescueHistory', 'entry'),
+      ]) {
+        await expect(getDocFromServer(ref)).rejects.toMatchObject({ code: 'permission-denied' })
+        await expect(setDoc(ref, { role: 'owner' }, { merge: true }))
+          .rejects.toMatchObject({ code: 'permission-denied' })
+        await expect(deleteDoc(ref)).rejects.toMatchObject({ code: 'permission-denied' })
+      }
+    }
+    expect(await readExpense(owner, id, expenseId)).toMatchObject({ title: '共同午餐' })
+  }, 30000)
+
   it('Rules 拒絕未配對帳本版本的支出更正', async () => {
     const { id, owner, expenseId } = await accountingFixture()
     await expect(
@@ -163,6 +184,9 @@ describe('私人旅程的財務設定及支出', () => {
     await expect(updateDoc(settings, count)).rejects.toMatchObject({ code: 'permission-denied' })
     for (const altered of [
       { amountMinor: 1.5 },
+      { amountMinor: Number.NaN },
+      { amountMinor: Infinity },
+      { amountMinor: -1 },
       { memberNames: { ...body.memberNames, [a]: '偽造旅伴' } },
       { participantIds: ['missing'], memberNames: { missing: '偽造旅伴', [a]: '甲' } },
     ])

@@ -1,9 +1,26 @@
-import { describe, expect, it } from 'vitest'
-import { googleMapsLink, placeMapSearch } from '../../src/places/place-links'
+import { describe, expect, it, vi } from 'vitest'
+import { findPlaceCandidates } from '../../src/places/place-catalog'
+import { googleMapsLink, placeMapSearch, placeSourceLink } from '../../src/places/place-links'
 import { draftPlace, placeValues } from '../../src/places/PlaceEditor'
 import { parsePlaceImport } from '../../src/places/place-import'
 
 describe('景點外部連結與選填資料', () => {
+  it('目錄回應中的腳本連結與越界座標不得進入候選連結和地圖', async () => {
+    const row = ['test', '山 & 海', '高雄市', '鼓山區', 22, 120, 'nature', 'javascript:alert(1)']
+    vi.stubGlobal('fetch', async () => Response.json({ rows: [
+      row, [...row.slice(0, 4), 95, 120, 'nature', ''], null,
+    ] }))
+    try {
+      const results = await findPlaceCandidates('山', '高雄市')
+      expect(results).toHaveLength(1)
+      expect(results[0]).toMatchObject({ name: '山 & 海', sourceUrl: '' })
+      for (const url of ['data:text/html,test', 'javascript:alert(1)', 'https://a:b@example.org/', 'https://a\nb.org'])
+        expect(placeSourceLink(url)).toBe('')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('僅接受符合格式的 HTTPS Google Maps 網址', () => {
     for (const safe of ['https://maps.app.goo.gl/AbC123', 'https://goo.gl/maps/abc',
       'https://maps.google.com/maps?q=高雄', 'https://www.google.com.tw/maps/place/Kaohsiung']) {

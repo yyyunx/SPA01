@@ -9,9 +9,9 @@ import {
   Timestamp,
 } from 'firebase/firestore'
 import type { DocumentData, DocumentReference, Firestore, Transaction } from 'firebase/firestore'
-import { placeCategories, weekdayKeys } from './place'
+import { isPlaceLocation, placeCategories, weekdayKeys } from './place'
 import type { OpeningDay, PlaceValues, Weekday } from './place'
-import { googleMapsLink } from './place-links'
+import { googleMapsLink, placeSourceLink } from './place-links'
 
 export interface Place extends PlaceValues {
   id: string
@@ -36,14 +36,14 @@ export function decodePlace(id: string, raw: DocumentData): Place {
     updatedAt,
   } = raw
   if (
-    typeof name !== 'string' ||
+    typeof name !== 'string' || !name.trim() || name.length > 100 ||
     typeof category !== 'string' ||
     !Object.hasOwn(placeCategories, category) ||
-    (location !== null &&
-      (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lng))) ||
+    (location !== null && !isPlaceLocation(location)) ||
     typeof sourceUrl !== 'string' ||
-    typeof notes !== 'string' ||
-    !Number.isInteger(stayMinutes) ||
+    typeof notes !== 'string' || notes.length > 600 ||
+    (address !== undefined && (typeof address !== 'string' || address.length > 240)) ||
+    !Number.isInteger(stayMinutes) || stayMinutes < 1 || stayMinutes > 1440 ||
     !hours ||
     typeof mustVisit !== 'boolean' ||
     typeof createdBy !== 'string' ||
@@ -53,7 +53,11 @@ export function decodePlace(id: string, raw: DocumentData): Place {
   }
   const entries = weekdayKeys.map((day) => {
     const periods: { start: number; end: number }[] | null = hours[day]
-    if (periods !== null && !Array.isArray(periods)) throw new Error('景點營業時間格式有誤。')
+    if (periods !== null && (!Array.isArray(periods) || periods.length > 3 ||
+        periods.some(({ start, end }, index) =>
+          !Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end > 1440 ||
+          start >= end || (index > 0 && periods[index - 1].end > start))))
+      throw new Error('景點營業時間格式有誤。')
     const windows: OpeningDay = periods?.map(({ start, end }) => [start, end]) ?? null
     return [day, windows]
   })
@@ -62,7 +66,7 @@ export function decodePlace(id: string, raw: DocumentData): Place {
     name,
     category: category as PlaceValues['category'],
     location,
-    sourceUrl,
+    sourceUrl: placeSourceLink(sourceUrl),
     ...(typeof address === 'string' && address ? { address } : {}),
     ...(typeof mapsUrl === 'string' && googleMapsLink(mapsUrl) ? { mapsUrl } : {}),
     notes,

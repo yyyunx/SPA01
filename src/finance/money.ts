@@ -16,6 +16,7 @@ function moneyUnit(currency: Currency) {
 
 export function parseMoney(text: string, currency: Currency) {
   const { digits } = moneyUnit(currency)
+  if (text.trim().length > 64) throw new Error('金額超過可精確保存的範圍。')
   const match = /^(\d+)(?:\.(\d+))?$/u.exec(text.trim())
   if (!match || (match[2]?.length ?? 0) > digits)
     throw new Error('請依幣別輸入非負金額，勿使用逗號或科學記號。')

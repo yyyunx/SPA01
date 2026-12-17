@@ -204,6 +204,7 @@ export function PlaceEditor({
   const setAddressInput = (value: string | null) =>
     setAddressEdit(value === null ? null : { value, position })
   const review = draft.locationReview
+  const reviewLink = googleMapsLink(review?.mapsUrl || review?.sourceUrl)
   const hasReview = review && Object.values(review).some(Boolean)
 
   async function search(input: string, intent: SearchResult['intent'] = 'replace') {
@@ -341,9 +342,11 @@ export function PlaceEditor({
                         <p>
                           {candidate.address} · {placeCategories[candidate.category]}
                         </p>
-                        <a href={candidate.sourceUrl} target="_blank" rel="noreferrer">
-                          資料來源
-                        </a>
+                        {candidate.sourceUrl && (
+                          <a href={candidate.sourceUrl} target="_blank" rel="noopener noreferrer">
+                            資料來源
+                          </a>
+                        )}
                       </div>
                       <div className="place-card-actions">
                         {preview && (
@@ -548,9 +551,9 @@ export function PlaceEditor({
                   沿用原地址：{review.address}
                 </button>
               )}
-              {(review.mapsUrl || review.sourceUrl) && (
+              {reviewLink && (
                 <>
-                  <a href={review.mapsUrl || review.sourceUrl} target="_blank" rel="noreferrer">
+                  <a href={reviewLink} target="_blank" rel="noopener noreferrer">
                     核對原景點連結
                   </a>
                   <button
@@ -559,7 +562,7 @@ export function PlaceEditor({
                     onClick={() =>
                       update({
                         ...draft,
-                        mapsUrl: review.mapsUrl || review.sourceUrl,
+                        mapsUrl: reviewLink,
                         locationReview: { ...review, mapsUrl: '', sourceUrl: '' },
                       })
                     }

@@ -211,18 +211,24 @@ service cloud.firestore {
       return /databases/$(database)/documents/trips/$(tripId)/days/$(dayKey);
     }
 
+    // 同一次授權只取一次成員文件，保留交易中驗證行程與救援資料的運算額度。
+    function activeRole(tripId, roles) {
+      let member = get(tripMemberPath(tripId, request.auth.uid));
+      return member != null && member.data.uid == request.auth.uid
+        && member.data.status == 'active' && member.data.role in roles;
+    }
+
     function isActiveTripMember(tripId) {
-      return authenticatedTraveler() && exists(tripMemberPath(tripId, request.auth.uid))
-        && get(tripMemberPath(tripId, request.auth.uid)).data.status == 'active';
+      return authenticatedTraveler() && activeRole(tripId, ['owner', 'editor', 'viewer']);
     }
 
     function isTripOwner(tripId) {
-      return isActiveTripMember(tripId) && get(tripMemberPath(tripId, request.auth.uid)).data.role == 'owner';
+      return authenticatedTraveler() && activeRole(tripId, ['owner'])
+        && get(tripPath(tripId)).data.ownerId == request.auth.uid;
     }
 
     function isTripPlanner(tripId) {
-      return isActiveTripMember(tripId)
-        && get(tripMemberPath(tripId, request.auth.uid)).data.role in ['owner', 'editor'];
+      return authenticatedTraveler() && activeRole(tripId, ['owner', 'editor']);
     }
 
     function canEditTrip(tripId) {
@@ -950,10 +956,26 @@ service cloud.firestore {
         && rescueTargetMatches(data, draft.target);
     }
 
+    function validRescueEvent(event, now, end) {
+      return event is map && (
+        (event.kind == 'delay' && event.keys().hasOnly(['kind', 'availableAt'])
+          && event.availableAt is int && event.availableAt >= now && event.availableAt < end)
+        || (event.kind == 'early-finish' && event.keys().hasOnly(['kind', 'finishedAt'])
+          && event.finishedAt is int && event.finishedAt >= 0 && event.finishedAt <= now)
+        || (event.kind in ['closure', 'cancel', 'rain'] && event.itemIds is list && event.itemIds.size() > 0
+          && (event.kind == 'rain'
+            ? event.keys().hasOnly(['kind', 'itemIds', 'until']) && event.until is int && event.until > now && event.until <= 1440
+            : event.keys().hasOnly(['kind', 'itemIds'])))
+        || (event.kind == 'traffic' && event.keys().hasOnly(['kind', 'overrides'])
+          && event.overrides is list && event.overrides.size() > 0)
+      );
+    }
+
     function validRescueDraft(tripId, dayKey, data) {
       let previous = get(tripDayPath(tripId, dayKey)).data;
       let trip = getAfter(tripPath(tripId)).data;
       let target = data.target;
+      let context = data.context;
       return data.keys().hasOnly(['id', 'authorId', 'authorName', 'day', 'timeZone', 'dayRevision', 'scheduleRevision', 'baseOrder', 'event', 'context', 'target', 'differences', 'cost', 'createdAt'])
         && validPlaceId(data.id) && data.authorId == request.auth.uid
         && data.authorName == get(tripMemberPath(tripId, request.auth.uid)).data.displayName
@@ -961,8 +983,12 @@ service cloud.firestore {
         && data.timeZone == trip.timeZone && data.createdAt == request.time
         && data.dayRevision == previous.revision && data.baseOrder == previous.order
         && data.scheduleRevision == getAfter(scheduleInputPath(tripId)).data.revision
-        && data.event.kind in ['delay', 'early-finish', 'closure', 'cancel', 'rain', 'traffic']
-        && data.context.day == data.day && data.context.timeZone == data.timeZone
+        && context is map && context.keys().hasOnly(['day', 'timeZone', 'now', 'location', 'activeItemId'])
+        && context.now is int && context.now >= previous.config.start && context.now < previous.config.end
+        && validPlaceLocation(context.location)
+        && (!('activeItemId' in context) || context.activeItemId in previous.order)
+        && validRescueEvent(data.event, context.now, previous.config.end)
+        && context.day == data.day && context.timeZone == data.timeZone
         && data.differences is list && data.cost is number && data.cost >= 0 && data.cost <= 1
         && target.keys().hasOnly(['day', 'timeZone', 'revision', 'config', 'visits', 'fixed', 'completed', 'order'])
         && target.day == data.day && target.timeZone == data.timeZone && target.revision == previous.revision + 1
@@ -1195,7 +1221,7 @@ service cloud.firestore {
       }
       match /repaymentOps/{id} {
         allow read: if isTripPlanner(tripId);
-        allow create: if request.auth != null && validPlaceId(id)
+        allow create: if canWriteFinance(tripId) && validPlaceId(id)
           && request.resource.data.keys().hasOnly(['recordId','actorId','action','request','reason','revision','at'])
           && request.resource.data.actorId == request.auth.uid && request.resource.data.request is string && request.resource.data.request.size() <= 2048
           && request.resource.data.at == request.time
@@ -1207,8 +1233,8 @@ service cloud.firestore {
       }
       match /finance/repaymentState {
         allow get: if isTripPlanner(tripId);
-        allow create: if request.auth != null && repaymentStateChange(tripId,0,0,request.resource.data);
-        allow update: if request.auth != null && repaymentStateChange(tripId,resource.data.revision,resource.data.count,request.resource.data);
+        allow create: if canWriteFinance(tripId) && repaymentStateChange(tripId,0,0,request.resource.data);
+        allow update: if canWriteFinance(tripId) && repaymentStateChange(tripId,resource.data.revision,resource.data.count,request.resource.data);
       }
       match /expenses/{expenseId} {
         allow read: if isTripPlanner(tripId);
@@ -1225,6 +1251,7 @@ service cloud.firestore {
       }
       allow get: if isActiveTripMember(tripId);
       allow create: if authenticatedTraveler()
+        && validPlaceId(tripId)
         && (!exists(guestImportPath(tripId)) || importCompletion(tripId,
           get(guestImportPath(tripId)).data, getAfter(guestImportPath(tripId)).data))
         && request.resource.data.ownerId == request.auth.uid
@@ -1299,7 +1326,7 @@ service cloud.firestore {
 
       match /placeImportRows/{rowId} {
         allow get: if canEditTrip(tripId);
-        allow create: if request.auth != null && validPlaceImportRow(tripId, rowId, request.resource.data);
+        allow create: if canEditTrip(tripId) && validPlaceImportRow(tripId, rowId, request.resource.data);
       }
 
       match /places/{placeId} {

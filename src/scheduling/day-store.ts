@@ -7,6 +7,7 @@ import {
   Timestamp,
 } from 'firebase/firestore'
 import type { DocumentData, Firestore } from 'firebase/firestore'
+import { isPlaceLocation } from '../places/place'
 import type { OpeningInterval } from '../places/place'
 import { decodePlace } from '../places/place-store'
 import { itineraryFitsTimeZone } from './itinerary-timezone'
@@ -85,16 +86,10 @@ function validMinute(value: unknown): value is number {
 }
 
 function parsePoint(value: unknown): ItineraryPoint {
-  if (isRecord(value) && typeof value.name === 'string' && value.name.trim()) {
+  if (isRecord(value) && typeof value.name === 'string' && value.name.trim() && value.name.length <= 100) {
     const { location, name } = value
     if (location === null) return { name, location }
-    if (
-      isRecord(location) &&
-      typeof location.lat === 'number' &&
-      typeof location.lng === 'number' &&
-      Math.abs(location.lat) <= 90 &&
-      Math.abs(location.lng) <= 180
-    ) {
+    if (isPlaceLocation(location)) {
       return { name, location: { lat: location.lat, lng: location.lng } }
     }
   }
@@ -133,7 +128,7 @@ function validRouteRevision(value: unknown): value is number {
 
 function parseOpening(value: unknown): OpeningInterval[] | null {
   if (value === null) return null
-  if (!Array.isArray(value)) throw new Error('營業窗口資料有誤。')
+  if (!Array.isArray(value) || value.length > 3) throw new Error('營業窗口資料有誤。')
   return value.map((window: unknown) => {
     if (
       !isRecord(window) ||

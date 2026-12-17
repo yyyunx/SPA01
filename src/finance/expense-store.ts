@@ -85,8 +85,9 @@ export function observeExpenses(
       orderBy(documentId(), 'desc'),
       limit(count + 1),
     ),
+    { includeMetadataChanges: true },
     (snapshot) => {
-      if (snapshot.metadata.hasPendingWrites) return
+      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return
       try {
         read(
           snapshot.docs.slice(0, count).map((entry) => decodeExpense(entry.id, entry.data())),
