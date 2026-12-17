@@ -53,7 +53,7 @@ test('候選景點預設收合，鍵盤展開後保留二十候選及必去保�
   await expect(page.getByRole('heading', { name: '中山大學・西子灣・打狗英國領事館', exact: true })).toBeVisible()
 })
 
-test('登入表單保留標籤與重設入口，舊帳號說明按需展開', async ({ page }) => {
+test('登入與註冊可選 Google，登入表單保留標籤與重設入口', async ({ page }) => {
   await page.goto('/login')
   const nav = page.getByRole('navigation', { name: '主要導覽' })
   await expect(nav.getByRole('link', { name: '登入', exact: true })).toHaveAttribute(
@@ -63,11 +63,10 @@ test('登入表單保留標籤與重設入口，舊帳號說明按需展開', as
   await expect(page.getByLabel('Email')).toBeVisible()
   await expect(page.getByLabel('密碼', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: '忘記密碼？' })).toBeVisible()
-  const toggle = page.getByText('原 Google 帳號如何登入？', { exact: true })
-  await expect(toggle).toBeVisible()
-  await toggle.click()
-  await expect(page.getByText(/以原信箱設定密碼；保留原帳號及旅程/)).toBeVisible()
+  const google = page.getByRole('button', { name: '使用 Google 帳號繼續' })
+  await expect(google).toBeVisible()
   await nav.getByRole('link', { name: '註冊', exact: false }).click()
+  await expect(google).toBeVisible()
   await expect(nav.getByRole('link', { name: '註冊', exact: false })).toHaveAttribute(
     'aria-current',
     'page',

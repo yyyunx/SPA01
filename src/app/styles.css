@@ -478,21 +478,34 @@ a {
   font-weight: 500;
   margin-top: 6px;
 }
-.account-help {
-  margin-top: 22px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+.google-access {
+  background: white;
+  border-color: #747775;
+  color: #1f1f1f;
   font-size: 14px;
+  font-weight: 500;
+}
+.google-access:hover:not(:disabled) {
+  background: #f2f5f9;
+}
+.account-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   color: var(--muted);
+  font-size: 14px;
+}
+.account-divider::before,
+.account-divider::after {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  flex: 1;
 }
 summary {
   cursor: pointer;
   min-height: 44px;
   align-content: center;
-}
-.account-help p {
-  margin: 8px 0 0;
-  line-height: 1.8;
 }
 .account-switch a {
   font-weight: 750;

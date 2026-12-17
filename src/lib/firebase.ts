@@ -24,7 +24,7 @@ function initializeServices() {
   }
 
   const app = initializeApp(options)
-  // 保留既有登入工作階段，Email／密碼流程無需初始化第三方登入的 iframe。
+  // 保留既有登入工作階段，點選 Google 登入時才載入第三方登入視窗。
   const auth = initializeAuth(app, {
     persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
   })
